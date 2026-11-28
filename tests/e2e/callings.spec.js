@@ -42,18 +42,20 @@ test('a Vanguard of the Hoplite Path, from the far-future Drawn, is made in the 
     await expect(sheet).toContainText('Shield Rim');
     await expect(sheet).not.toContainText('Champion');
     await expect(sheet).not.toContainText('Fighter');
+    await expect(sheet).not.toContainText('Longsword');   // ⚔ its gear in our words (ChatGPT's data/gear-words.js)
     // the Seep-touched Path says its price
     await expect(box.locator('select[data-cf="path"] option', { hasText:'☣' })).toHaveCount(1);
     await box.locator('input[data-cf="name"]').fill('Brannoc');
     await box.locator('input[data-cf="name"]').dispatchEvent('change');
     await box.locator('[data-cr="save"]').first().click();
     const t = await page.evaluate(() => { const D = window.DreadDelve, t = D.get().tokens.find(x => x.name === 'Brannoc'), sh = D.get().characters[t.charId];
-      return { calling:t.calling, path:t.path, callName:t.callName, ward:t.ward, mechs:t.mechs.map(m => m.src), sw:(t.resources || []).find(r => r.dd === 'Second Wind')?.n, cls:t.cls,
+      return { calling:t.calling, path:t.path, callName:t.callName, ward:t.ward, mechs:t.mechs.map(m => m.src), sw:(t.resources || []).find(r => r.dd === 'Second Wind')?.n, cls:t.cls, atk:t.attacks.find(a => a.wn === 'Longsword')?.n || null,
         origin:sh.origin, back:sh.back, sp:sh.sp, bg:sh.bg }; });
     expect(t).toMatchObject({ calling:'vanguard', path:'hoplite', callName:'Vanguard · Hoplite', ward:{ max:10, now:10 }, origin:'drawn-future', back:'levy-veteran', sp:'Orc', bg:'Soldier' });
     expect(t.cls).toMatch(/^Fighter 3/);                  // the chassis underneath
     expect(t.mechs).toEqual(expect.arrayContaining(['Ward', 'Shield Rim']));
     expect(t.sw).toBeTruthy(); expect(t.sw).not.toBe('Second Wind');   // the chassis's feature in our words
+    expect(t.atk).toBeTruthy(); expect(t.atk).not.toBe('Longsword');   // the weapon in our words, the longsword underneath
   } finally { await context.close(); }
   expect(errors, 'Uncaught browser errors').toEqual([]);
 });

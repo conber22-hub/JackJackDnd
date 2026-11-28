@@ -9,6 +9,7 @@ import { originView, originList } from '../engine/origins.js';
 import { applyMechs } from './mechfx.js';
 import { riteName, riteLine, tradition } from '../engine/rites.js';
 import { SRD_SPELLS } from '../data/srd-spells.js';
+import { gearName, gearLine } from '../engine/gear-words.js';
 
 const RKEY = 'dreaddelve.rules.v1';
 // The d20 core's own words a Calling's hero sees in ours (the rule underneath unchanged)
@@ -23,7 +24,7 @@ export function applyCalling(t, sheet){
   if (!t) return t;
   const C = callingOf(sheet);
   t.calling = C ? C.id : null; t.path = C && pathOf(C.id, sheet.path) ? sheet.path : null;
-  if (!C){ if (t.mechs?.length) applyMechs(t, []); delete t.callName; riteSpells(t, null); return t; }
+  if (!C){ if (t.mechs?.length) applyMechs(t, []); delete t.callName; riteSpells(t, null); gearWords(t, null); return t; }
   const P = t.path ? pathOf(C.id, t.path) : null, lvl = lvlOf(sheet);
   const feats = featuresAt({ calling:C.id, path:t.path, lvl });
   applyMechs(t, feats.filter(f => f.mech && !['text', 'like'].includes(f.mech.k)).map(f => ({ ...f.mech, src:f.n, text:f.text })));
@@ -35,6 +36,7 @@ export function applyCalling(t, sheet){
     if (v?.n && v.n !== (r.dd || r.n)){ r.dd ||= r.n; r.n = v.n; if (v.text) r.text = v.text; }
   }
   riteSpells(t, C.id);   // ✦ its spells by our names (ChatGPT's data/rites.js)
+  gearWords(t, C.id);    // ⚔ its weapons too (ChatGPT's data/gear-words.js)
   t.callName = `${C.name}${P ? ` · ${P.name}` : ''}`;
   t.callColor = C.color; t.emblem = C.emblem;
   return t;
@@ -87,5 +89,30 @@ export function riteSpells(t, calling){
     const suf = (String(a.n || '').match(SUF) || [''])[0], key = a.sn || String(a.n || '').replace(SUF, ''), r = spellReading(key, calling);
     if (r){ a.sn = key; a.n = r.n + suf; a.line = r.line; a.rite = 1; }
     else if (a.rite){ a.n = key + suf; if (a.rite === 1 && a.l == null) delete a.sn; delete a.line; delete a.rite; } }
+  return t;
+}
+
+/* ⚔ Weapons and armour as a Calling's hero knows them (ChatGPT's engine/gear-words.js): the token's weapon attacks take
+   our name (the weapon's own kept in wn: its heft, its look), and gearWord names any item for the sheets and the pack.
+   A Classic hero, a magic or a DM's own item keeps the name it has. */
+export const gearWord = (name, hero) => (hero?.calling && gearName(name, hero.calling)) || name;
+export const gearHover = (name, hero) => (hero?.calling && gearLine(name, hero.calling)) || '';
+// (the sheet's armour is kept short, 'Leather'; the gear words have 'Leather Armor')
+export const armourWord = (k, hero) => { if (!hero?.calling || !k || k === 'None') return k; const a = gearWord(k, hero); return a !== k ? a : (gearWord(`${k} Armor`, hero) !== `${k} Armor` ? gearWord(`${k} Armor`, hero) : k); };
+// Any word on a sheet (a spell or a weapon) in a Calling hero's own
+export const heroWord = (name, hero) => { const base = String(name || '').replace(/ \(×.*\)$/, ''), suf = String(name || '').slice(base.length), g = gearWord(base, hero);
+  return (g !== base ? g : spellWord(base, hero)) + suf; };
+const an = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
+export function gearWords(t, calling){
+  const SUF = / \(×.*\)$/;
+  for (const a of t.attacks || []){
+    if (a.l != null || a.sn || / casts /.test(a.f || '')) continue;   // (spells: riteSpells)
+    const suf = (String(a.n || '').match(SUF) || [''])[0], key = a.wn || String(a.n || '').replace(SUF, '');
+    const n = calling ? gearName(key, calling) : key;
+    if (n && n !== key){ a.wn = key; a.n = n + suf; a.line = gearLine(key, calling);
+      a.f = String(a.f || '').replace(new RegExp(`with an? ${key.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), `with ${an(n)} ${n}`); }
+    else if (a.wn){ a.f = String(a.f || '').replace(new RegExp(`with an? ${String(a.n).replace(SUF, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), `with ${an(key)} ${key.toLowerCase()}`);
+      a.n = key + suf; delete a.wn; delete a.line; }
+  }
   return t;
 }

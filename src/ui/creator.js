@@ -12,7 +12,7 @@ import { heroLook, sheetLook } from '../engine/look.js';
 import { creatorGear } from '../engine/gear.js';
 import { callingOf, callingForChassis, pathOf, featuresAt } from '../engine/callings.js';
 import { originList, originView, backList, backView, featView, asClassic } from '../engine/origins.js';
-import { rulesMode, setRulesMode, classLine, spellWord, spellReading, ourWords } from '../game/calling.js';
+import { rulesMode, setRulesMode, classLine, spellWord, spellReading, ourWords, heroWord, armourWord } from '../game/calling.js';
 import { tradition } from '../engine/rites.js';
 import { openCallingPicker, closeCallingPicker } from './callingpicker.js';
 import { emblemSvg } from './emblems.js';
@@ -59,7 +59,7 @@ export function sheetHTML(h){
     </div>
     <div class="sheet-ab">${ABILITIES.map(a => `<div><small>${a}</small><b>${st.sc[a]}</b><i>${sgn(mod(st.sc[a]))}</i><em>save ${sgn(st.saves[a])}${st.C.sv.includes(a) ? ' •' : ''}</em></div>`).join('')}</div>
     <div class="sheet-l"><b>Skills</b> ${Object.keys(SKILLS).filter(s => st.prof.has(s)).map(s => `${esc(s)} ${sgn(st.skills[s])}${st.expert.has(s) ? '★' : ''}`).join(' · ') || '—'}</div>
-    <div class="sheet-l"><b>Attacks</b> ${atks.map(a => `${esc(spellWord(a.n, h))} ${sgn(a.b)} (${esc(a.d)} ${esc(a.t)})`).join(' · ')}</div>
+    <div class="sheet-l"><b>Attacks</b> ${atks.map(a => `${esc(heroWord(a.n, h))} ${sgn(a.b)} (${esc(a.d)} ${esc(a.t)})`).join(' · ')}</div>
     ${sps.length ? `<div class="sheet-l"><b>${esc(tradition(h.calling)?.plural || 'Spells')}</b> ${sps.map(s => `${esc(spellWord(s.n, h))}${s.l ? ` <sup>${s.l}</sup>` : ''}`).join(' · ')}</div>` : ''}
     ${st.slots ? `<div class="sheet-l"><b>Slots</b> ${st.slots.map((n, i) => `L${i + 1}×${n}`).join(' ')}</div>` : ''}${st.pact ? `<div class="sheet-l"><b>Pact slots</b> ${st.pact.n} × level ${st.pact.l}</div>` : ''}
     <div class="sheet-l"><b>Features</b> ${(dw ? dw.features : st.features).map(esc).join(' · ')}</div>
@@ -188,8 +188,8 @@ function render(){
     ${exSlots ? `<div class="muted">Expertise: pick ${exSlots} proficient skills (double proficiency).</div><div class="cr-chk">${[...st.prof].map(s => `<label class="crc"><input type="checkbox" data-exp="${esc(s)}" ${(h.expert || []).includes(s) ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div>` : ''}
 
     <h2>Gear</h2>
-    <div class="grid3"><label>Armour${sel('armor', Object.keys(ARMOR), h.armor)}</label><label class="crc" style="align-self:end"><input type="checkbox" data-cf="shield" ${h.shield ? 'checked' : ''}><span>Shield</span></label><span class="muted" style="align-self:end">Trained: ${esc(C.armor || 'none')}</span></div>
-    <div class="grid3">${[0, 1, 2].map(i => `<label>Weapon ${i + 1}${sel(`w.${i}`, ['—', ...WEAPONS.map(w => w.n)], (h.weapons || [])[i] || '—')}</label>`).join('')}</div>
+    <div class="grid3"><label>Armour${sel('armor', Object.keys(ARMOR).map(k => [k, armourWord(k, h)]), h.armor)}</label><label class="crc" style="align-self:end"><input type="checkbox" data-cf="shield" ${h.shield ? 'checked' : ''}><span>${esc(heroWord('Shield', h))}</span></label><span class="muted" style="align-self:end">Trained: ${esc(C.armor || 'none')}</span></div>
+    <div class="grid3">${[0, 1, 2].map(i => `<label>Weapon ${i + 1}${sel(`w.${i}`, ['—', ...WEAPONS.map(w => [w.n, heroWord(w.n, h)])], (h.weapons || [])[i] || '—')}</label>`).join('')}</div>
     ${C.mastery ? `<div class="muted">Weapon Mastery (${C.mastery}): the first ${C.mastery} weapons listed.</div>` : ''}
     ${C.style && L >= C.style ? `<div class="row"><label>Fighting style</label>${sel('style', Object.keys(STYLES), h.style || 'Defense')}<span class="muted">${esc(STYLES[h.style] || '')}</span></div>` : ''}
     ${h.cls === 'Warlock' ? `<div class="row"><label>Invocation</label>${sel('invoc', INVOCATIONS, h.invoc || 'Agonizing Blast')}</div>` : ''}

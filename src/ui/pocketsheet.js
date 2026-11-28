@@ -2,7 +2,7 @@
    the buttons, like the status screens of the old handheld games (in this app's own look: no console's name, badge
    or art). It only reads: no messages to the DM, no state changes. The hosts (ui/tablehh.js, ui/wander.js) call
    openPocketSheet(...) and give each press to pocketPress first — see the PR. */
-import { magicWord } from '../game/calling.js';
+import { magicWord, heroWord } from '../game/calling.js';
 import { rotLines } from '../game/rot.js';
 import { featuresAt } from '../engine/callings.js';
 import { classLine, originLine } from '../game/calling.js';
@@ -200,7 +200,7 @@ function buildPage(idx){
     for (const i of inv){
       const info = itemInfo(i), kind = info?.kind || '';
       const worn = kind === 'weapon' ? 'In hand' : kind === 'armor' || kind === 'shield' ? 'Worn' : kind ? kind[0].toUpperCase() + kind.slice(1) : '';
-      html += addRow({ label:`${i.n}${i.qty > 1 ? ` ×${i.qty}` : ''}`, sub:i.equipped ? worn : (kind ? kind[0].toUpperCase() + kind.slice(1) : ''), mark:i.equipped ? '✓' : '' });
+      html += addRow({ label:`${heroWord(i.n, sh)}${i.qty > 1 ? ` ×${i.qty}` : ''}`, sub:i.equipped ? worn : (kind ? kind[0].toUpperCase() + kind.slice(1) : ''), mark:i.equipped ? '✓' : '' });
     }
     if (sh?.coins){ const parts = ['pp', 'gp', 'ep', 'sp', 'cp'].filter(k => sh.coins[k] > 0).map(k => `${sh.coins[k]} ${k}`);
       if (parts.length) html += `<div class="pk-coins">🪙 ${esc(parts.join(' · '))}</div>`; }
@@ -223,7 +223,7 @@ function attackDetail(a){
   const range = a.rng ? `Reach ${a.rng[0]} ft.${a.rng[1] > a.rng[0] ? ` (long ${a.rng[1]} ft.)` : ''}` : a.reach ? `Reach ${a.reach * 5} ft.` : a.m ? 'Melee' : '';
   const flavour = a.f ? a.f.replaceAll('{A}', cur.token.name).replaceAll('{T}', 'the target') : '';
   return { title:a.n, sub:`${sgn(a.b)} to hit · ${a.d}${a.t ? ` ${a.t}` : ''}`,
-    html:`${flavour ? `<p class="pk-text">${esc(flavour)}</p>` : ''}${range ? `<p class="pk-meta">${esc(range)}</p>` : ''}` };
+    html:`${a.line ? `<p class="pk-text"><i>${esc(a.line)}</i></p>` : ''}${flavour ? `<p class="pk-text">${esc(flavour)}</p>` : ''}${range ? `<p class="pk-meta">${esc(range)}</p>` : ''}` };
 }
 function spellDetail(c){
   const s = SP(c.n);

@@ -172,7 +172,7 @@ function onActed(e){
     lastBlow = { target:tg.id, n:e.dmg || 0, at:Date.now() };
     const crit = e.trigger === 'critical';
     const text = `${cap(subj(a))} ${blowVerb(a, e.action)} ${obj(tg)}${e.dmg > 0 ? ` for ${e.dmg}` : ''}.`;
-    show(crit ? `A critical! ${text}` : text, isMine(tg.id) ? 'red' : (crit && isMine(a.id) ? 'gold' : ''), '⚔', crit && !e.spell ? heftWords(e.action, e.dmgType) : '');
+    show(crit ? `A critical! ${text}` : text, isMine(tg.id) ? 'red' : (crit && isMine(a.id) ? 'gold' : ''), '⚔', crit && !e.spell ? heftWords(e.weapon || e.action, e.dmgType) : '');
   } else if (e?.trigger === 'miss'){
     if (!a || !tg) return;
     if (e.block) show(isMine(tg.id) ? `You block ${theName(a)}.` : `${cap(obj(tg))} blocks ${isMine(a.id) ? 'you' : theName(a)}.`, isMine(tg.id) ? 'gold' : '', '🛡');

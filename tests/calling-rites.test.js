@@ -37,3 +37,17 @@ test('a Calling\'s hero with no Origin set is named by the one that suits their 
   const t = applyCalling({ resources:[{ id:'heroic', n:'Heroic Inspiration', max:1 }], res:{ heroic:1 } }, { calling:'huscarl', cls:'Fighter', lvl:1 });
   assert.equal(t.resources[0].n, 'A Second Chance'); assert.equal(t.resources[0].dd, 'Heroic Inspiration');
 });
+
+test('a Calling\'s hero carries their weapons by their own names; the weapon\'s own is kept for its heft; Classic gives them back', async () => {
+  const { gearWords, heroWord, armourWord } = await import('../src/game/calling.js');
+  const t = { attacks:[{ n:'Longsword', f:'{A} attacks {T} with a longsword.', m:1 }, { n:'Fire Bolt', f:'{A} casts Fire Bolt at {T}.' }, { n:'Unarmed Strike', m:1, f:'{A} punches {T}.' }] };
+  gearWords(t, 'huscarl');
+  assert.equal(t.attacks[0].wn, 'Longsword'); assert.notEqual(t.attacks[0].n, 'Longsword'); assert.ok(t.attacks[0].line);
+  assert.doesNotMatch(t.attacks[0].f, /longsword/i);
+  assert.equal(t.attacks[1].n, 'Fire Bolt'); assert.equal(t.attacks[2].n, 'Unarmed Strike');
+  const once = JSON.stringify(t); gearWords(t, 'huscarl'); assert.equal(JSON.stringify(t), once);
+  gearWords(t, null);
+  assert.deepEqual([t.attacks[0].n, t.attacks[0].wn, t.attacks[0].f], ['Longsword', undefined, '{A} attacks {T} with a longsword.']);
+  assert.notEqual(heroWord('Chain Mail', { calling:'vanguard' }), 'Chain Mail'); assert.equal(heroWord('Chain Mail', {}), 'Chain Mail');
+  assert.notEqual(armourWord('Leather', { calling:'vanguard' }), 'Leather'); assert.equal(armourWord('None', { calling:'vanguard' }), 'None');
+});
