@@ -417,7 +417,7 @@ export function doAttack(aId, tId, i, mode = 'normal', { d20 = null, at = null }
   // 💥 the blow felt (render/punch.js): how much of them it took (a share, never the HP), a crit, a kill; a miss sways aside
   const ranged = rc.kind === 'ranged', self = a.id === tg.id;
   const el = atk.t && (atk.l !== undefined || / casts /.test(atk.f || '')) ? atk.t : undefined;   // (a spell that strikes lands in its own colours)
-  const w = el ? undefined : atk.wn || atk.n, wt = el ? undefined : atk.t,   // (a Calling's weapon by its own name: game/calling.js) sz = a.size || 1;   // (🪓 what struck, for its heft: engine/weapon-heft.js)
+  const w = el ? undefined : atk.wn || atk.n, wt = el ? undefined : atk.t, sz = a.size || 1;   // (🪓 what struck, for its heft: engine/weapon-heft.js; a Calling's weapon by its own name, wn: game/calling.js)
   if (!self) animate(a.id, 'attack', tg.id, { ranged, el, w, wt, sz });
   if (hits.length) setTimeout(() => animate(tg.id, 'hit', self ? null : a.id, { r:shareOf(total, tg.maxHp), crit, kill:!!tg.dead || tg.hp <= 0, el, n:total, ranged, w, wt, sz }), 330);
   else if (!self) setTimeout(() => animate(tg.id, 'miss', a.id, { ranged, el, block, fumble:R0?.r === 1 }), 330);   // (n, ranged: for the players' screens, which draw the number and the arrow: ui/fightfx.js remoteBlow)
