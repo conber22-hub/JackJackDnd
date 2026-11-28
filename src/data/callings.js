@@ -40,6 +40,12 @@ export const MECHS = [
     ]
   },
   {
+    "k": "reduce",
+    "fields": [
+      "amount"
+    ]
+  },
+  {
     "k": "heal",
     "fields": [
       "amount",
@@ -123,7 +129,12 @@ export const CALLINGS = {
     "look": "Scored breastplate, one lit shoulder gauge, shield arm held forward.",
     "signature": {
       "n": "Ward",
-      "text": "A field of force absorbs damage before your flesh. Its capacity is four plus twice your level. One round untouched brings it back."
+      "text": "A field of force absorbs damage before your flesh. Its capacity is half your calling level, rounded down, plus proficiency. One round untouched brings it back.",
+      "mech": {
+        "k": "ward",
+        "max": "lvl/2+pb",
+        "recharge": "turnUnhurt"
+      }
     },
     "rename": {
       "Action Surge": {
@@ -651,12 +662,12 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Red Blisters",
-              "text": "Deal 1d6 extra necrotic damage on your first hit each turn.",
+              "text": "If your first hit this turn is critical, the blisters break. Deal an extra 2d6 necrotic damage, doubled by the critical hit.",
               "mech": {
                 "k": "extraDamage",
-                "dice": "1d6",
+                "dice": "2d6",
                 "type": "necrotic",
-                "when": "firstHitEachTurn",
+                "when": "firstHitEachTurn+crit",
                 "also": [
                   {
                     "k": "seepCost",
@@ -944,12 +955,12 @@ export const CALLINGS = {
           "9": [
             {
               "n": "Burst Satchel",
-              "text": "Once per long rest, when you drop to zero HP, release spores. Each enemy within five feet takes 2d6 poison damage.",
+              "text": "Once per long rest, when you drop to zero HP, release spores. Each enemy within five feet takes 2d6 necrotic damage.",
               "mech": {
                 "k": "burst",
                 "radius": 5,
                 "dice": "2d6",
-                "type": "poison",
+                "type": "necrotic",
                 "when": "selfDown",
                 "targets": "enemies",
                 "uses": "1/longRest",
@@ -1434,15 +1445,13 @@ export const CALLINGS = {
           "7": [
             {
               "n": "Shoulder the Door",
-              "text": "When an ally is hit, use your reaction to move ten feet towards them without provoking.",
+              "text": "When an ally within five feet is hit, use your reaction. Brace your shoulder beside them to reduce the damage by your proficiency bonus.",
               "mech": {
                 "k": "reaction",
                 "trigger": "allyHit",
                 "does": {
-                  "k": "move",
-                  "feet": 10,
-                  "provokes": false,
-                  "when": "reaction"
+                  "k": "reduce",
+                  "amount": "pb"
                 }
               }
             }
@@ -1484,12 +1493,12 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Brand the Blight",
-              "text": "Deal 1d8 extra radiant damage on a hit against a Seep creature.",
+              "text": "On your first hit each turn, deal 1d8 extra radiant damage if the target is a Seep creature.",
               "mech": {
                 "k": "extraDamage",
                 "dice": "1d8",
                 "type": "radiant",
-                "when": "vsSeep",
+                "when": "firstHitEachTurn+vsSeep",
                 "also": [
                   {
                     "k": "seepCost",
@@ -2213,16 +2222,16 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Split Filament",
-              "text": "Deal 1d6 extra necrotic damage on your first hit each turn.",
+              "text": "Deal 1d8 extra necrotic damage on your first hit each turn.",
               "mech": {
                 "k": "extraDamage",
-                "dice": "1d6",
+                "dice": "1d8",
                 "type": "necrotic",
                 "when": "firstHitEachTurn",
                 "also": [
                   {
                     "k": "seepCost",
-                    "what": "After invoking, take one force damage per calling level. Resistance cannot reduce it."
+                    "what": "After invoking, lose HP equal to proficiency. This loss bypasses temporary HP."
                   }
                 ]
               }
@@ -2241,7 +2250,7 @@ export const CALLINGS = {
                 "also": [
                   {
                     "k": "seepCost",
-                    "what": "After invoking, take one force damage per calling level. Resistance cannot reduce it."
+                    "what": "After invoking, lose HP equal to proficiency. This loss bypasses temporary HP."
                   }
                 ]
               }
@@ -2259,7 +2268,7 @@ export const CALLINGS = {
                 "also": [
                   {
                     "k": "seepCost",
-                    "what": "After invoking, take one force damage per calling level. Resistance cannot reduce it."
+                    "what": "After invoking, lose HP equal to proficiency. This loss bypasses temporary HP."
                   }
                 ]
               }
@@ -2276,16 +2285,16 @@ export const CALLINGS = {
                 "also": [
                   {
                     "k": "seepCost",
-                    "what": "After invoking, take one force damage per calling level. Resistance cannot reduce it."
+                    "what": "After invoking, lose HP equal to proficiency. This loss bypasses temporary HP."
                   }
                 ]
               }
             }
           ]
         },
-        "cost": "After invoking, take one force damage per calling level. Resistance cannot reduce it.",
+        "cost": "After invoking, lose HP equal to proficiency. This loss bypasses temporary HP.",
         "role": "Shard striker",
-        "play": "Weigh the force you will take against the wound you can inflict. At higher levels a casual invocation can cost more HP than the fight itself."
+        "play": "Count the pulse in your wrist before you let the two lights cross. Every gift takes blood, even when the shard catches the blow."
       }
     ]
   },
@@ -2409,11 +2418,11 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Small Envoy",
-              "text": "As an action, call one spore-form for a minute. Its HP is five times your level. Calling another dismisses the first.",
+              "text": "As an action, call one spore-form for a minute. Its HP is five times your calling level minus six. Calling another dismisses the first.",
               "mech": {
                 "k": "summon",
                 "what": "spore-form",
-                "hp": "5*lvl",
+                "hp": "5*lvl-6",
                 "lasts": "1min"
               }
             }
@@ -2856,11 +2865,11 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Answering Howl",
-              "text": "Call one wolf for one minute as an action. It has five HP per calling level.",
+              "text": "Call one wolf for one minute as an action. Its HP is five times your calling level minus six.",
               "mech": {
                 "k": "summon",
                 "what": "wolf",
-                "hp": "5*lvl",
+                "hp": "5*lvl-6",
                 "lasts": "1min"
               }
             }
@@ -3287,15 +3296,13 @@ export const CALLINGS = {
           "6": [
             {
               "n": "Reaching Tendon",
-              "text": "When an ally is hit, use your reaction to move ten feet towards them without provoking.",
+              "text": "When an ally within five feet is hit, use your reaction. Stretch a hand between them and the blow to reduce the damage by your proficiency bonus.",
               "mech": {
                 "k": "reaction",
                 "trigger": "allyHit",
                 "does": {
-                  "k": "move",
-                  "feet": 10,
-                  "provokes": false,
-                  "when": "reaction"
+                  "k": "reduce",
+                  "amount": "pb"
                 },
                 "also": [
                   {

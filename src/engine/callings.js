@@ -30,7 +30,10 @@ export function featuresAt(hero){
     }
   }
   if (lvl>=1 && !Object.values(c.rename).some(f=>f.n===c.signature.n)){
-    out.unshift({lvl:1,...c.signature,mech:c.id==='vanguard'?{k:'ward',max:'lvl*2+4',recharge:'turnUnhurt'}:{k:'text'},from:'calling'});
+    const mech = c.id === 'vanguard'
+      ? c.signature.mech ?? {k:'ward',max:'lvl*2+4',recharge:'turnUnhurt'}
+      : {k:'text'};
+    out.unshift({lvl:1,...c.signature,mech,from:'calling'});
   }
   return out.concat(pathFeatures(c.id,hero.path,lvl).map(f=>({...f,from:'path'}))).sort((a,b)=>a.lvl-b.lvl);
 }

@@ -58,3 +58,17 @@ test('every path previews exactly the gains the sheet will show through level 20
   assert.equal(pathBreakdown('vanguard','templar'),null);
   assert.equal(pathBreakdown(null,null),null);
 });
+
+test('the Vanguard reads its signature Ward and supports data without a mech', () => {
+  const signature = CALLINGS.vanguard.signature;
+  const ward = () => featuresAt({calling:'vanguard', lvl:1}).find(f => f.n === signature.n).mech;
+  const configured = signature.mech;
+  assert.deepEqual(configured, {k:'ward', max:'lvl/2+pb', recharge:'turnUnhurt'});
+  assert.deepEqual(ward(), configured);
+  try {
+    delete signature.mech;
+    assert.deepEqual(ward(), {k:'ward', max:'lvl*2+4', recharge:'turnUnhurt'});
+  } finally {
+    signature.mech = configured;
+  }
+});
