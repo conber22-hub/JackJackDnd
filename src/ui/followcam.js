@@ -7,7 +7,7 @@
      · seeing the hero through walls (render/seethrough.js)
      · a hit, felt: the handheld buzzes and flashes, a controller rumbles; near death, the heart is heard */
 import { camera, controls, camBusy, wx, wz, floorY } from '../render/scene.js';
-import { toOrbit, fromOrbit, clampOrbit, crane, snapTurn, angleTo, nextView, glide, VIEWS, shoulderShot, eyesShot } from '../engine/wander-cam.js';
+import { toOrbit, fromOrbit, clampOrbit, crane, snapTurn, angleTo, nextView, glide, VIEWS, shoulderShot, eyesShot, CAM } from '../engine/wander-cam.js';
 import { state, ui } from '../engine/state.js';
 import { gfx } from '../render/gfx.js';
 import { walk } from '../engine/tiles.js';
@@ -25,7 +25,7 @@ const cam = { yaw:null, goal:null };
    camera swings round behind; up on the stick or the D-pad is always forward (camYaw). In a fight the shoulder shot
    looks along it too: a foe they're turned toward is the one framed, and a new target turns them to face it. */
 const EIGHTH = Math.PI / 4, snap8 = a => Math.round(a / EIGHTH) * EIGHTH;
-const face = { id:null, a:null, subj:null, peek:0 };
+const face = { id:null, a:null, subj:null, peek:0, crane:0 };
 const figOf = id => tokenViews.get(id)?.group?.userData?.fig;
 function facingOf(me){
   if (!me) return null;
@@ -84,10 +84,10 @@ export const camYaw = () => face.a !== null ? face.a + Math.PI : rawYaw();   // 
 /* One frame. dt in seconds; pad: a controller (readPad) or null; focus: { x, y, z, rate } in the world (where to look);
    me / other: tokens: with another on the same floor within 10 squares, the camera frames the two (rate: how fast). */
 // How far behind the hero (squares, along the way from `s` to them) before something solid: where the camera can stand.
-function roomBehind(me, hx, hz, sx, sz){
+function roomBehind(me, hx, hz, sx, sz, far = 3.6){
   const f = state?.floors?.[me.floor]; if (!f?.grid) return Infinity;
   let dx = hx - sx, dz = hz - sz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-  for (let d = .5; d <= 3.6; d += .25){ const x = Math.round(me.x + dx * d), y = Math.round(me.y + dz * d);
+  for (let d = .5; d <= far; d += .25){ const x = Math.round(me.x + dx * d), y = Math.round(me.y + dz * d);
     if (x < 0 || y < 0 || x >= f.W || y >= (f.H || f.W) || !walk(f.grid[y * f.W + x])) return d; }
   return Infinity;
 }
@@ -119,12 +119,13 @@ export function camFrame(dt, pad, { focus = null, me = null, other = null, other
     o.yaw += angleTo(o.yaw, goalYaw) * k; o.pitch += (shot.orbit.pitch - o.pitch) * k; o.dist += (goalDist - o.dist) * kd;
     const t = controls.target, ly = a.y + shot.look.y, kt = glide(dt, 5);
     t.x += (shot.look.x - t.x) * kt; t.y += (ly - t.y) * kt; t.z += (shot.look.z - t.z) * kt;
-    cam.yaw = null; cam.goal = null;
+    cam.yaw = null; cam.goal = null; face.crane = 0;
     { const tv = tokenViews.get(me.id), f = tv?.group?.userData?.fig; if (f && !tv.anim && !f.userData.rig?.action && f.userData.faceTo !== face.a) f.userData.faceTo = face.a; }
     const [x, y, z] = fromOrbit(o); camera.position.set(t.x + x, t.y + y, t.z + z);
     return;
   }
   // behind the hero, always (the right stick peeks round and eases back when let go)
+  o.pitch -= face.crane;   // (the tilt over a wall behind them is added back last: below)
   if (pad && Math.abs(pad.rx) > .2) face.peek = Math.max(-1.6, Math.min(1.6, face.peek - pad.rx * dt * 2.4)); else face.peek *= 1 - glide(dt, 2.5);
   if (me && facingOf(me) !== null){ cam.yaw = null; o.yaw += angleTo(o.yaw, face.a + Math.PI + face.peek) * glide(dt, 6);
     const tv = tokenViews.get(me.id), f = tv?.group?.userData?.fig; if (f && !tv.anim && f.userData.faceTo !== face.a) f.userData.faceTo = face.a; }   // (standing: they face their way again)
@@ -133,6 +134,11 @@ export function camFrame(dt, pad, { focus = null, me = null, other = null, other
   if (cam.goal){ const k = glide(dt, 6); o.pitch += (cam.goal.pitch - o.pitch) * k; o.dist += (cam.goal.dist - o.dist) * k;
     if (Math.abs(cam.goal.pitch - o.pitch) < .002 && Math.abs(cam.goal.dist - o.dist) < .02) cam.goal = null; }
   { const c = clampOrbit(o), k = glide(dt, 5); o.pitch += (c.pitch - o.pitch) * k; o.dist += (c.dist - o.dist) * k; }   // (eased, so leaving the shoulder rises smoothly)
+  // backed up against a wall or a house: the camera tilts up over them (and down again when there's room behind)
+  { let want = 0;
+    if (me && face.a !== null){ const p = miniFocus(me), room = roomBehind(me, p.x, p.z, p.x + Math.sin(face.a), p.z + Math.cos(face.a), 6);
+      if (room < 5) want = Math.min(30, (5 - room) * 7.5) * Math.PI / 180; }
+    face.crane += (want - face.crane) * glide(dt, 3); o.pitch = Math.min(CAM.maxPitch, o.pitch + face.crane); }
   let f = focus;
   if (me && other && other.floor === me.floor && !other.flags?.gone && Math.max(Math.abs(other.x - me.x), Math.abs(other.y - me.y)) <= 10)
     f = { x:(wx(me.x) + wx(other.x)) / 2, y:floorY(me.floor), z:(wz(me.y) + wz(other.y)) / 2, rate:otherRate };
