@@ -51,7 +51,7 @@ test('a Vanguard of the Hoplite Path, from the far-future Drawn, is made in the 
     const t = await page.evaluate(() => { const D = window.DreadDelve, t = D.get().tokens.find(x => x.name === 'Brannoc'), sh = D.get().characters[t.charId];
       return { calling:t.calling, path:t.path, callName:t.callName, ward:t.ward, mechs:t.mechs.map(m => m.src), sw:(t.resources || []).find(r => r.dd === 'Second Wind')?.n, cls:t.cls, atk:t.attacks.find(a => a.wn === 'Longsword')?.n || null,
         origin:sh.origin, back:sh.back, sp:sh.sp, bg:sh.bg }; });
-    expect(t).toMatchObject({ calling:'vanguard', path:'hoplite', callName:'Vanguard · Hoplite', ward:{ max:10, now:10 }, origin:'drawn-future', back:'levy-veteran', sp:'Orc', bg:'Soldier' });
+    expect(t).toMatchObject({ calling:'vanguard', path:'hoplite', callName:'Vanguard · Hoplite', ward:{ max:3, now:3 }, origin:'drawn-future', back:'levy-veteran', sp:'Orc', bg:'Soldier' });
     expect(t.cls).toMatch(/^Fighter 3/);                  // the chassis underneath
     expect(t.mechs).toEqual(expect.arrayContaining(['Ward', 'Shield Rim']));
     expect(t.sw).toBeTruthy(); expect(t.sw).not.toBe('Second Wind');   // the chassis's feature in our words
@@ -126,7 +126,7 @@ test('a Wolfkin Mistwalker calls a mist wolf that fights beside them for a minut
     return { ok, name:w?.name, kind:w?.kind, bid:w?.bid, hp:w?.hp, near:w && Math.max(Math.abs(w.x - t.x), Math.abs(w.y - t.y)) <= 2, after:order.indexOf(w2?.id) === order.indexOf(t.id) + 1, count, id:w2?.id, left:t.res[r.id] };
   });
   expect(got.ok).not.toBe(false);
-  expect(got).toMatchObject({ kind:'npc', bid:'wolf', hp:15, near:true, after:true, count:1, left:0 });
+  expect(got).toMatchObject({ kind:'npc', bid:'wolf', hp:9, near:true, after:true, count:1, left:0 });   // (5 per level, less 6: ChatGPT's balance pass)
   expect(got.name).toContain('Mist wolf');
   await expect(page.locator('#cardLayer .pop', { hasText:'Mist wolf' }).first()).toBeVisible();
   // its minute: ten rounds on, it goes at the next turn; and a fight's end sends any summon back
