@@ -42,3 +42,14 @@ The balance check now has **spells** (slots, upcasting, concentration, healing) 
 - **Fused's *Split Filament*** still costs about 26 HP for a 2-point gain: as above, a proficiency-based cost and more for it.
 
 The targets above now apply to every Calling, judged on the party table first and the duel second.
+
+## Round 2: from the fairer test (Codex's round 13, pull request #124)
+
+Your first pass is in the game, thank you. Codex has made the test fairer: fights chosen by an XP budget (judge the **hard** one), a **broken lane** with cover and corners (the Outrider and the Marksman are judged there), **three partners** (Hoplite, Corpsman, Yeoman: read the mean and the spread), and the Seep prices **paid** during the fight. Run `node scripts/callings-balance.mjs 5` and `… 10`, read Codex's reading in pull request #124, and tune `src/data/callings.js` again, with a new section in `docs/chatgpt/callings-balance-report.md`.
+
+What the fair test says:
+- **Fine now:** the Pankratiast (85–99% with its defences modelled), the Outrider at level 10 (92–97%), the Vanguard, the Huscarl, Rotblood and Fused (their paid prices are what they should cost). Leave them.
+- **Low at level 5, hard fight:** the Outrider (29–32%), the Marksman (43–49%) and the Chaplain's **Bell-Keeper** (41%). For the Saboteur, Codex suggests giving *Snare Wire* a structured trigger the table and the test can both resolve; for Long Watch and Seepsight, a feature that works at long range or against the Seep's creatures; for the Bell-Keeper, *Passing Toll* (check it against a fight with more undead before raising it). Lift what each Path is *for*, not every number.
+- **High at level 5:** the Relicborn (about 98% on every Path) and the Archivist (92.5%). Codex reads this as their shared area spells against a clustered fight, not their Paths: trim a shared Calling feature only if it's what drives them, and say so if it's the spells (spell rules stay as the SRD has them).
+
+**Targets:** in the level 5 hard fight, every Path between 50% and 92% on its judged lane; at level 10, no change that pushes a Path that's fine out of the band. Before and after for every row you touch.

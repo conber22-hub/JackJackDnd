@@ -12,6 +12,7 @@
      · talk: a companion's own words and the pitch (a skill check the game rolls), or what one of the valley's folk says
      · travel and rest from the menu; it saves in its own slot (game/session.js), never over the DM's campaign
    The run lives in state.campaign.wander, so it saves and loads with everything else. */
+import { heroLook } from '../engine/look.js';
 import { startOffset } from '../engine/wander-cam.js';
 import { classLine, spellReading, rulesMode } from './calling.js';
 import { deathSaveOpen } from '../ui/deathsave.js';
@@ -168,6 +169,7 @@ export function placeCompanions(){
     const r = f.rooms.find(x => new RegExp(c.near, 'i').test(x.name || '')) || f.rooms[1] || f.rooms[0];
     const spot = nearestOpen(0, r.cx, r.cy); if (!spot) continue;
     const n = makeNPC(c.name); Object.assign(n, { floor:0, x:spot.x, y:spot.y, color:c.color }); n.flags.companion = c.id; n.flags.stay = true;   // (they wait here: not one of the party yet)
+    try { n.look = heroLook(companionSheet(c)); } catch {}   // (dressed as who they are: their Calling's look, their own weapon)
     state.tokens.push(n);
   }
   syncTokens();
@@ -176,8 +178,9 @@ export const sheetOf = () => state.characters[W().heroId];
 function companionSheet(c){
   const h = newHero(c.cls);
   Object.assign(h, { id:`cmp-${c.id}-${W().seed.slice(0, 6)}`, name:c.name, sp:c.sp, weapons:c.weapons, spells:c.spells, color:c.color, backstory:c.blurb, player:'Companion' });
-  // ⛨ under Dread Delve's own rules a companion stands in the Calling of their class (a Cleric is a Chaplain)
-  if (rulesMode() === 'dread'){ const K = callingForChassis(c.cls); if (K) h.calling = K.id; }
+  // ⛨ under Dread Delve's own rules a companion is their Calling (ChatGPT's data/wander.js: their Path, Origin and
+  // background too; one written before the Callings stands in their class's)
+  if (rulesMode() === 'dread'){ h.calling = c.calling || callingForChassis(c.cls)?.id || null; h.path = c.path || null; h.origin = c.origin || null; h.back = c.back || null; }
   return autoLevel(h, levelFor(W().xp));   // they come at the party's level
 }
 // Bring one over: a hero token where they stood, on the party's side.
