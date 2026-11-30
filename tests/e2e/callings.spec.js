@@ -148,3 +148,38 @@ test('a Calling\'s hero levelling up gains its own features, not the D&D class\'
   expect(g.c.length).toBeGreaterThan(0);                       // a classic hero still gets the class's
   expect(g.s.length).toBe(1); expect(g.s[0]).not.toBe('Magic Missile');
 });
+
+// 🧭 The Wanderer's companions as Callings (ChatGPT's data/wander.js): Ilse waits in the square dressed as a Hoplite,
+// and once won over she's a Vanguard of the Hoplite Path, with her Origin and background
+test('Ilse waits dressed as a Hoplite and joins as a Vanguard', async ({ browser, baseURL }) => {
+  test.setTimeout(240_000);
+  const context = await browser.newContext({ baseURL, viewport:{ width:1280, height:800 } });
+  const page = await context.newPage();
+  const errors = await preparePage(page, { rules:'dread' });
+  try {
+    await page.evaluate(() => { const D = window.DreadDelve, h = D.newHero('Fighter'); Object.assign(h, { name:'Vasha', id:'vasha-cmp', calling:'huscarl' }); localStorage.setItem('dreaddelve.heroes.v1', JSON.stringify([h])); localStorage.removeItem('dreaddelve.role'); });
+    await page.reload(); await page.waitForFunction(() => !!window.DreadDelve);
+    await page.locator('[data-act="thRole"][data-k="wander"]').click();
+    await page.locator('[data-act="wdBegin"][data-id="vasha-cmp"]').click();
+    await expect(page.locator('#wanderHud')).toBeVisible();
+    const waiting = await page.evaluate(() => { const il = window.DreadDelve.get().tokens.find(t => t.flags?.companion === 'ilse'); return il ? { outfit:il.look?.outfit, helm:il.look?.helm } : null; });
+    expect(waiting).toEqual({ outfit:'cuirass', helm:'crested' });
+    await page.keyboard.press('Escape');
+    await expect.poll(async () => page.evaluate(() => { const D = window.DreadDelve, w = D.wander, h = w.hero(), il = D.get().tokens.find(t => t.flags?.companion === 'ilse');
+      if (Math.max(Math.abs(h.x - il.x), Math.abs(h.y - il.y)) <= 1) return true;
+      w.walkTo(il.x, il.y); return false; }), { timeout:60_000, intervals:[2500] }).toBe(true);
+    await expect.poll(() => page.evaluate(() => !window.DreadDelve.busy())).toBe(true);
+    await page.keyboard.press('Space');
+    await expect(page.locator('#wdTalk')).toContainText('Ilse Varga');
+    await page.evaluate(() => { window.__rand = Math.random; Math.random = () => .999; });
+    await page.locator('#wdTalk [data-act="wdSay"][data-k="pitch"]').click();
+    await page.evaluate(() => { Math.random = window.__rand; });
+    const ilse = await page.evaluate(() => { const D = window.DreadDelve, t = D.wander.members().find(m => m.name === 'Ilse Varga'), sh = D.get().characters[t.charId];
+      return { calling:t.calling, callName:t.callName, origin:sh.origin, back:sh.back }; });
+    expect(ilse).toMatchObject({ calling:'vanguard', origin:'village-born', back:'levy-veteran' });
+    expect(ilse.callName).toContain('Vanguard');
+    await expect(page.locator('#wdParty')).toContainText('Ilse Varga');
+    await expect(page.locator('#wdParty .wd-m', { hasText:'Ilse Varga' }).locator('svg')).toHaveCount(1);   // (her emblem)
+  } finally { await context.close(); }
+  expect(errors, 'Uncaught browser errors').toEqual([]);
+});
