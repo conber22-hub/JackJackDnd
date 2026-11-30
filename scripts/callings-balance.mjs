@@ -3,7 +3,6 @@ import { BEST } from '../src/data/bestiary.js';
 import { CALLINGS } from '../src/data/callings.js';
 import { featuresAt } from '../src/engine/callings.js';
 import { benchmarkFoe, benchmarkParty, simulate, simulateParty } from '../src/engine/balance.js';
-import { mulberry32 } from '../src/util/core.js';
 
 const FIGHTS = 200;
 const SEED = 11;
@@ -33,13 +32,12 @@ const pct = n => (100 * n).toFixed(1) + '%';
 const pp = n => (n > 0 ? '+' : '') + (100 * n).toFixed(1);
 const cell = text => String(text).replaceAll('|', '\\|');
 
-function table(lines, rows, party){
-  const fields = party ? { ...metrics, 'Group DPR':r => r.partyDpr, Standing:r => r.standing } : metrics;
-  const summary = bands(rows, fields), priceBands = bands(rows.filter(r => r.p.seep), prices);
+function duelTable(lines, rows){
+  const summary = bands(rows, metrics), priceBands = bands(rows.filter(r => r.p.seep), prices);
   lines.push('Mean ± SD across Paths · ' + summary.map(({ name, mean, sd }) =>
-    ['Win', 'Standing'].includes(name) ? `${name} ${pct(mean)} ± ${pct(sd)}` : `${name} ${num(mean)} ± ${num(sd)}`).join(' · '));
-  const headers = ['Calling', 'Path', 'Win', ...(party ? ['Hero wins', 'Party DPR'] : []), 'Rounds', 'DPR', 'Taken',
-    'Seep price (mark / drain / HP)', 'Δ Path (pp)', ...(party ? [] : ['Δ Spells (pp)']), 'Flags', 'Features and rites per fight'];
+    name === 'Win' ? `${name} ${pct(mean)} ± ${pct(sd)}` : `${name} ${num(mean)} ± ${num(sd)}`).join(' · '));
+  const headers = ['Calling', 'Path', 'Win', 'Rounds', 'DPR', 'Taken',
+    'Seep price (mark / drain / HP)', 'Δ Path (pp)', 'Δ Spells (pp)', 'Flags', 'Features and rites per fight'];
   lines.push('\n| ' + headers.join(' | ') + ' |');
   lines.push('| ' + headers.map(h => ['Calling', 'Path', 'Flags', 'Features and rites per fight'].includes(h) ? '---' : '---:').join(' | ') + ' |');
   for (const r of rows){
@@ -53,9 +51,9 @@ function table(lines, rows, party){
     const written = Object.entries(r.seep.text).map(([s, n]) => `${s} (×${num(n)})`).join(', ');
     const outliers = flags(r, r.p.seep ? [...summary, ...priceBands] : summary);
     lines.push('| ' + [
-      r.c.name, r.p.name, pct(r.won), ...(party ? [pct(r.standing), num(r.partyDpr)] : []),
+      r.c.name, r.p.name, pct(r.won),
       num(r.rounds), num(r.dpr), num(r.dmgTaken), r.p.seep ? price + (written ? ` + ${written}` : '') : '—',
-      pp(r.delta), ...(party ? [] : [pp(r.spellDelta)]), outliers.join(', ') || '—', features.join(', ') || '—',
+      pp(r.delta), pp(r.spellDelta), outliers.join(', ') || '—', features.join(', ') || '—',
     ].map(cell).join(' | ') + ' |');
   }
 }
@@ -71,54 +69,95 @@ function biggestChanges(rows){
   return `Largest changes from the weapons and damage-cantrip duel, averaged across Paths — gains ${list(1) || 'none'}${down ? ` · losses ${down}` : ''}.`;
 }
 
+const partners = [
+  { calling:'vanguard', path:'hoplite' }, { calling:'chaplain', path:'corpsman' }, { calling:'marksman', path:'yeoman' },
+];
+const mean = values => values.reduce((sum, n) => sum + n, 0) / values.length;
+
+function measure(hero, foes, lane, fights, paid = false){
+  const runs = partners.map(partner => simulateParty({ heroes:[hero, { ...partner, lvl:hero.lvl }],
+    foes, lane, paid, fights, formation:'flanks', seed:SEED + hero.lvl }));
+  const wins = runs.map(r => r.party.won);
+  const sampled = runs.map(r => r.heroes[0]);
+  const tally = read => mean(sampled.map(read));
+  const triggers = sampled.map(h => ({ ...h.featuresUsed, ...h.spells.casts, ...h.spells.cantrips }));
+  const names = new Set(triggers.flatMap(t => Object.keys(t)));
+  const narrative = new Set(sampled.flatMap(h => Object.keys(h.seep.text)));
+  return { won:mean(wins), wins, standing:tally(h => h.won), dpr:tally(h => h.dmgDealt / h.rounds),
+    features:Object.fromEntries([...names].map(n => [n, mean(triggers.map(t => t[n] ?? 0))])),
+    rounds:tally(h => h.rounds), taken:tally(h => h.dmgTaken),
+    partyDpr:mean(runs.map(r => r.party.dmgDealt / r.party.rounds)),
+    narrative:[...narrative].join(', '),
+    prices:['marks','drain','hp'].map(k => tally(h => h.seep[k])) };
+}
+
+export function partyTable(lvl, difficulty, lane, fights){
+  const group = benchmarkParty(lvl, difficulty);
+  const rows = [];
+  for (const c of Object.values(CALLINGS)){
+    const baseline = measure({ lvl, calling:c.id }, group.foes, lane, fights);
+    for (const p of c.paths){
+      const hero = { lvl, calling:c.id, path:p.id };
+      const result = measure(hero, group.foes, lane, fights);
+      const paid = p.seep ? measure(hero, group.foes, lane, fights, true) : null;
+      const features = new Set(featuresAt(hero).filter(f => f.from === 'path').map(f => f.n));
+      const active = Object.entries(result.features).sort((a, b) => b[1] - a[1]);
+      const drivers = [...active.filter(([n]) => features.has(n)).slice(0, 2),
+        ...active.filter(([n]) => !features.has(n)).slice(0, 2)].map(([n, v]) => n + ' ×' + num(v)).join(', ');
+      rows.push({ c, p, ...result, paid, drivers, delta:result.won - baseline.won });
+    }
+  }
+  const lines = [`### Two-hero party · ${difficulty} · ${lane} lane`, '',
+    `${group.xp} / ${group.budget} XP · ${group.foes.map(id => BEST[id].name).join(', ')}`, '',
+    '| Calling | Path | Mean win | Hoplite / Corpsman / Yeoman | Min–max | Paid win | Paid marks / drain / HP | Hero standing | Hero DPR | Party DPR | Rounds | Taken | Δ Path (pp) | Written prices | Features and rites per fight |',
+    '|---|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|'];
+  for (const r of rows){
+    lines.push('| ' + [r.c.name,r.p.name,pct(r.won),r.wins.map(pct).join(' / '),
+      pct(Math.min(...r.wins)) + '–' + pct(Math.max(...r.wins)), r.paid ? pct(r.paid.won) : '—',
+      r.paid ? r.paid.prices.map(num).join(' / ') : '—', pct(r.standing),num(r.dpr), num(r.partyDpr), num(r.rounds), num(r.taken), pp(r.delta), r.narrative || '—', r.drivers || '—'].map(cell).join(' | ') + ' |');
+  }
+  return { rows, lines };
+}
+
+function outliers(open, broken){
+  const rows = open.map((r, i) => ['outrider','marksman'].includes(r.c.id) ? broken[i] : r);
+  const score = r => r.paid?.won ?? r.won;
+  const [band] = bands(rows, { Win:score });
+  const flagged = rows.filter(r => Math.abs(score(r) - band.mean) > band.sd);
+  return [`Hard fight band (mean ± one population SD): ${pct(band.mean)} ± ${pct(band.sd)}. Paid where applicable; broken lane for Outriders and Marksmen, open for the rest. Most frequent observed features alongside each outlier:`,
+    ...flagged.map(r => `- ${r.p.name}: ${pct(score(r))} · ${r.drivers || 'no recorded feature'}`)];
+}
+
 export function report(levels = [3, 5, 10], fights = FIGHTS){
-  const lines = ['# Callings balance'];
-  lines.push(`
-${fights} fresh-rest fights per row (seed ${SEED} plus the level), on an open lane. The party pairs the tested hero with a level-matched Vanguard Hoplite who starts five feet ahead. One listed attack per foe each turn. Party foes attack the nearest opponent they can reach. The 30-round cap counts as a non-win. In a party win, at least one hero stands when the last foe drops. Hero wins count fights where the tested hero also stands. A fallen hero can get back up through healing.
-
-Casters prepare damage and support spells from their chassis list, with the chassis's usual bonus spells. A slot attack needs at least two more expected damage (or 20% more, whichever is higher) than the best free action. The policy discounts higher slots and replacing an active concentration spell, upcasts for enough extra value, and uses healing or protection when a hero is hurt. In a party, the same area can cover multiple foes. Concentration can drop on damage or incapacitation.
-
-DPR is actual enemy HP removed per round, including the tested hero's summons. Party DPR includes the Hoplite. Taken is the tested hero's HP lost after Ward and temporary HP. Prices are means per fight and track the effects that fired. They do not change HP or rot in these trials.
-
-Arrows flag values more than one population standard deviation from that table's mean in either direction. Standing flags use hero wins, and Group DPR flags use party DPR. Price bands use Seep-touched rows only. Δ Path compares to the same build with its Path omitted. Δ Spells compares the same hero to the former weapons and damage-cantrip duel. Both changes are in win percentage points. Path features are bold and the most-used slotted rites are italicised.
-
-These trials model selected combat spells and structured features. They omit most control spells, non-damage riders handled by the DM, cover, opportunity attacks, death saves, monster specials and adventuring-day attrition.
-`.trim());
-
+  const lines = ['# Callings balance', '',
+    `${fights} fresh-rest fights per partner and mode. Each trial uses seed 11 + level + trial index. Party wins require at least one survivor by round 30. Every partner begins five feet ahead. Mean weights partners equally; the range compares partners.`,
+    'Easy, hard and deadly use the two-character low, moderate and high XP caps in encounter.js. A fixed seed (13 + level) selects bestiary foes up to a quarter of the budget apiece. Groups approach from both ends of the lane, the first pair at ±20 feet and the rest 10 feet further per pair. Foes make one listed attack per turn; monster specials, traps, death saves and day-long attrition are outside this simulation.',
+    'On the broken lane, pillars every 20 feet from −60 to +60 give three-quarters cover (+5 AC against distant attack rolls); neighbouring squares have low walls (+2). Ranged foes seek pillars within their movement. An Outrider at a corner with no adjacent enemy spends its bonus action to Hide (DC 15 Stealth); its first attack reveals it. A pressed scout can spend its bonus action to Disengage and move to a clear corner. Moving around a foe costs another ten feet. A Horse-Archer can take its data-defined free step after shooting. Bloodied Pankratiasts spend one Breath to Dodge until their next turn. Turn the Wrist consumes a reaction on a qualifying hit.',
+    'In the duel, arrows flag metrics outside one population standard deviation. Δ Path compares the same build with its Path omitted. Δ Spells compares the full duel to the weapons and damage-cantrip reference.',
+    'Paid repeats the same trials with direct HP loss and maximum drain capped at one remaining HP, as in play. Marks are counted; narrative prices remain descriptive. Hero DPR is actual enemy HP removed per round. The duel retains the open-lane reference and its Path and spell comparisons.'];
   for (const lvl of levels){
-    const foe = benchmarkFoe(lvl), creature = BEST[foe];
-    const group = benchmarkParty(lvl);
-    const partner = { calling:'vanguard', path:'hoplite', lvl };
-    const seed = () => mulberry32(SEED + lvl);
-    const duel = (hero, spells = true) => simulate({ ...hero, foe, spells, fights, rng:seed() });
-    const party = hero => simulateParty({ heroes:[hero, partner], foes:group.foes, fights, rng:seed() });
-    const duelRows = [], partyRows = [];
+    const foe = benchmarkFoe(lvl);
+    lines.push('', `## Level ${lvl} · party and duel`, '');
+    for (const difficulty of ['hard','deadly','easy']){
+      const open = partyTable(lvl, difficulty, 'open', fights);
+      const broken = partyTable(lvl, difficulty, 'broken', fights);
+      lines.push(...broken.lines, '', ...open.lines, '');
+      if (difficulty === 'hard') lines.push(...outliers(open.rows, broken.rows), '');
+    }
+    const rows = [];
+    const duel = (hero, spells = true) => simulate({ ...hero, foe, spells, fights, seed:SEED + lvl });
     for (const c of Object.values(CALLINGS)){
-      const chassis = { lvl, calling:c.id };
-      const baseline = duel(chassis).won, partyBaseline = party(chassis).party.won;
+      const chassis = { lvl, calling:c.id }, baseline = duel(chassis).won;
       for (const p of c.paths){
-        const hero = { ...chassis, path:p.id };
+        const hero = { ...chassis, path:p.id }, d = duel(hero);
         const pathNames = new Set(featuresAt(hero).filter(f => f.from === 'path').map(f => f.n));
-        const d = duel(hero), old = duel(hero, false);
-        duelRows.push({ ...d, c, p, pathNames, dpr:d.dmgDealt / d.rounds, delta:d.won - baseline, spellDelta:d.won - old.won });
-        const { heroes:[h], party:g } = party(hero);
-        partyRows.push({ ...h, c, p, pathNames, standing:h.won, won:g.won, dpr:h.dmgDealt / g.rounds,
-          partyDpr:g.dmgDealt / g.rounds, delta:g.won - partyBaseline });
+        rows.push({ ...d, c, p, pathNames, dpr:d.dmgDealt / d.rounds, delta:d.won - baseline,
+          spellDelta:d.won - duel(hero, false).won });
       }
     }
-    lines.push(`
-## Level ${lvl} · ${creature.name} (CR ${creature.cr})
-`);
-    lines.push('### Duel with spells\n');
-    table(lines, duelRows, false);
-    lines.push('\n' + biggestChanges(duelRows));
-    const names = [...new Set(group.foes)].map(id => `${group.foes.filter(f => f === id).length} × ${BEST[id].name} (CR ${BEST[id].cr})`);
-    lines.push(`
-### Two-hero party
-
-${names.join(', ')} · ${group.xp} of ${group.budget} XP (high).
-`);
-    table(lines, partyRows, true);
+    lines.push('### Duel with spells', '', BEST[foe].name, '');
+    duelTable(lines, rows);
+    lines.push('', biggestChanges(rows));
   }
   return lines.join('\n');
 }
