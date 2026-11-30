@@ -1,4 +1,4 @@
-/* Fresh-rest trials on an open lane. Combat state is local to a trial and
+/* Fresh-rest trials on an open or broken lane. Combat state is local to a trial and
    every roll (including the feature engine's expression dice) uses the same RNG. */
 import { BAROVIA } from '../data/bestiary-barovia.js';
 import { BESTIARY } from '../data/bestiary.js';
@@ -63,7 +63,7 @@ function buildHero(c, path, lvl, spells){
   const secondary = cls === 'Monk' ? 'Wis' : 'Con';
   const ranged = ['Rogue', 'Ranger', 'Warlock'].includes(cls);
   const build = {
-    cls, calling:c.id, path, lvl, sp:'Human', bg:null, asi:{},
+    cls, calling:c.id, path, lvl, sp:'Human', bg:null, asi:{}, skills:cls === 'Rogue' ? ['Stealth'] : [],
     ab:{ ...C.arr, [primary]:C.arr[primary] + 2, [secondary]:C.arr[secondary] + 1 },
     armor:C.armor?.startsWith('heavy') ? 'Chain Mail' : C.armor?.startsWith('medium') ? 'Scale Mail' :
       C.armor?.startsWith('light') ? 'Leather' : 'None',
@@ -108,6 +108,9 @@ function buildHero(c, path, lvl, spells){
     resources:[...resources, ...mechResources(mechs, ctx)],
     extraAttack:selected.find(f => f.n === featureView(c.id, 'Extra Attack').n),
     unarmed:selected.find(f => f.n === featureView(c.id, 'Martial Arts').n)?.n,
+    hide:cls === 'Rogue' && lvl >= 2 ? featureView(c.id, 'Cunning Action').n : null,
+    stealth:st.skills.Stealth,
+    deflect:cls === 'Monk' && lvl >= 3 ? featureView(c.id, 'Deflect Attacks').n : null,
     sneak:cls === 'Rogue' ? featureView(c.id, 'Sneak Attack').n : null,
     uncanny:cls === 'Rogue' && lvl >= 5 ? featureView(c.id, 'Uncanny Dodge').n : null,
   };
@@ -129,13 +132,20 @@ const cappedHeal = (who, n) => { who.hp = Math.min(who.maxHp, who.hp + n); };
 
 function totals(){
   return {
-    won:0, rounds:0, dmgDealt:0, dmgTaken:0, hpLeft:0, featuresUsed:{},
+    won:0, rounds:0, maxHpLeft:0, attackRolls:0, hits:0, dmgDealt:0, dmgTaken:0, hpLeft:0, featuresUsed:{},
     seep:{ marks:0, drain:0, hp:0, text:{} },
     spells:{ casts:{}, cantrips:{}, slotsSpent:{}, allyHeals:0, started:0, replaced:0, broken:0 },
   };
 }
 
-function encounter(builds, monsters, roll, legacy){
+// Pillars have a blind corner. Low walls occupy the next square on either side.
+const corners = [-60, -40, -20, 0, 20, 40, 60];
+function shelter(x){
+  const distance = Math.min(...corners.map(c => Math.abs(x - c)));
+  return distance === 0 ? 5 : distance <= 5 ? 2 : 0;
+}
+
+function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
   const heroes = builds.map((base, i) => ({
     ...fresh(base, i === 1 ? 5 : 0), id:`hero-${i}`, tally:totals(),
     uses:new Map([...base.resources, ...base.slots].map(r => [r.id, r.max])),
@@ -143,7 +153,10 @@ function encounter(builds, monsters, roll, legacy){
     ragingUntil:0, reactionRound:0, firstHit:true, summon:null, concentration:null,
     ward:base.ward ? { max:base.ward.max, now:base.ward.max, hit:false, src:base.ward.src } : null,
   }));
-  const foes = monsters.map((base, i) => ({ ...fresh(base, 40 + i * 5), id:`foe-${i}` }));
+  const foes = monsters.map((base, i) => {
+    const x = formation === 'flanks' ? (i % 2 ? -1 : 1) * (20 + 10 * Math.floor(i / 2)) : 40 + i * 5;
+    return { ...fresh(base, x), id:`foe-${i}` };
+  });
   const actors = [...heroes, ...foes];
   const isFoe = t => t.kind === 'monster';
   const up = t => t?.hp > 0;
@@ -162,7 +175,19 @@ function encounter(builds, monsters, roll, legacy){
   const pay = (hero, m) => {
     for (const { what, n, text } of seepCosts(m, hero.ctx, roll)){
       if (what === 'text') count(hero.tally.seep.text, text);
-      else hero.tally.seep[{ mark:'marks', maxHp:'drain', hp:'hp' }[what]] += n;
+      else {
+        let cost = n;
+        // Use the same one-HP floor as the live feature engine. Direct prices bypass Ward and temporary HP.
+        if (paid && what === 'hp'){
+          cost = Math.min(n, Math.max(0, hero.hp - 1));
+          hero.hp -= cost;
+        } else if (paid && what === 'maxHp'){
+          cost = Math.min(n, hero.maxHp - 1);
+          hero.maxHp -= cost;
+          hero.hp = Math.min(hero.hp, hero.maxHp);
+        }
+        hero.tally.seep[{ mark:'marks', maxHp:'drain', hp:'hp' }[what]] += cost;
+      }
     }
   };
   const available = (hero, test) => hero.resources.find(r => hero.uses.get(r.id) > 0 && test(r));
@@ -172,7 +197,7 @@ function encounter(builds, monsters, roll, legacy){
     pay(hero, r.mech);
   };
   const context = (hero, foe, extra) => ({
-    ...hero.ctx, raging:hero.ragingUntil > round, bloodied:hero.hp <= hero.maxHp / 2,
+    ...hero.ctx, hidden:!!hero.hidden, raging:hero.ragingUntil > round, bloodied:hero.hp <= hero.maxHp / 2,
     hpLow:hero.hp <= hero.maxHp / 4, wardUp:hero.ward?.now > 0, wardDown:hero.ward?.now === 0,
     alone:!allies(hero).some(o => gap(hero, o) <= 30), allyNear:allies(hero).some(o => gap(hero, o) <= 5),
     vsSeep:!!foe && dirty(foe), firstRound:round === 1, firstHit:hero.firstHit,
@@ -225,8 +250,13 @@ function encounter(builds, monsters, roll, legacy){
     }
   }
 
-  function reaction(hero, trigger, attacker, target, incoming = 0){
+  function reaction(hero, trigger, attacker, target, incoming = 0, deflectable = false){
     if (!up(hero) || hero.reactionRound === round || !canAct(hero).reactions) return null;
+    if (trigger === 'hit' && hero.deflect && deflectable){
+      hero.reactionRound = round;
+      record(hero, hero.deflect);
+      return Math.max(0, incoming - roll(1, 10) - hero.ctx.mods.dex - hero.ctx.lvl);
+    }
     const r = mechReaction(mechs(hero), trigger, context(hero, attacker));
     if (r){
       hero.reactionRound = round;
@@ -319,10 +349,13 @@ function encounter(builds, monsters, roll, legacy){
     const dis = !melee && (distance <= 5 || (!legacy || isFoe(who)) && nearby || distance > (a.rng?.[0] ?? Infinity));
     const guided = target.guided;
     return {
-      melee, adv:[...cm.adv, ...edge.adv, ...(guided ? ['guiding'] : [])],
-      dis:[...cm.dis, ...edge.dis, ...(dis ? ['range'] : [])], autoCrit:cm.autoCrit, penalty:cm.penalty, edge,
+      melee, cover:lane === 'broken' && !melee && distance > 5 ? shelter(target.x) : 0,
+      adv:[...(who.hidden ? ['hidden'] : []), ...cm.adv, ...edge.adv, ...(guided ? ['guiding'] : [])],
+      dis:[...(target.dodging && movementAble(target) ? ['Dodge'] : []), ...cm.dis, ...edge.dis, ...(dis ? ['range'] : [])], autoCrit:cm.autoCrit, penalty:cm.penalty, edge,
     };
   }
+
+  const movementAble = target => canAct(target).actions && speedOf(target, target.speed) > 0;
 
   function saveEdge(target, ability, source, condition){
     const cm = saveMods(target, ability);
@@ -330,7 +363,7 @@ function encounter(builds, monsters, roll, legacy){
     const edge = mechEdge(mechs(target), 'save', hero.ctx ? context(hero, source) : {}, condition ?? ability);
     const stat = target.stats?.[ability[0].toUpperCase() + ability.slice(1)];
     return {
-      ...cm, edge, adv:[...cm.adv, ...edge.adv], dis:[...cm.dis, ...edge.dis],
+      ...cm, edge, adv:[...(ability === 'dex' && target.dodging && movementAble(target) ? ['Dodge'] : []), ...cm.adv, ...edge.adv], dis:[...cm.dis, ...edge.dis],
       bonus:(target.saves?.[ability] ?? target.saveMod ?? (stat != null ? mod(stat) : isFoe(target) ? 1 : 0)) - cm.penalty,
     };
   }
@@ -365,7 +398,7 @@ function encounter(builds, monsters, roll, legacy){
         if (resisted.some(p => types.includes(p.t) && !(target.ragingUntil > round && PHYSICAL.includes(p.t)))) track(target, m.src);
       }
       if (n > 0 && hit){
-        if (target.tally) n = reaction(target, 'hit', source, target, n) ?? n;
+        if (target.tally) n = reaction(target, 'hit', source, target, n, target.ctx.lvl >= 13 || raw.some(p => PHYSICAL.includes(p.t))) ?? n;
         for (const hero of heroes.filter(h => h !== target && gap(h, target) <= 5)){
           const reacted = reaction(hero, 'allyHit', source, target, n);
           if (reacted !== null){ n = reacted; break; }
@@ -381,7 +414,7 @@ function encounter(builds, monsters, roll, legacy){
     return held?.targets[0] === target ? MARK_TYPE[held.spell.n] : null;
   }
   function canSneak(who, target, a, edge){
-    return who.sneak && !a.spell && who.firstHit && (!edge.dis.length || edge.adv.length) &&
+    return who.sneak && a.n === 'Shortbow' && who.firstHit && (!edge.dis.length || edge.adv.length) &&
       (edge.adv.length && !edge.dis.length || allies(who).some(o => gap(o, target) <= 5 && canAct(o).actions));
   }
   function attacksRaw(who, target, a, edge, crit){
@@ -411,6 +444,7 @@ function encounter(builds, monsters, roll, legacy){
   function strike(who, target, a){
     if (!up(target) || !up(who)) return;
     if (a.save || a.auto){
+      who.hidden = false;
       const saved = a.save && save(target, a.save, a.dc, who, null, spellSaveEdge(target, a, who));
       if (!saved || a.half) damage(who, target, parts(a).map(p => ({
         n:Math.floor(amount(who, p.d) * (saved ? .5 : 1)), t:p.t,
@@ -421,14 +455,19 @@ function encounter(builds, monsters, roll, legacy){
     for (let i = 0; i < (a.rays ?? 1) && up(target) && up(who); i++){
       const edge = attackEdge(who, target, a, gap(who, target));
       const die = check(edge);
+      if (who.tally) who.tally.attackRolls++;
       trackEdge(who, edge.edge);
       if (target.guided) delete target.guided;
-      const total = die + a.b - edge.penalty + (effectsOn(who, 'Bless') ? roll(1, 4) : 0);
-      if (die === 1 || (die !== 20 && total < acOf(target))) continue;
-      if (die !== 20 && shield(target, total)) continue;
+      const total = die + a.b - edge.penalty - edge.cover + (effectsOn(who, 'Bless') ? roll(1, 4) : 0);
+      if (die === 1 || (die !== 20 && (total < acOf(target) || shield(target, total)))){
+        who.hidden = false;
+        continue;
+      }
+      if (who.tally) who.tally.hits++;
       hit = true;
       const crit = die === 20 || edge.autoCrit;
       const raw = attacksRaw(who, target, a, edge, crit);
+      who.hidden = false;
       if (who.tally && edge.melee && !a.spell) smite(who, target, raw, crit);
       const retaliation = target.thp > 0 && edge.melee ? target.agathys : 0;
       const before = target.hp;
@@ -464,7 +503,7 @@ function encounter(builds, monsters, roll, legacy){
       return (chance + (a.half ? (1 - chance) / 2 : 0)) * base;
     }
     const e = attackEdge(who, target, a, distance, x);
-    const odds = hitOdds(a.b - e.penalty, acOf(target), { adv:!!e.adv.length, dis:!!e.dis.length, autoCrit:e.autoCrit });
+    const odds = hitOdds(a.b - e.penalty - e.cover, acOf(target), { adv:!!e.adv.length, dis:!!e.dis.length, autoCrit:e.autoCrit });
     const base = parts(a).reduce((sum, p) => {
       const rage = e.melee && who.ragingUntil > round && PHYSICAL.includes(p.t) ? (who.ctx.lvl >= 9 ? 3 : 2) : 0;
       return sum + typed(expectedDamage(p.d, odds, rage), p.t);
@@ -530,6 +569,13 @@ function encounter(builds, monsters, roll, legacy){
       ordered.map(t => attackPlan(who, [t], move)).find(Boolean);
     if (plan){
       moveToward(who, plan.target, plan.steps);
+      if (!up(who)) return;
+      if (lane === 'broken' && !meleeAt(plan.a, gap(who, plan.target))){
+        const spots = corners.filter(x => Math.abs(x - who.x) <= move - plan.steps &&
+          Math.abs(x - plan.target.x) > 5 && inRange(plan.a, Math.abs(x - plan.target.x)));
+        const spot = spots.sort((a, b) => Math.abs(a - who.x) - Math.abs(b - who.x))[0];
+        if (spot != null) moveToward(who, { x:spot }, Math.abs(spot - who.x));
+      }
       strike(who, plan.target, plan.a);
     } else moveToward(who, ordered[0], Math.min(move * 2, Math.max(0, gap(who, ordered[0]) - 5)));
   }
@@ -774,6 +820,19 @@ function encounter(builds, monsters, roll, legacy){
   }
 
   function bonusAction(hero, foe){
+    if (lane === 'broken' && hero.hide && corners.includes(hero.x) && targetsOf(hero).every(t => gap(hero, t) > 5)){
+      record(hero, hero.hide);
+      hero.hidden = d20() + hero.stealth >= 15;
+      if (hero.hidden) record(hero, 'Mistcloak');
+      return true;
+    }
+    const breath = available(hero, r => r.id === 'focus');
+    if (breath && hero.hp <= hero.maxHp / 2){
+      spend(hero, breath);
+      record(hero, 'Patient Defense');
+      hero.dodging = true;
+      return true;
+    }
     const rage = available(hero, r => r.id === 'rage' && hero.ragingUntil <= round);
     if (rage){ spend(hero, rage); hero.ragingUntil = round + 10; return true; }
     const healSpell = healPlan(hero, true, 0);
@@ -842,6 +901,25 @@ function encounter(builds, monsters, roll, legacy){
   const extraAttacks = (hero, a) => !a.spell && hero.extraAttack ?
     (hero.cls === 'Fighter' && hero.ctx.lvl >= 20 ? 3 : hero.cls === 'Fighter' && hero.ctx.lvl >= 11 ? 2 : 1) : 0;
 
+  // The long axis is one-dimensional. Going round an occupied square costs two lateral steps.
+  function scoutShelter(hero, enemies, feet, pillarOnly){
+    if (!feet || !enemies.length) return 0;
+    const clearance = x => Math.min(...enemies.map(t => Math.abs(t.x - x)));
+    const before = clearance(hero.x);
+    let best;
+    for (let x = -60; x <= 60; x += 5){
+      const distance = clearance(x);
+      if (!shelter(x) || (pillarOnly && shelter(x) !== 5) || distance <= 5 || distance > 80 || distance <= before) continue;
+      const detour = enemies.some(t => (t.x - hero.x) * (t.x - x) < 0) ? 10 : 0;
+      const cost = Math.abs(x - hero.x) + detour;
+      if (cost > feet) continue;
+      if (!best || distance > best.distance || (distance === best.distance && cost < best.cost)) best = { x, distance, cost };
+    }
+    if (!best) return 0;
+    moveToward(hero, best, Math.abs(best.x - hero.x));
+    return best.cost;
+  }
+
   function heroTurn(hero){
     const W = wardTurn(hero.ward);
     if (W.back) record(hero, hero.ward.src);
@@ -850,10 +928,21 @@ function encounter(builds, monsters, roll, legacy){
     receiveTemp(hero, 'turnStart', foe);
     if (!canAct(hero).actions) return;
     hero.firstHit = true;
-    hero.bonusUsed = bonusAction(hero, attackPlan(hero, foesUp, speedOf(hero, hero.speed))?.target ?? foe);
+    const scouting = lane === 'broken' && hero.hide;
+    const stride = scouting ? movement(hero) : speedOf(hero, hero.speed);
+    const pressed = foesUp.some(t => gap(hero, t) <= 5);
+    const retreat = scouting && (pressed || !corners.includes(hero.x))
+      ? scoutShelter(hero, foesUp, stride, true) : 0;
+    if (!up(hero)) return;
+    // Disengaging a close foe uses the same bonus action as Hide.
+    if (retreat && pressed){
+      hero.bonusUsed = true;
+      record(hero, hero.hide);
+      record(hero, 'Disengage');
+    } else hero.bonusUsed = bonusAction(hero, attackPlan(hero, foesUp, stride - retreat)?.target ?? foe);
     const targets = targetsOf(hero);
     if (!targets.length || !up(hero)) return;
-    const speed = movement(hero), moveCtx = context(hero, foe);
+    const speed = scouting ? stride - retreat : movement(hero), moveCtx = context(hero, foe);
     const extra = speed ? mechMove(mechs(hero), moveCtx) : 0;
     const move = speed + extra, plan = attackPlan(hero, targets, move);
     const usedMovement = feet => {
@@ -901,6 +990,10 @@ function encounter(builds, monsters, roll, legacy){
     if (!up(hero) || !up(target)) return;
     if (plan.a.rite) count(hero.tally.spells.cantrips, plan.a.rite);
     strike(hero, target, plan.a);
+    if (lane === 'broken' && hero.hide && plan.a.n === 'Shortbow' && up(hero) && movementAble(hero)){
+      const step = hero.mechs.find(m => m.k === 'move' && m.when === 'afterRangedAttackRiderOrMount');
+      if (step && scoutShelter(hero, targetsOf(hero), step.feet, false)) track(hero, step.src);
+    }
     let next = target;
     const followThrough = count => {
       for (let i = 0; i < count && up(hero); i++){
@@ -952,6 +1045,8 @@ function encounter(builds, monsters, roll, legacy){
       turn++;
       if (actor.tally){
         actor.shield = false;
+        actor.dodging = false;
+        actor.hidden = false;
         if (actor.concentration?.expires <= round) actor.concentration = null;
       }
       if (up(actor)){
@@ -976,6 +1071,7 @@ function encounter(builds, monsters, roll, legacy){
     hero.tally.rounds = rounds;
     hero.tally.won = won * Number(up(hero));
     hero.tally.hpLeft = hero.hp;
+    hero.tally.maxHpLeft = hero.maxHp;
     mergeTotals(party, hero.tally, ['won', 'rounds']);
   }
   return { heroes:heroes.map(h => h.tally), party };
@@ -1007,7 +1103,7 @@ function foeBuild(foe){
   return buildFoe(entry);
 }
 
-function trials(builds, monsters, fights, rng, legacy = false){
+function trials(builds, monsters, fights, rng, options){
   if (!Number.isInteger(fights) || fights < 1) throw new RangeError('Use at least one fight.');
   const roll = (n, sides) => {
     let total = 0;
@@ -1016,7 +1112,8 @@ function trials(builds, monsters, fights, rng, legacy = false){
   };
   const heroes = builds.map(totals), party = totals();
   for (let i = 0; i < fights; i++){
-    const result = encounter(builds, monsters, roll, legacy);
+    if (options.seed != null) rng = mulberry32(options.seed + i);
+    const result = encounter(builds, monsters, roll, options);
     result.heroes.forEach((r, j) => mergeTotals(heroes[j], r));
     mergeTotals(party, result.party);
   }
@@ -1024,34 +1121,39 @@ function trials(builds, monsters, fights, rng, legacy = false){
 }
 
 // Damage measures actual removed HP. Each hero gets credit for their own summon.
-export function simulate({ calling, path, lvl = 3, foe = benchmarkFoe(lvl), fights = 200, rng = mulberry32(11), spells = true } = {}){
-  return trials([heroBuild({ calling, path, lvl }, spells)], [foeBuild(foe)], fights, rng, !spells).heroes[0];
+export function simulate({ calling, path, lvl = 3, foe = benchmarkFoe(lvl), fights = 200, rng = mulberry32(11), spells = true, lane = 'open', paid = false, seed } = {}){
+  return trials([heroBuild({ calling, path, lvl }, spells)], [foeBuild(foe)], fights, rng, { legacy:!spells, lane, paid, seed }).heroes[0];
 }
 
-// A high two-hero XP budget, spent on a group rather than a solo foe.
-// Use the campaign's Seep/Bloom creatures up to level ten, then widen the pool.
-export function benchmarkParty(lvl){
-  const budget = budgetFor([lvl, lvl], 'high');
-  const pool = [...FOES.values()].filter(f => f.attacks?.length && xpOf(f) > 0 && !f.tags?.includes('boss') &&
-    (lvl > 10 || ['seep', 'bloom'].includes(f.fam))).sort((a, b) => xpOf(b) - xpOf(a));
+// Distribute XP across a pack, so one under-modelled solo monster cannot stand in for a hard fight.
+const tiers = { easy:'low', hard:'moderate', deadly:'high' };
+export function benchmarkParty(lvl, difficulty = 'deadly', seed = 13){
+  if (!Object.hasOwn(tiers, difficulty)) throw new RangeError('Unknown encounter difficulty.');
+  const budget = budgetFor([lvl, lvl], tiers[difficulty]);
+  const rng = mulberry32(seed + lvl);
+  const pool = [...FOES.values()].filter(f => f.attacks?.some(a => a.d && Number.isFinite(a.b)) &&
+    !f.tags?.includes('boss') && xpOf(f) > 0).sort((a, b) => a.id.localeCompare(b.id));
   const foes = [];
   let xp = 0;
-  while (foes.length < 4){
-    const limit = Math.min(budget * .6, budget - xp);
-    const next = pool.find(f => xpOf(f) <= limit);
-    if (!next) break;
-    foes.push(next.id);
-    xp += xpOf(next);
+  while (foes.length < 8){
+    const limit = Math.min(budget / 4, budget - xp);
+    const fits = pool.filter(f => xpOf(f) <= limit);
+    if (!fits.length) break;
+    const highest = Math.max(...fits.map(xpOf));
+    const candidates = fits.filter(f => xpOf(f) === highest);
+    const foe = candidates[Math.floor(rng() * candidates.length)];
+    foes.push(foe.id);
+    xp += highest;
   }
   return { foes, budget, xp };
 }
 
 // Hero rows follow the input order. Individual wins require survival as well
 // as a party win. Party totals include all hero and summon contributions.
-export function simulateParty({ heroes, foes, fights = 200, rng = mulberry32(11) } = {}){
+export function simulateParty({ heroes, foes, fights = 200, rng = mulberry32(11), lane = 'open', paid = false, seed, formation = 'line' } = {}){
   if (!Array.isArray(heroes) || heroes.length !== 2) throw new RangeError('Choose two heroes.');
   const builds = heroes.map(hero => heroBuild(hero, true));
   const roster = foes ?? benchmarkParty(Math.max(...builds.map(h => h.ctx.lvl))).foes;
   if (!Array.isArray(roster) || !roster.length) throw new RangeError('Choose at least one foe.');
-  return trials(builds, roster.map(foeBuild), fights, rng);
+  return trials(builds, roster.map(foeBuild), fights, rng, { lane, paid, seed, formation });
 }

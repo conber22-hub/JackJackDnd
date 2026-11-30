@@ -132,22 +132,104 @@ test('every Calling and Path simulates at each level from one to ten in both mod
   }
 });
 
-test('the requested level reports both modes, all Paths, rite names and flags', () => {
-  const output = report([3], 12);
-  assert.match(output, /^## Level 3 /m);
-  assert.doesNotMatch(output, /^## Level (5|10) /m);
-  const modes = output.split(/^### (?:Duel with spells|Two-hero party)$/m).slice(1);
-  assert.equal(modes.length, 2);
-  for (const mode of modes){
-    const rows = mode.split('\n').filter(line => /^\| (?!Calling|---)/.test(line));
-    assert.equal(rows.length, 36);
-    for (const { name, paths } of Object.values(CALLINGS)){
-      for (const path of paths) assert.equal(rows.filter(row => row.startsWith(`| ${name} | ${path.name} | `)).length, 1);
+test('all three encounter tiers spend the two-character budget and reproduce the roster', () => {
+  for (let lvl = 1; lvl <= 20; lvl++){
+    let previous = 0;
+    for (const [difficulty, tier] of [['easy','low'], ['hard','moderate'], ['deadly','high']]){
+      const group = benchmarkParty(lvl, difficulty);
+      assert.deepEqual(group, benchmarkParty(lvl, difficulty));
+      assert.equal(group.budget, budgetFor([lvl, lvl], tier));
+      assert.equal(group.xp, group.foes.reduce((sum, id) => sum + xpOf(BEST[id]), 0));
+      assert.ok(group.xp > previous && group.xp <= group.budget);
+      previous = group.budget;
     }
-    assert.match(mode, /Seep price \(mark \/ drain \/ HP\)/);
-    assert.match(mode, /DPR↑/);
-    assert.match(mode, /DPR↓/);
   }
-  assert.match(output, /The Unerring Errata/);
+});
+
+test('level five hard and deadly fights separate a ranged scout and an area caster', () => {
+  const run = (hero, difficulty) => simulateParty({
+    heroes:[{ ...hero, lvl:5 }, hoplite(5)], foes:benchmarkParty(5, difficulty).foes,
+    lane:'broken', formation:'flanks', fights:100, seed:16,
+  }).party.won;
+  const caster = { calling:'relicborn', path:'keyed' };
+  for (const difficulty of ['hard','deadly']){
+    const strong = run(caster, difficulty);
+    assert.ok(strong < 1 && strong > run({ calling:'outrider', path:'saboteur' }, difficulty) + .1);
+  }
+});
+
+test('a pillar lowers ranged hit rate, and a hidden solo Outrider can Ambush', () => {
+  const foe = { ...target('0', -20, 0), hp:1000, ac:14 };
+  const setup = { calling:'marksman', lvl:1, foe, fights:30, seed:42 };
+  const open = simulate(setup), broken = simulate({ ...setup, lane:'broken' });
+  assert.ok(open.hits / open.attackRolls > broken.hits / broken.attackRolls + .15);
+  const solo = { calling:'outrider', lvl:5, foe, fights:1, rng:() => .65 };
+  assert.ok(!simulate(solo).featuresUsed.Ambush);
+  const hidden = simulate({ ...solo, lane:'broken' }).featuresUsed;
+  assert.ok(hidden.Mistcloak > 0 && hidden.Ambush > 0);
+  assert.ok(!simulate({ ...solo, lane:'broken', lvl:1 }).featuresUsed.Mistcloak);
+});
+
+test('a pressed Outrider spends its bonus escaping and only the Horse-Archer gets the extra step', () => {
+  const foe = { ...target('0', 0, 40), hp:200, ac:11, init:50 };
+  const run = path => simulate({ calling:'outrider', path, lvl:5, foe, lane:'broken', fights:1, rng:() => .65 }).featuresUsed;
+  const rider = run('horse-archer'), scout = run('saboteur');
+  assert.ok(rider.Disengage > 0 && rider['Rein Hand'] > 0);
+  assert.equal(rider['Slip Away'], rider.Disengage);
+  assert.equal(rider.Mistcloak, undefined);
+  assert.equal(scout['Rein Hand'], undefined);
+});
+
+test('Turn the Wrist deflects physical hits and a bloodied fighter spends Breath on Dodge', () => {
+  const foe = { ...target('15', 56, 45), hp:20, ac:5, init:60 };
+  const run = (t, d) => simulate({ calling:'pankratiast', lvl:5, fights:1, rng:() => .5,
+    foe:{ ...foe, attacks:[{ ...foe.attacks[0], t, d }] } });
+  const physical = run('bludgeoning', '15'), force = run('force', '15');
+  assert.equal(physical.featuresUsed['Turn the Wrist'], 1);
+  assert.equal(force.dmgTaken - physical.dmgTaken, 15);
+  assert.equal(run('force', '19').featuresUsed['Patient Defense'], 1);
+});
+
+test('direct Seep costs bypass protection, and maximum drain persists through recovery', () => {
+  const setup = { calling:'relicborn', path:'fused', lvl:5, spells:false, fights:1, rng:() => .6,
+    foe:{ ...target('0', -20, 0), hp:100 } };
+  const quoted = simulate(setup), paid = simulate({ ...setup, paid:true });
+  assert.ok(paid.seep.hp > 0);
+  assert.equal(quoted.hpLeft - paid.hpLeft, paid.seep.hp);
+  const hollowed = { calling:'vanguard', path:'hollowed', lvl:5, fights:1, rng:() => .5, foe:target('25', 30, 50) };
+  const drained = simulate({ ...hollowed, paid:true });
+  assert.ok(drained.seep.drain > 0);
+  assert.equal(simulate(hollowed).maxHpLeft - drained.maxHpLeft, drained.seep.drain);
+  assert.ok(drained.hpLeft <= drained.maxHpLeft);
+});
+
+test('every Path runs at levels 1–10 across difficulties, lanes, partners and applicable prices', () => {
+  for (let lvl = 1; lvl <= 10; lvl++){
+    const partners = [hoplite(lvl), { calling:'chaplain', path:'corpsman', lvl }, { calling:'marksman', path:'yeoman', lvl }];
+    for (const difficulty of ['hard','easy','deadly']){
+      const { foes } = benchmarkParty(lvl, difficulty);
+      for (const c of Object.values(CALLINGS)) for (const p of c.paths){
+        const hero = { calling:c.id, path:p.id, lvl };
+        for (const lane of ['open','broken']) for (const partner of partners) for (const paid of (p.seep ? [false,true] : [false])){
+          const r = simulateParty({ heroes:[hero,partner], foes, fights:1, seed:11+lvl, lane, paid, formation:'flanks' });
+          assert.ok([0,1].includes(r.party.won) && Number.isFinite(r.party.dmgDealt));
+        }
+      }
+    }
+  }
+});
+
+test('a level report includes every Path in six party tables and the reference duel', () => {
+  const output = report([3], 1);
+  const tables = output.split(/^### /m).slice(1);
+  assert.equal(tables.length, 7);
+  assert.match(tables[0], /^Two-hero party · hard · broken lane/);
+  assert.match(output, /Hard fight band/);
+  assert.match(output, /Hoplite \/ Corpsman \/ Yeoman/);
+  assert.match(output, /Paid win/);
+  for (const t of tables){
+    for (const c of Object.values(CALLINGS)) for (const p of c.paths)
+      assert.equal(t.split('\n').filter(line => line.startsWith(`| ${c.name} | ${p.name} | `)).length, 1);
+  }
   assert.match(output, /Largest changes from the weapons and damage-cantrip duel/);
 });
