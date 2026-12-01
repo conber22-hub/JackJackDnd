@@ -255,7 +255,7 @@ function face(rig, L, M, B, hs, bones){
 
 /* ---------- hair and beards ---------- */
 function hairAndBeard(rig, L, M, B, hs){
-  const head = rig.head, r = .074 * hs, cy = .072, hide = L.cloak === 'hood' || ['great', 'visor', 'crested'].includes(L.helm);
+  const head = rig.head, r = .074 * hs, cy = .072, hide = L.cloak === 'hood' || L.cloak === 'pelt' || ['great', 'visor', 'crested'].includes(L.helm);
   const style = B.snout ? 'bald' : L.hair;
   if (!hide && style !== 'bald'){
     const cap = (k = 1.07, th = 1.2) => put(head, dome(r * k, th, 22, 10), M.hair, [0, cy, -r * .02], [-.25, 0, 0]);
@@ -309,7 +309,7 @@ function hornsAndTail(rig, L, M, B, hs, G){
 
 /* ---------- cloaks, hoods and helms ---------- */
 function cloakAndHelm(rig, L, M, B, hs, Wd){
-  const { chest, head } = rig, r = .074 * hs, cy = .072, cm = mat('cloth', L.cloakCol), cm2 = twoSided(cm);
+  const { chest, head } = rig, r = .074 * hs, cy = .072, pelt = L.cloak === 'pelt', cm = pelt ? mat('hair', '#857e74') : mat('cloth', L.cloakCol), cm2 = twoSided(cm);
   if (L.cloak !== 'none'){
     const cape = L.cloak === 'cape', len = cape ? .3 : .6, g = cloakGeo(.105 * Wd, cape ? .14 * Wd : .19 * Wd, len, cape ? 1.45 : 1.75);
     const c = put(chest, g, cm2, [0, .128, -.01]); c.userData.cloak = { len }; c.userData.live = 1; rig.cloaks.push(c);
@@ -317,6 +317,20 @@ function cloakAndHelm(rig, L, M, B, hs, Wd){
     if (L.cloak === 'hood'){                                                                                    // a hood, open at the face
       put(head, dome(r * 1.32, 1.95, 22, 12, PI / 2 + .75, PI * 2 - 1.5), cm2, [0, cy + r * .05, -r * .12], [-.15, 0, 0], [1, 1.08, 1.12]);
       put(chest, torus(.07 * Wd, .02, 8, 20), cm, [0, .14, -.005], [PI / 2, 0, 0], [1, .75, 1]);
+    }
+    if (pelt){   // 🐺 the Wolfkin's: a wolf's pelt over the shoulders, its head worn as a hood, the muzzle over the brow
+      const fur = cm, furD = mat('hair', '#5a544c'), furL = mat('hair', '#b3aca0');
+      put(head, dome(r * 1.34, 1.9, 22, 12, PI / 2 + .75, PI * 2 - 1.5), cm2, [0, cy + r * .1, -r * .12], [-.2, 0, 0], [1, 1.05, 1.15]);
+      put(head, ellipsoid(r * 1.12, r * .62, r * 1.1, 16, 10), fur, [0, cy + r * 1.02, r * .05]);                             // the skull, over theirs
+      put(head, ellipsoid(r * .5, r * .38, r * 1.0, 14, 8), fur, [0, cy + r * 1.0, r * 1.05], [-.18, 0, 0]);                  // the muzzle, long
+      put(head, ellipsoid(r * .44, r * .16, r * .85, 12, 6), furL, [0, cy + r * .72, r * 1.08], [-.12, 0, 0]);               // the pale jaw under it
+      put(head, ellipsoid(r * .2, r * .15, r * .18, 10, 6), M.dark, [0, cy + r * 1.12, r * 1.98]);                           // the nose
+      for (const s of [-1, 1]){
+        put(head, cone(r * .34, r * .8, 6), fur, [s * r * .62, cy + r * 1.62, -r * .12], [-.2, 0, s * -.3]);                 // the ears
+        put(head, cone(r * .2, r * .5, 6), furD, [s * r * .6, cy + r * 1.58, -r * .03], [-.2, 0, s * -.3]);
+        put(head, sphere(r * .1, 8, 6), mat('gem', '#3a2a10', '#d8a440', .9), [s * r * .36, cy + r * 1.22, r * 1.02]);       // the dead eyes, catching light
+      }
+      for (const s of [-1, 1]) put(chest, ellipsoid(.03, .1, .022, 8, 6), furD, [s * .085 * Wd, .045, .05 * Wd], [.15, 0, s * .12]);   // the forelegs, knotted at the chest
     }
     if (L.cloak === 'mantle'){                                                                                  // a high collar flaring behind the head
       const col = cached('mantleCollar', () => { const pts = smoothProfile([[.066, 0], [.074, .035], [.09, .08], [.108, .115]], 14); const gg = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 18, 1.15, PI * 2 - 2.3); gg.scale(1, 1, .8); return gg; });
@@ -476,6 +490,16 @@ function offItem(kind, L, M){
     put(g, cylinder(.07, .07, .003, 24), face, [0, 0, .023], [PI / 2, 0, 0]);                                // its device, in the hero's colour
     put(g, plate('aspisDev', [[-.03, -.04], [0, .05], [.03, -.04], [0, -.015]], .003, .001), mat('cloth', L.c2), [0, 0, .026]);
     g.userData.shield = 1;
+  }
+  if (kind === 'bell'){   // 🔔 the Bell-Keeper's: a bronze hand bell under the fist, on a turned wooden grip, its clapper showing
+    const hb = new THREE.Group(); hb.rotation.set(-PI / 4, 0, -PI / 16); hb.userData.bell = 1; g.add(hb);   // (turned so it hangs mouth-down from a hand held at the side: found by probing the pose)
+    put(hb, cylinder(.011, .013, .08, 10), M.wood || M.lea, [0, .04, 0]);
+    put(hb, sphere(.016, 10, 8), M.brass, [0, .082, 0]);
+    put(hb, cylinder(.024, .062, .075, 20, true), twoSided(M.brass), [0, -.036, 0]);
+    put(hb, sphere(.024, 14, 8), M.brass, [0, .0, 0]);
+    put(hb, torus(.062, .006, 6, 24), M.brass, [0, -.074, 0], [PI / 2, 0, 0]);
+    put(hb, sphere(.013, 8, 6), M.dark, [0, -.066, .012]);
+    return g;
   }
   if (kind === 'drum'){
     put(g, cylinder(.05, .05, .055, 18), mat('wood', shade(L.leather, .05)), [0, .02, .02], [PI / 2, 0, 0]);

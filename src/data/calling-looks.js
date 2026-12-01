@@ -12,13 +12,15 @@ export const CALLING_LOOKS = {
     paths:{ 'long-watch':{ cloak:'hood', helm:'none' } } },
   warden:{ look:{ outfit:'plate', helm:'great', cloak:'cape', pose:'regal', metal:'silver' },
     paths:{ penitent:{ cloak:'hood', helm:'none', metal:'steel' } } },
-  chaplain:{ look:{ outfit:'chain', cloak:'mantle', off:'holy', pose:'ready' } },
+  chaplain:{ look:{ outfit:'chain', cloak:'mantle', off:'holy', pose:'ready' },
+    paths:{ 'bell-keeper':{ off:'bell' } } },
   archivist:{ look:{ outfit:'robe', cloak:'hood', off:'lantern', pose:'caster' } },
   relicborn:{ look:{ outfit:'robe', cloak:'mantle', off:'orb', pose:'caster' } },
   seepbound:{ look:{ outfit:'rags', cloak:'hood', off:'orb', pose:'slump' } },
   herald:{ look:{ outfit:'tunic', cloak:'cape', off:'drum', pose:'hero' },
     paths:{ 'standard-bearer':{ off:'banner' } } },
-  mistwalker:{ look:{ outfit:'hide', cloak:'cloak', pose:'ready' } },
+  mistwalker:{ look:{ outfit:'hide', cloak:'cloak', pose:'ready' },
+    paths:{ wolfkin:{ cloak:'pelt', helm:'none' } } },
   pankratiast:{ look:{ outfit:'monk', cloak:'none', helm:'none', pose:'ready' } },
 };
 // The look for a Calling and Path ({} for none)

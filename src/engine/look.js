@@ -129,7 +129,7 @@ export { METALS };
 const HAIR_WORDS = { short:'short', crop:'cropped', long:'long', tied:'tied-back', braid:'braided', topknot:'top-knotted', wild:'wild', mohawk:'shaved-sided', bun:'pinned-up' };
 const BEARD_WORDS = { stubble:'a few days\' stubble', short:'a short beard', full:'a full beard', long:'a long beard', braided:'a braided beard', moustache:'a moustache' };
 const OUTFIT_WORDS = { robe:'robes', tunic:'a plain tunic', leather:'worn leathers', hide:'hide and fur', chain:'mail and a tabard', half:'a breastplate over mail', plate:'full plate', monk:'a wrapped gi', rags:'rags', noble:'fine dark clothes', vestments:'vestments and a stole', relic:'a battered suit of relic armour, its seams faintly lit', cuirass:'a bronze cuirass over a short tunic', none:'nothing at all' };
-const CLOAK_WORDS = { cloak:'a cloak', hood:'a hooded cloak', cape:'a short cape', mantle:'a high-collared mantle' };
+const CLOAK_WORDS = { cloak:'a cloak', hood:'a hooded cloak', cape:'a short cape', mantle:'a high-collared mantle', pelt:'a wolf\'s pelt, its head for a hood' };
 const HELM_WORDS = { cap:'a leather cap', open:'an open helm', great:'a great helm', circlet:'a circlet', hat:'a wide-brimmed hat', pointed:'a pointed hat', crested:'a crested bronze helm', visor:'a sealed helm with a lit visor', conical:'a conical helm with a nose guard' };
 const hairName = c => { const h = parseInt(c.slice(1), 16), r = h >> 16, g = (h >> 8) & 255, b = h & 255, l = (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
   return l > 200 ? 'white' : l > 150 && r - b < 40 ? 'grey' : l > 150 ? 'fair' : r > 150 && g < 100 ? 'red' : r > 120 && g > 80 ? 'sandy' : l < 50 ? 'black' : 'brown'; };

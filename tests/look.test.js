@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroLook, sheetLook, normalizeLook, creatureLook, npcLook, lookFor, forgePreset } from '../src/engine/look.js';
+import { heroLook, sheetLook, normalizeLook, creatureLook, npcLook, lookFor, forgePreset, describeLook } from '../src/engine/look.js';
 import { BAROVIA } from '../src/data/bestiary-barovia.js';
 import { heroToken, newHero } from '../src/engine/hero.js';
 import { mulberry32 } from '../src/util/core.js';
@@ -78,4 +78,12 @@ test('a Calling dresses the hero; a Seep-touched Path shows the rot, and each ma
   assert.ok(lookFor({ ...t, seepMarks:2 }).rot > hol.rot);
   assert.equal(lookFor({ ...t, seepMarks:40 }).rot, 1);
   assert.equal(normalizeLook({ rot:'x' }).rot, 0); assert.equal(normalizeLook({ rot:9 }).rot, 1);
+});
+
+test('the Wolfkin wear a wolf\'s pelt, its head for a hood; the Bell-Keeper carry a hand bell', () => {
+  const wk = normalizeLook(sheetLook({ id:'w1', name:'Vesna', sp:'Human', cls:'Druid 3', calling:'mistwalker', path:'wolfkin' }));
+  assert.equal(wk.cloak, 'pelt'); assert.equal(wk.helm, 'none');
+  const bk = normalizeLook(sheetLook({ id:'b1', name:'Mara', sp:'Human', cls:'Cleric 3', calling:'chaplain', path:'bell-keeper' }));
+  assert.equal(bk.off, 'bell');
+  assert.match(describeLook(wk), /wolf/);
 });
