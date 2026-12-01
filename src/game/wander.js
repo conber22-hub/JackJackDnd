@@ -855,7 +855,7 @@ export function rest(){
   if (state.combat.active) return false;
   const list = members().filter(m => !m.flags?.gone);
   if (onRoad()){ shortRest(list); passTime(1); W().quiet = Math.max(W().quiet, 30); }
-  else { for (const m of list){ m.dead = false; m.dying = null; if (m.flags) m.flags.slain = false; if (m.hp <= 0) m.hp = 1; } longRest(list); passTime(8); questEvent({ k:'rest', place:valley().at });
+  else { for (const m of list){ m.dead = false; m.dying = null; if (m.flags) m.flags.slain = false; if (m.hp <= 0) m.hp = 1; } longRest(list); passTime(8); questEvent({ room:roomOf(hero())?.name || null, k:'rest', place:valley().at });
     if (inOven()){ showCard({ kind:'', title:`A night at ${MEMORIAL.oven.name}`, flair:MEMORIAL.oven.rest }, false); ovenCure(list, `${valley().at}:${valley().arrivals || 0}`); } }
   syncTokens(); changed(); saveNow(); return true;
 }

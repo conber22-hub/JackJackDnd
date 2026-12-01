@@ -100,3 +100,13 @@ test('levelled by the game, a Calling\'s hero takes a Path at level 3, never the
   assert.equal(autoLevel({ ...h, path:'hollowed' }, 4).path, 'hollowed');   // a chosen Path stays
   assert.equal(autoLevel({ ...h, calling:null }, 3).path ?? null, null);
 });
+
+test('a quest step with a room counts only a night in that room (Rada\'s at the Dutch Oven)', async () => {
+  const { advanceQuests } = await import('../src/engine/wander-life.js');
+  const defs = [{ id:'q', steps:[{ k:'rest', place:'village', room:'The Dutch Oven' }] }];
+  assert.equal(advanceQuests([{ id:'q', step:0 }], defs, { k:'rest', place:'village', room:'The tavern' }).done.length, 0);
+  assert.equal(advanceQuests([{ id:'q', step:0 }], defs, { k:'rest', place:'village', room:null }).done.length, 0);
+  assert.deepEqual(advanceQuests([{ id:'q', step:0 }], defs, { k:'rest', place:'village', room:'The Dutch Oven' }).done, ['q']);
+  // a step with no room takes a night anywhere in the place, as before
+  assert.deepEqual(advanceQuests([{ id:'q', step:0 }], [{ id:'q', steps:[{ k:'rest', place:'village' }] }], { k:'rest', place:'village', room:'The tavern' }).done, ['q']);
+});

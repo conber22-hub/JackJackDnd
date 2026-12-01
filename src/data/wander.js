@@ -147,7 +147,7 @@ export const QUESTS = [
     reward:{ xp:200, approve:{ melas:20 }, text:'Melas comes back with an empty flask. A girl with two neatly bound fingers follows him to the gate. She shows you how to tie the wrap herself. He lets her undo his and start again.' } },
   { id:'rada-bell', from:'rada', need:25, title:'When the bread is ready',
     text:'"I have the crack mended. Will you take me back to the Dutch Oven for a night? I would like to hear what this old thing sounds like in that room again."',
-    steps:[{ k:'arrive', place:'village', say:'Walk home with Rada to the Village of Barovia' }, { k:'rest', place:'village', say:'Spend a night with Rada at the Dutch Oven' }],
+    steps:[{ k:'arrive', place:'village', say:'Walk home with Rada to the Village of Barovia' }, { k:'rest', place:'village', say:'Spend a night with Rada at the Dutch Oven', room:'The Dutch Oven' }],
     reward:{ xp:200, approve:{ rada:25 }, text:'In the morning Tamsa draws a loaf from the Dutch Oven. Rada rings once. A boy comes in with his little sister, and Rada lifts her onto the flour bin. Her boots knock twice against the wood. "Oh," Rada says. "I had forgotten that sound." She cuts the heel in two and sits with them while they eat.' } },
 ];
 export const questById = id => QUESTS.find(q => q.id === id) || null;

@@ -42,12 +42,13 @@ test('six distinct Callings have recruitable sheets, reactions and personal ques
   }
 });
 
-test('Rada’s story ends after a night back in the village', () => {
+test('Rada’s story ends after a night back in the village, at the Dutch Oven', () => {
   const q = QUESTS.find(q => q.from === 'rada');
-  const advance = (states, k, place) => advanceQuests(states, [q], { k, place }).quests;
+  const advance = (states, k, place, room = null) => advanceQuests(states, [q], { k, place, room }).quests;
   let states = advance([{ id:q.id, step:0 }], 'arrive', 'village');
   states = advance(states, 'rest', 'krezk');
   assert.ok(!states[0].done);
-  assert.ok(advance(states, 'rest', 'village')[0].done);
+  assert.ok(!advance(states, 'rest', 'village', 'The tavern')[0].done);   // (the village, but not the Oven: Claude's room step)
+  assert.ok(advance(states, 'rest', 'village', 'The Dutch Oven')[0].done);
   assert.match(q.reward.text, /Dutch Oven/);
 });

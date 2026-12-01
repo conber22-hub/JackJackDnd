@@ -77,8 +77,9 @@ export function fightLoot(xp, { level = 1, rng = Math.random } = {}){
 /* ---------- quests ---------- */
 /* A quest (data/wander.js QUESTS): { id, title, from, need, text, steps:[{ k, place?, near?, n?, say }], reward:{ xp,
    gp, item, approve:{ id:n } } }. Its progress: { id, step, n, done }. What happens: { k:'arrive', place } ·
-   { k:'win', road:true|false, from, to, place } · { k:'rest', place } */
-const fits = (st, ev) => st.k === ev.k && (!st.place || st.place === ev.place) && (!st.near || ev.from === st.near || ev.to === st.near || ev.place === st.near) && (st.road === undefined || !!ev.road === st.road);
+   { k:'win', road:true|false, from, to, place } · { k:'rest', place, room } (a step's room: only a night in that room
+   counts, Rada's at the Dutch Oven) */
+const fits = (st, ev) => st.k === ev.k && (!st.place || st.place === ev.place) && (!st.room || st.room === ev.room) && (!st.near || ev.from === st.near || ev.to === st.near || ev.place === st.near) && (st.road === undefined || !!ev.road === st.road);
 // → { quests, stepped:[id], done:[id] } (the list is new; the old one is left alone)
 export function advanceQuests(quests = [], defs = [], ev){
   const out = { quests:quests.map(q => ({ ...q })), stepped:[], done:[] };
