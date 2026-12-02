@@ -16,16 +16,17 @@ test('a Calling\'s hero knows each spell by its tradition\'s name, and the rules
   assert.equal(spellReading(null, 'archivist'), null);
   assert.equal(magicWord({ calling:'archivist' }), 'Protocols'); assert.equal(magicWord({ calling:'vanguard' }), 'Spells'); assert.equal(magicWord(null), 'Spells');
   // on the token: casts and spell attacks renamed, the spell's own name kept in sn, a monster's breath left alone
-  const t = { casts:[{ n:'Magic Missile', l:1, k:'atk' }, { n:'Fire Breath', mon:1 }], attacks:[{ n:'Fire Bolt (×2)', f:'Fire Bolt casts a mote' }, { n:'Longsword' }, { n:'Witch Bolt', l:1, sn:'Witch Bolt' }] };
+  const t = { casts:[{ n:'Magic Missile', l:1, k:'atk' }, { n:'Fire Breath', mon:1 }], attacks:[{ n:'Fire Bolt (×2)', f:'{A} casts Fire Bolt at {T}.' }, { n:'Longsword' }, { n:'Witch Bolt', l:1, sn:'Witch Bolt' }] };
   riteSpells(t, 'archivist');
   assert.equal(t.casts[0].sn, 'Magic Missile'); assert.notEqual(t.casts[0].n, 'Magic Missile'); assert.ok(t.casts[0].line);
   assert.equal(t.casts[1].n, 'Fire Breath'); assert.equal(t.casts[1].sn, undefined);
   assert.equal(t.attacks[0].sn, 'Fire Bolt'); assert.match(t.attacks[0].n, / \(×2\)$/); assert.ok(!t.attacks[0].n.startsWith('Fire Bolt'));
+  assert.doesNotMatch(t.attacks[0].f, /Fire Bolt/);   // (its card's sentence in our words too)
   assert.equal(t.attacks[1].n, 'Longsword');
   // again is the same (it reads the kept name), and Classic puts them all back
   const once = JSON.stringify(t); riteSpells(t, 'archivist'); assert.equal(JSON.stringify(t), once);
   riteSpells(t, null);
-  assert.deepEqual([t.casts[0].n, t.casts[0].sn, t.attacks[0].n, t.attacks[0].sn, t.attacks[2].n, t.attacks[2].sn], ['Magic Missile', undefined, 'Fire Bolt (×2)', undefined, 'Witch Bolt', 'Witch Bolt']);
+  assert.deepEqual([t.casts[0].n, t.casts[0].sn, t.attacks[0].n, t.attacks[0].sn, t.attacks[0].f, t.attacks[2].n, t.attacks[2].sn], ['Magic Missile', undefined, 'Fire Bolt (×2)', undefined, '{A} casts Fire Bolt at {T}.', 'Witch Bolt', 'Witch Bolt']);
 });
 
 test('a Calling\'s hero with no Origin set is named by the one that suits their age; the d20\'s luck in our words', async () => {

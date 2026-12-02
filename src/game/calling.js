@@ -87,8 +87,10 @@ export function riteSpells(t, calling){
   for (const a of t.attacks || []){
     if (!(a.l != null || / casts /.test(a.f || '') || a.rite)) continue;
     const suf = (String(a.n || '').match(SUF) || [''])[0], key = a.sn || String(a.n || '').replace(SUF, ''), r = spellReading(key, calling);
-    if (r){ a.sn = key; a.n = r.n + suf; a.line = r.line; a.rite = 1; }
-    else if (a.rite){ a.n = key + suf; if (a.rite === 1 && a.l == null) delete a.sn; delete a.line; delete a.rite; } }
+    if (r){ if (a.f) a.f = a.f.replace(`casts ${a.rite ? String(a.n || '').replace(SUF, '') : key} at`, `casts ${r.n} at`);   // (the sentence on its card too)
+      a.sn = key; a.n = r.n + suf; a.line = r.line; a.rite = 1; }
+    else if (a.rite){ if (a.f) a.f = a.f.replace(`casts ${String(a.n || '').replace(SUF, '')} at`, `casts ${key} at`);
+      a.n = key + suf; if (a.rite === 1 && a.l == null) delete a.sn; delete a.line; delete a.rite; } }
   return t;
 }
 
