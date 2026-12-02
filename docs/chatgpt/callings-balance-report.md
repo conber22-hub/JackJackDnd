@@ -69,3 +69,132 @@ Figures are percentages, before → after. The first three columns are the party
 | Pankratiast | Olympian | 95.5 → 84.5 | 99 → 99.5 | 79.5 → 63.5 | 88 → 88 | 94 → 94 | 83.5 → 83.5 |
 | Pankratiast | Pit-Fighter | 95 → 93 | 99.5 → 99 | 81 → 70.5 | 93 → 93 | 92 → 92 | 81 → 81 |
 | Pankratiast | Twisted | 94.5 → 85 | 99 → 99.5 | 72 → 67 | 88 → 88 | 94 → 94 | 75 → 75 |
+
+## Second pass: the hard lanes, with three partners
+
+Dot round 1, Job 2. The aim is 50–92% party wins at level 5, with no previously in-band level-10 Path pushed out. This is a fresh-rest benchmark, not a campaign-length tier list.
+
+### Changes kept
+
+- **Horse-Archer, Rein Hand:** 20 feet instead of 10 on the existing free step after a ranged weapon attack. This is room to get behind a pillar, not more Ambush dice. In isolation, 20 and 25 feet gave the same mean at level 5; 30 improved the mean slightly but made the Yeoman pairing worse. The shorter change avoids giving the rider more travel than it needs.
+- **Yeoman, First Shaft:** 1d6 instead of 1d4 on the existing first hit each turn. This also changes the benchmark's Yeoman **partner**, so the matched tables distinguish direct edits from changes in party results.
+- **Long Watch, Dawn Blind:** the same 15-foot step after hiding; first hits during round one now add 3d6 piercing if made at range. The opening shot rewards a prepared overlook, not every hit. Two dice only reached 49.2% in isolation; three reached 50.3%. This is an opening-shot rule, not a long-range rule: distance is not supplied by both the table and balance runner.
+
+### What the benchmark does not justify changing
+
+- **Saboteur:** Snare Wire still takes ten minutes to lay. The fresh fight has no pre-laid trap or crossing event. Don't convert it into a free generic hit. The integration needs a placed tripline, a first-crossing trigger before a creature completes a move, and the existing Dexterity save/prone outcome; then run a prepared version of the same crossing against all three partners.
+- **Carrier:** The early Dust Lung is situational and the later Burst Satchel is already present in the level-10 test. Leave its level-10 payload alone; a poison-pressure encounter can evaluate Dust Lung independently of raw damage. No additional Seep powers should be counted without their prices.
+- **Seepsight:** Thread Reader is an exploration clue, not a combat attack. The fixed level-5 pack has no matching Seep target. Leave the trait unchanged rather than trade its identity for generic damage. A future early anti-Seep benefit should have an invocation or hit trigger that charges the existing price on the table as well as in the simulator. Appending a rider to a text-only parent doesn't work in the simulator, which filters those parents before evaluating effects.
+- **Bell-Keeper:** The stock open lane gives 45.0%. In a separate 1,500-XP open-lane encounter (Ghast, Minotaur Skeleton, Ogre Zombie, Shadow, Zombie), the unmodified Path reaches 63.3% (65.0 / 72.0 / 53.0). Trying 1d8 Passing Toll on otherwise identical trials gives 64.5% there but only 43.7% in the stock fight. The grave pack also has fewer foes, so these are different fights, not a controlled undead-only comparison. Leave it at 1d6; do not use this one stock low reading to buff every target.
+- **Archivist and Relicborn:** No Path trim or changes to shared SRD spells. See the matched Fireball diagnostic below. The high numbers do not justify reducing the Paths' distinctive mechanics.
+- **Pankratiast, Vanguard and Huscarl:** No direct edits; the higher-level Outrider features and the Rotblood and Fused prices are also unchanged. A single fresh fight does not measure between-fight attrition.
+
+### Integration notes for Claude
+
+- The hero sheet already reads the data via featuresAt. First Shaft and the extra-damage part of Dawn Blind use the existing hit hook in src/game/combat.js with no new engine shape.
+- The bespoke Rein Hand trigger is consumed by src/engine/balance.js, not by the table's generic mechMove filter. In src/game/combat.js after a legal ranged weapon attack (hit or miss), offer the written step with no provoking; award it to the rider on foot or the mount instead. Route it through the live movement validation in src/game/rules.js; expose the same move in the Wanderer and multiplayer. Until wired, it is a written table rule, not automatic movement.
+- Snare Wire and a long-range trigger would require new engine and game work; neither is in this data-only PR. Pass attack distance through the live combat context and the simulator before supporting a distance-gated trait.
+
+### Matched diagnostics (not balance changes)
+
+The alternate grave pack and the mixed-Seep probe both use the same 200 trials per partner, starting seed 16, and flanking formation as the stock level-5 fight. Replacing only the Grave Ghoul with a 200-XP Bloat-Mourner gives Seepsight 50.3% (49.5 / 57.5 / 44.0); a dry-run first ranged hit each turn for 1d6 radiant against the Seep gives 53.5% (53.5 / 60.5 / 46.5). That dry-run tracked 0.75–1.35 rider uses per fight depending on partner but cannot model the live exploration cost or prove the stock roster is fair. It was not kept.
+
+For the high casters, isolated level-5 trials retained all gear, partners, slots, and Path features and omitted a spell only from the simulator's preparation for that diagnostic. Removing Fireball alone leaves the Strategist at 92.8% from 92.5%, and Keyed at 96.0% from 96.7%; both simply cast Lightning Bolt more often. Zero Path features fired in those two stock runs. The hypothesis is a shared area-spell package versus the benchmark geometry, not Fireball alone or an overpowering Path.
+
+Omitting both Fireball and Lightning Bolt drops the same Archivist to 44.7% (67.0 / 42.5 / 24.5) and the same Relicborn to 63.8% (87.5 / 61.0 / 43.0), with Burning Hands taking their place. That supports the shared spell package explanation; it does not measure how much a less clustered encounter would change the result. To reproduce, use an uncommitted scratch copy of the unchanged engine, add Fireball alone or both spell names to the exclusions on the prepared-spell filter in buildHero, then call simulateParty with level 5 Strategist or Keyed, the stock open hard foes and each unchanged partner (seed 16, 200 trials each, flanking formation). The real spell preparation, spell rules and benchmark stay unchanged.
+
+### Stock hard encounters: baseline → final
+
+Reproduce with `node scripts/callings-balance.mjs 5` and `node scripts/callings-balance.mjs 10` on base commit `a251b86` and on this change. The table below uses just its hard fight, foes approaching from both flanks, with 200 matched trials per partner and seed 11 + level. Outrider and Marksman use the broken lane; the other Callings use open. Seep-touched Paths use the paid run. Each mean weights Hoplite, Corpsman and Yeoman equally. A row labelled “partner only” has no hero data change; wins can still shift when the tested hero is paired with the tuned Yeoman. Percentages are rounded to one decimal; band checks use the unrounded rates. Small deltas are descriptive, not evidence of a statistically independent effect.
+
+- Level 5 (1,500 XP): Brown Bear, Giant Hyena, Dryad, Grave Ghoul, Imp, Dryad, Goblin Boss, Crocodile.
+- Level 10 (4,600 XP): Ghost, Flameskull, Hippopotamus, Black Pudding, Spy.
+
+
+#### Level 5
+
+In the 50–92% band: **23/36 → 25/36**.
+No previously in-band Path moved out of the band.
+
+| Calling | Path | Change source | Mean win | Partner wins (H / C / Y) | Partner spread |
+|---|---|---|---|---|---|
+| Vanguard | Hoplite | partner only | 86.8% → 87.0% | 85.0 / 91.5 / 84.0 → 85.0 / 91.5 / 84.5 | 84.0–91.5 → 84.5–91.5 |
+| Vanguard | Breacher | partner only | 83.2% → 83.5% | 82.5 / 90.0 / 77.0 → 82.5 / 90.0 / 78.0 | 77.0–90.0 → 78.0–90.0 |
+| Vanguard | Hollowed | partner only | 90.3% → 90.2% | 93.5 / 93.5 / 84.0 → 93.5 / 93.5 / 83.5 | 84.0–93.5 → 83.5–93.5 |
+| Huscarl | Shieldbiter | partner only | 80.8% → 80.2% | 75.5 / 95.0 / 72.0 → 75.5 / 95.0 / 70.0 | 72.0–95.0 → 70.0–95.0 |
+| Huscarl | Hearth-Sworn | partner only | 84.8% → 84.5% | 74.0 / 96.0 / 84.5 → 74.0 / 96.0 / 83.5 | 74.0–96.0 → 74.0–96.0 |
+| Huscarl | Rotblood | partner only | 81.0% → 80.8% | 76.5 / 94.0 / 72.5 → 76.5 / 94.0 / 72.0 | 72.5–94.0 → 72.0–94.0 |
+| Outrider | Horse-Archer | direct | 29.0% → 32.8% | 45.5 / 28.0 / 13.5 → 54.5 / 31.5 / 12.5 | 13.5–45.5 → 12.5–54.5 |
+| Outrider | Saboteur | partner only | 31.7% → 31.3% | 52.5 / 31.5 / 11.0 → 52.5 / 31.5 / 10.0 | 11.0–52.5 → 10.0–52.5 |
+| Outrider | Carrier | partner only | 31.7% → 31.3% | 52.5 / 31.5 / 11.0 → 52.5 / 31.5 / 10.0 | 11.0–52.5 → 10.0–52.5 |
+| Marksman | Yeoman | direct | 49.2% → 51.8% | 49.5 / 55.0 / 43.0 → 51.5 / 57.0 / 47.0 | 43.0–55.0 → 47.0–57.0 |
+| Marksman | Long Watch | direct | 42.7% → 50.8% | 43.5 / 48.0 / 36.5 → 53.0 / 52.5 / 47.0 | 36.5–48.0 → 47.0–53.0 |
+| Marksman | Seepsight | partner only | 42.7% → 43.2% | 43.5 / 48.0 / 36.5 → 43.5 / 48.0 / 38.0 | 36.5–48.0 → 38.0–48.0 |
+| Warden | Templar | partner only | 82.7% → 83.3% | 78.0 / 93.5 / 76.5 → 78.0 / 93.5 / 78.5 | 76.5–93.5 → 78.0–93.5 |
+| Warden | Last Bastion | partner only | 79.2% → 80.2% | 69.5 / 93.0 / 75.0 → 69.5 / 93.0 / 78.0 | 69.5–93.0 → 69.5–93.0 |
+| Warden | Penitent | partner only | 77.0% → 77.7% | 69.5 / 90.0 / 71.5 → 69.5 / 90.0 / 73.5 | 69.5–90.0 → 69.5–90.0 |
+| Chaplain | Corpsman | partner only | 69.8% → 69.7% | 64.0 / 79.0 / 66.5 → 64.0 / 79.0 / 66.0 | 64.0–79.0 → 64.0–79.0 |
+| Chaplain | Bell-Keeper | partner only | 45.0% → 45.3% | 35.5 / 52.0 / 47.5 → 35.5 / 52.0 / 48.5 | 35.5–52.0 → 35.5–52.0 |
+| Chaplain | Mender of the Choir | partner only | 69.8% → 69.7% | 64.0 / 79.0 / 66.5 → 64.0 / 79.0 / 66.0 | 64.0–79.0 → 64.0–79.0 |
+| Archivist | Librarian of Ashes | partner only | 92.5% → 92.7% | 94.5 / 90.5 / 92.5 → 94.5 / 90.5 / 93.0 | 90.5–94.5 → 90.5–94.5 |
+| Archivist | Strategist | partner only | 92.5% → 92.7% | 94.5 / 90.5 / 92.5 → 94.5 / 90.5 / 93.0 | 90.5–94.5 → 90.5–94.5 |
+| Archivist | Whispered Archive | partner only | 92.5% → 92.7% | 94.5 / 90.5 / 92.5 → 94.5 / 90.5 / 93.0 | 90.5–94.5 → 90.5–94.5 |
+| Relicborn | Lattice | partner only | 96.7% → 96.8% | 98.5 / 96.5 / 95.0 → 98.5 / 96.5 / 95.5 | 95.0–98.5 → 95.5–98.5 |
+| Relicborn | Keyed | partner only | 96.7% → 96.8% | 98.5 / 96.5 / 95.0 → 98.5 / 96.5 / 95.5 | 95.0–98.5 → 95.5–98.5 |
+| Relicborn | Fused | none | 96.3% → 96.3% | 98.5 / 95.5 / 95.0 → 98.5 / 95.5 / 95.0 | 95.0–98.5 → 95.0–98.5 |
+| Seepbound | Voice of the Chorus | partner only | 70.5% → 70.8% | 80.0 / 67.5 / 64.0 → 80.0 / 67.5 / 65.0 | 64.0–80.0 → 65.0–80.0 |
+| Seepbound | The Swarm | partner only | 72.8% → 73.0% | 82.0 / 70.0 / 66.5 → 82.0 / 70.0 / 67.0 | 66.5–82.0 → 67.0–82.0 |
+| Seepbound | The Bloom | partner only | 70.8% → 71.8% | 80.5 / 69.5 / 62.5 → 80.5 / 69.5 / 65.5 | 62.5–80.5 → 65.5–80.5 |
+| Herald | Drummer | partner only | 54.0% → 54.8% | 44.5 / 56.0 / 61.5 → 44.5 / 56.0 / 64.0 | 44.5–61.5 → 44.5–64.0 |
+| Herald | Standard-Bearer | partner only | 65.0% → 65.7% | 56.5 / 71.0 / 67.5 → 56.5 / 71.0 / 69.5 | 56.5–71.0 → 56.5–71.0 |
+| Herald | Hollow Voice | partner only | 54.0% → 54.8% | 44.5 / 56.0 / 61.5 → 44.5 / 56.0 / 64.0 | 44.5–61.5 → 44.5–64.0 |
+| Mistwalker | Wolfkin | partner only | 73.8% → 74.5% | 62.0 / 84.0 / 75.5 → 62.0 / 84.0 / 77.5 | 62.0–84.0 → 62.0–84.0 |
+| Mistwalker | Grove-Keeper | none | 73.2% → 73.2% | 67.5 / 74.0 / 78.0 → 67.5 / 74.0 / 78.0 | 67.5–78.0 → 67.5–78.0 |
+| Mistwalker | Mycelial | none | 73.2% → 73.2% | 67.5 / 74.0 / 78.0 → 67.5 / 74.0 / 78.0 | 67.5–78.0 → 67.5–78.0 |
+| Pankratiast | Olympian | partner only | 84.3% → 84.7% | 75.5 / 95.0 / 82.5 → 75.5 / 95.0 / 83.5 | 75.5–95.0 → 75.5–95.0 |
+| Pankratiast | Pit-Fighter | partner only | 86.8% → 87.5% | 81.0 / 95.0 / 84.5 → 81.0 / 95.0 / 86.5 | 81.0–95.0 → 81.0–95.0 |
+| Pankratiast | Twisted | partner only | 84.3% → 84.7% | 75.5 / 95.0 / 82.5 → 75.5 / 95.0 / 83.5 | 75.5–95.0 → 75.5–95.0 |
+
+#### Level 10
+
+In the 50–92% band: **6/36 → 6/36**.
+No previously in-band Path moved out of the band.
+
+| Calling | Path | Change source | Mean win | Partner wins (H / C / Y) | Partner spread |
+|---|---|---|---|---|---|
+| Vanguard | Hoplite | none | 93.3% → 93.3% | 81.5 / 99.5 / 99.0 → 81.5 / 99.5 / 99.0 | 81.5–99.5 → 81.5–99.5 |
+| Vanguard | Breacher | partner only | 95.3% → 95.5% | 89.0 / 99.5 / 97.5 → 89.0 / 99.5 / 98.0 | 89.0–99.5 → 89.0–99.5 |
+| Vanguard | Hollowed | none | 69.3% → 69.3% | 10.5 / 99.5 / 98.0 → 10.5 / 99.5 / 98.0 | 10.5–99.5 → 10.5–99.5 |
+| Huscarl | Shieldbiter | partner only | 66.2% → 66.3% | 7.0 / 98.5 / 93.0 → 7.0 / 98.5 / 93.5 | 7.0–98.5 → 7.0–98.5 |
+| Huscarl | Hearth-Sworn | partner only | 68.2% → 68.8% | 10.0 / 100.0 / 94.5 → 10.0 / 100.0 / 96.5 | 10.0–100.0 → 10.0–100.0 |
+| Huscarl | Rotblood | partner only | 73.7% → 74.0% | 25.5 / 99.5 / 96.0 → 25.5 / 99.5 / 97.0 | 25.5–99.5 → 25.5–99.5 |
+| Outrider | Horse-Archer | direct | 92.2% → 92.5% | 97.0 / 97.5 / 82.0 → 97.0 / 97.5 / 83.0 | 82.0–97.5 → 83.0–97.5 |
+| Outrider | Saboteur | partner only | 97.0% → 96.7% | 99.0 / 97.0 / 95.0 → 99.0 / 97.0 / 94.0 | 95.0–99.0 → 94.0–99.0 |
+| Outrider | Carrier | partner only | 97.2% → 96.8% | 99.5 / 97.0 / 95.0 → 99.5 / 97.0 / 94.0 | 95.0–99.5 → 94.0–99.5 |
+| Marksman | Yeoman | direct | 98.0% → 98.5% | 94.5 / 100.0 / 99.5 → 95.5 / 100.0 / 100.0 | 94.5–100.0 → 95.5–100.0 |
+| Marksman | Long Watch | direct | 97.2% → 98.2% | 92.5 / 100.0 / 99.0 → 95.5 / 99.5 / 99.5 | 92.5–100.0 → 95.5–99.5 |
+| Marksman | Seepsight | partner only | 97.2% → 97.0% | 92.5 / 100.0 / 99.0 → 92.5 / 100.0 / 98.5 | 92.5–100.0 → 92.5–100.0 |
+| Warden | Templar | partner only | 95.5% → 95.7% | 87.0 / 100.0 / 99.5 → 87.0 / 100.0 / 100.0 | 87.0–100.0 → 87.0–100.0 |
+| Warden | Last Bastion | none | 94.0% → 94.0% | 82.0 / 100.0 / 100.0 → 82.0 / 100.0 / 100.0 | 82.0–100.0 → 82.0–100.0 |
+| Warden | Penitent | partner only | 94.2% → 94.3% | 84.0 / 100.0 / 98.5 → 84.0 / 100.0 / 99.0 | 84.0–100.0 → 84.0–100.0 |
+| Chaplain | Corpsman | none | 97.5% → 97.5% | 92.5 / 100.0 / 100.0 → 92.5 / 100.0 / 100.0 | 92.5–100.0 → 92.5–100.0 |
+| Chaplain | Bell-Keeper | none | 95.5% → 95.5% | 86.5 / 100.0 / 100.0 → 86.5 / 100.0 / 100.0 | 86.5–100.0 → 86.5–100.0 |
+| Chaplain | Mender of the Choir | none | 97.8% → 97.8% | 93.5 / 100.0 / 100.0 → 93.5 / 100.0 / 100.0 | 93.5–100.0 → 93.5–100.0 |
+| Archivist | Librarian of Ashes | none | 99.0% → 99.0% | 97.5 / 100.0 / 99.5 → 97.5 / 100.0 / 99.5 | 97.5–100.0 → 97.5–100.0 |
+| Archivist | Strategist | partner only | 94.3% → 94.5% | 87.0 / 98.0 / 98.0 → 87.0 / 98.0 / 98.5 | 87.0–98.0 → 87.0–98.5 |
+| Archivist | Whispered Archive | none | 98.3% → 98.3% | 95.5 / 100.0 / 99.5 → 95.5 / 100.0 / 99.5 | 95.5–100.0 → 95.5–100.0 |
+| Relicborn | Lattice | partner only | 99.5% → 99.7% | 99.5 / 100.0 / 99.0 → 99.5 / 100.0 / 99.5 | 99.0–100.0 → 99.5–100.0 |
+| Relicborn | Keyed | none | 99.8% → 99.8% | 100.0 / 100.0 / 99.5 → 100.0 / 100.0 / 99.5 | 99.5–100.0 → 99.5–100.0 |
+| Relicborn | Fused | none | 99.5% → 99.5% | 99.0 / 100.0 / 99.5 → 99.0 / 100.0 / 99.5 | 99.0–100.0 → 99.0–100.0 |
+| Seepbound | Voice of the Chorus | none | 91.5% → 91.5% | 84.5 / 98.0 / 92.0 → 84.5 / 98.0 / 92.0 | 84.5–98.0 → 84.5–98.0 |
+| Seepbound | The Swarm | partner only | 99.5% → 99.7% | 99.5 / 100.0 / 99.0 → 99.5 / 100.0 / 99.5 | 99.0–100.0 → 99.5–100.0 |
+| Seepbound | The Bloom | partner only | 99.8% → 99.7% | 99.5 / 100.0 / 100.0 → 99.5 / 100.0 / 99.5 | 99.5–100.0 → 99.5–100.0 |
+| Herald | Drummer | partner only | 91.2% → 91.3% | 74.5 / 100.0 / 99.0 → 74.5 / 100.0 / 99.5 | 74.5–100.0 → 74.5–100.0 |
+| Herald | Standard-Bearer | none | 93.5% → 93.5% | 83.5 / 99.5 / 97.5 → 83.5 / 99.5 / 97.5 | 83.5–99.5 → 83.5–99.5 |
+| Herald | Hollow Voice | none | 92.8% → 92.8% | 79.5 / 99.5 / 99.5 → 79.5 / 99.5 / 99.5 | 79.5–99.5 → 79.5–99.5 |
+| Mistwalker | Wolfkin | none | 98.3% → 98.3% | 95.0 / 100.0 / 100.0 → 95.0 / 100.0 / 100.0 | 95.0–100.0 → 95.0–100.0 |
+| Mistwalker | Grove-Keeper | none | 98.7% → 98.7% | 96.0 / 100.0 / 100.0 → 96.0 / 100.0 / 100.0 | 96.0–100.0 → 96.0–100.0 |
+| Mistwalker | Mycelial | none | 98.0% → 98.0% | 95.5 / 100.0 / 98.5 → 95.5 / 100.0 / 98.5 | 95.5–100.0 → 95.5–100.0 |
+| Pankratiast | Olympian | none | 99.7% → 99.7% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 |
+| Pankratiast | Pit-Fighter | none | 99.8% → 99.8% | 99.5 / 100.0 / 100.0 → 99.5 / 100.0 / 100.0 | 99.5–100.0 → 99.5–100.0 |
+| Pankratiast | Twisted | none | 99.3% → 99.3% | 100.0 / 100.0 / 98.0 → 100.0 / 100.0 / 98.0 | 98.0–100.0 → 98.0–100.0 |
