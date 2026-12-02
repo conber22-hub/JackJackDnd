@@ -87,3 +87,11 @@ test('the Wolfkin wear a wolf\'s pelt, its head for a hood; the Bell-Keeper carr
   assert.equal(bk.off, 'bell');
   assert.match(describeLook(wk), /wolf/);
 });
+
+test('the Olympian wear the victor\'s laurel; the Relicborn\'s shards break the skin', () => {
+  const ol = normalizeLook(sheetLook({ id:'o1', name:'Melas', sp:'Human', cls:'Monk 3', calling:'pankratiast', path:'olympian' }));
+  assert.equal(ol.helm, 'laurel');
+  const rb = normalizeLook(sheetLook({ id:'r1', name:'Ash', sp:'Human', cls:'Sorcerer 3', calling:'relicborn', path:'lattice' }));
+  assert.equal(rb.shards, true); assert.match(describeLook(rb), /shards/);
+  assert.equal(normalizeLook({}).shards, false);
+});

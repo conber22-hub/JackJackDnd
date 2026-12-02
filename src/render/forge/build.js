@@ -54,6 +54,7 @@ export function buildForge(look){
   cloakAndHelm(rig, L, M, B, hs, Wd);
   gear(rig, L, M);
   if (L.rot > 0) rotGrowth(rig, L);
+  if (L.shards) shardGrowth(rig, L);
   // bind the bending pieces in the rest pose (every joint straight)
   fig.updateMatrixWorld(true);
   for (const [sm, a, b] of rig.skins){ sm.bind(new THREE.Skeleton([a, b])); sm.frustumCulled = false; }
@@ -370,6 +371,13 @@ function cloakAndHelm(rig, L, M, B, hs, Wd){
       put(head, cylinder(r * .04, r * .04, r * .6, 6), sm, [r * .9, cy + r * .9, -r * .35], [0, 0, -.3]);    // a dead aerial
       break;
     }
+    case 'laurel': {   // the Olympian's: a victor's wreath of bay leaves, gilt, round the brow
+      const leaf = mat('metal', '#c9a646'), leafD = mat('metal', '#8f7a35');
+      for (let i = 0; i < 22; i++){ const side = i < 11 ? 1 : -1, k = (i % 11) / 10, a = side * (.25 + k * 2.6);
+        const x = Math.sin(a) * r * 1.06, z = Math.cos(a) * r * 1.06;
+        put(head, ellipsoid(r * .17, r * .06, r * .09, 8, 5), i % 2 ? leaf : leafD, [x, cy + r * .48 + Math.sin(k * PI) * r * .06, z], [0, a, side * .55]); }
+      break;
+    }
     case 'conical':     // the huscarl's: a bowl drawn up to a short point, a brass brow band, a nasal
       put(head, dome(r * 1.15, 1.5, 22, 10), metal, [0, cy, -r * .02], [-.1, 0, 0]);
       put(head, cone(r * .62, r * .75, 16), metal, [0, cy + r * 1.3, -r * .1], [-.1, 0, 0]);
@@ -544,6 +552,17 @@ function gear(rig, L, M){
   }
   if (L.lantern){ const g = new THREE.Group(); lanternMesh(g, M); const s = J(rig.hips, 'beltLantern', [-.088, .03, .03]); s.add(g); rig.items.belt = s; }
   for (const it of Object.values(rig.items)) it.traverse(o => { if (o.userData.flame) rig.flames.push(o); });
+}
+
+/* ---------- ✦ the Relicborn's shards: the First Builders' crystal, grown out through the skin at the collarbone, the
+   shoulder and the back of the forearm, lit from inside ---------- */
+function shardGrowth(rig, L){
+  let n = ((L.seed >>> 0) || 11) ^ 0x5bd1; const r = () => ((n = (n * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const glass = mat('gem', '#d6f2ff', '#8fdcff', 2.1), dark = mat('gem', '#5a7a98', '#3a78b0', .9);
+  for (const [joint, [x, y, z], k] of [[rig.chest, [.045, .1, .06], 1.5], [rig.aR.s, [-.01, .03, .0], 1.4], [rig.aR.f, [.0, -.07, -.02], 1.1], [rig.chest, [-.03, .05, .065], .9]]){
+    for (let i = 0; i < 6; i++){ const a = r() * PI * 2, t = .35 + r() * .55, h = (.04 + r() * .045) * k;
+      put(joint, cone(.011 * k + r() * .006, h, 5), i % 3 ? glass : dark, [x + Math.cos(a) * .016, y + Math.sin(a) * .013, z + .012], [Math.cos(a) * t - .4, 0, Math.sin(a) * t]); }
+  }
 }
 
 /* ---------- ☣ the rot (a Seep-touched Path, the marks it leaves) ----------

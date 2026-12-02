@@ -15,13 +15,14 @@ export const CALLING_LOOKS = {
   chaplain:{ look:{ outfit:'chain', cloak:'mantle', off:'holy', pose:'ready' },
     paths:{ 'bell-keeper':{ off:'bell' } } },
   archivist:{ look:{ outfit:'robe', cloak:'hood', off:'lantern', pose:'caster' } },
-  relicborn:{ look:{ outfit:'robe', cloak:'mantle', off:'orb', pose:'caster' } },
+  relicborn:{ look:{ outfit:'robe', cloak:'mantle', off:'orb', pose:'caster', shards:true } },
   seepbound:{ look:{ outfit:'rags', cloak:'hood', off:'orb', pose:'slump' } },
   herald:{ look:{ outfit:'tunic', cloak:'cape', off:'drum', pose:'hero' },
     paths:{ 'standard-bearer':{ off:'banner' } } },
   mistwalker:{ look:{ outfit:'hide', cloak:'cloak', pose:'ready' },
     paths:{ wolfkin:{ cloak:'pelt', helm:'none' } } },
-  pankratiast:{ look:{ outfit:'monk', cloak:'none', helm:'none', pose:'ready' } },
+  pankratiast:{ look:{ outfit:'monk', cloak:'none', helm:'none', pose:'ready' },
+    paths:{ olympian:{ helm:'laurel' } } },
 };
 // The look for a Calling and Path ({} for none)
 export const callingLook = (calling, path) => { const c = CALLING_LOOKS[calling]; return c ? { ...c.look, ...(c.paths?.[path] || {}) } : {}; };
