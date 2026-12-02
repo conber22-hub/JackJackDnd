@@ -12,6 +12,7 @@ import { state, ui, tokById, log } from '../engine/state.js';
 import { esc } from '../util/core.js';
 import { rotStage, rotSigns, chorusWhisper, cureRot, taken } from '../engine/rot.js';
 import { showCard } from '../ui/hud.js';
+import { showWhisper, showRotStage } from '../ui/chorus.js';
 import { sendToSeat } from '../net/table.js';
 import { heal } from './combat.js';
 import { rotHooks } from './mechfx.js';
@@ -25,12 +26,14 @@ export function rotWatch(t, was){
   if (!t) return null;
   const a = rotStage(was || 0), b = rotStage(marksOf(t));
   if (b.stage <= a.stage) return null;
-  showCard({ kind:'seep', title:`${t.name}: ${b.name}`, sub:`The rot · ${marksOf(t)} mark${marksOf(t) === 1 ? '' : 's'}`, flair:b.text,
-    lines:b.mechanics.map(m => esc(m.text)), stay:true }, false);
   log(`☣ ${t.name}'s rot: ${b.name}.`);
-  const tk = taken(t);
-  if (tk && (ui.role === 'dm' || ui.wander))
-    showCard({ kind:'seep', title:`${t.name} is taken`, flair:tk.text, lines:tk.outcomes.map(o => `<b>${esc(o.name)}</b> · ${esc(o.text)}`), stay:true }, false);
+  // ☣ the stage lands like a diagnosis (Dot's ui/chorus.js); at the last, the DM (or the Wanderer's player) chooses what
+  // becomes of them: it isn't death
+  const tk = taken(t), choose = !!tk && (ui.role === 'dm' || ui.wander);
+  const args = { hero:t, stage:b.stage, name:b.name, text:b.text, rules:b.mechanics.map(m => m.text), marks:marksOf(t), taken:choose ? tk : null };
+  if (typeof document !== 'undefined') showRotStage(args, { onDone:id => { if (!id) return; const o = tk?.outcomes.find(x => x.id === id); t.takenAs = id; log(`☣ ${t.name} is taken: ${o?.name || id}.`); } });
+  else showCard({ kind:'seep', title:`${t.name}: ${b.name}`, flair:b.text, lines:args.rules.map(esc) }, false);
+  if (!ui.wander && ui.role === 'dm') sendToSeat(t.id, { t:'rotStage', args:{ ...args, hero:t.name, taken:null } });   // (their phone sees it too)
   return b;
 }
 
@@ -38,14 +41,15 @@ export function rotWatch(t, was){
 export function chorusSpeaks(t, trigger, rng = Math.random){
   if (!t || t.kind === 'monster' || !(marksOf(t) > 0)) return null;
   const w = chorusWhisper(marksOf(t), { trigger, gaze:+state?.dread || 1, rng }); if (!w) return null;
-  if (w.offer) t.chorusOffer = { ...w.offer, trigger, at:Date.now() };
-  const lines = w.offer ? [`<i>${esc(w.offer.text)}</i>`] : [];
-  // the Wanderer: the hero is yours, the offer's button is on the card; the table: the DM holds the button for them
-  const take = w.offer ? `<button class="btn small" data-act="chorusTake" data-id="${esc(t.id)}">Take it (one more mark)</button>` : '';
-  if (ui.wander) showCard({ kind:'seep', title:'The Chorus', sub:`to ${t.name}`, flair:w.text, lines:take ? [...lines, take] : lines, stay:!!take }, false);
+  const at = Date.now();
+  if (w.offer) t.chorusOffer = { ...w.offer, trigger, at };
+  // the Chorus speaks (Dot's ui/chorus.js): in the Wanderer to you, Take it or Refuse on the screen; at the table to that
+  // hero's phone alone (Take it comes back to the DM's app, which checks the offer is still the one made: net/table.js),
+  // and the DM sees an aside
+  if (ui.wander) showWhisper({ hero:t, text:w.text, offer:w.offer || null, mine:true }, { onTake:() => takeChorus(t.id), onRefuse:() => { delete t.chorusOffer; } });
   else {
-    sendToSeat(t.id, { t:'card', c:{ kind:'seep', title:'The Chorus', sub:'to you alone', flair:w.text, lines:w.offer ? [...lines, '<span class="muted">Tell the DM if you take it.</span>'] : [] } });
-    if (ui.role === 'dm') showCard({ kind:'seep', title:`The Chorus, to ${t.name}`, sub:'their phone has it', flair:w.text, lines:take ? [...lines, take] : lines }, false);
+    sendToSeat(t.id, { t:'chorus', text:w.text, offer:w.offer || null, at });
+    if (ui.role === 'dm') showWhisper({ hero:t, text:w.text, offer:w.offer || null, mine:false });
   }
   log(`☣ The Chorus whispers to ${t.name}.`, true);
   return w;

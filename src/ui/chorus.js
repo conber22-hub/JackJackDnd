@@ -258,6 +258,8 @@ export function showWhisper({ hero, text, offer, mine } = {}, { onTake, onRefuse
 }
 
 export const whisperOpen = () => current?.kind === 'whisper';
+// (Claude's: a whisper waiting on an answer, Take it or Refuse; the game's own keys stand aside while it does)
+export const whisperWaits = () => whisperOpen() && !current.passive && !current.resolved;
 export function closeWhisper(){ if (whisperOpen()) finish(); }
 export function whisperPress(button){
   if (!whisperOpen()) return false;

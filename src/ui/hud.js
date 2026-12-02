@@ -2,6 +2,7 @@
 import { classLine } from '../game/calling.js';
 import { emblemSvg } from './emblems.js';
 import { rotLines } from '../game/rot.js';
+import { rotBadge } from './chorus.js';
 import { state, ui, tokById, isDM, dreadLevel, viewAsPlayer } from '../engine/state.js';
 import { exitLabel } from '../engine/generator.js';
 import { seenNow } from '../engine/grid.js';
@@ -239,10 +240,11 @@ export function renderSel(){
     ${b ? `<span class="muted">CR ${b.cr}</span>` : ''}<button class="btn small" data-act="deselect">✕</button></div>
     ${showStats ? `<div class="stat">AC <b>${t.ac}</b> · HP <b>${t.hp}/${t.maxHp}</b>${t.ward?.max > 0 ? ` · ⛨ Ward <b>${t.ward.now}/${t.ward.max}</b>` : ''}${t.thp > 0 ? ` · <b>+${t.thp}</b> temp` : ''} · Speed <b>${t.speed} ft</b>${move}${flags.length ? ' · ' + flags.join(' · ') : ''}</div>${hpBar(t, t.kind !== 'monster')}` : (b ? `<div class="look">${esc(b.look)}</div>` : '')}
     ${dm && t.notes ? `<div class="look">${esc(t.notes)}</div>` : ''}
-    ${(dm || mine) ? (r => r ? `<div class="look fam-seep">☣ <b>${esc(r.name)}</b> (${r.marks} mark${r.marks === 1 ? '' : 's'}) · <i>${esc(r.text)}</i>${r.rules.length ? `<br>${r.rules.map(esc).join(' · ')}` : ''}${r.signs ? `<br><span class="muted">A priest: ${esc(r.signs.priest)} The Count: ${esc(r.signs.count)}</span>` : ''}</div>` : '')(rotLines(t, dm)) : ''}
+    ${(dm || mine) ? (r => r ? `<div class="look fam-seep"><span class="rot-badge" data-rot="${esc(t.id)}"></span> <b>${esc(r.name)}</b> (${r.marks} mark${r.marks === 1 ? '' : 's'}) · <i>${esc(r.text)}</i>${r.rules.length ? `<br>${r.rules.map(esc).join(' · ')}` : ''}${r.signs ? `<br><span class="muted">A priest: ${esc(r.signs.priest)} The Count: ${esc(r.signs.count)}</span>` : ''}</div>` : '')(rotLines(t, dm)) : ''}
     ${t.conds?.length || t.conc ? `<div>${t.conc ? `<span class="chip on" style="border-color:#8a7ad8" ${dm || mine ? 'data-act="dropConc" title="Concentrating — tap to end it"' : 'title="Concentrating"'}>🌀 ${esc(t.conc.shown || t.conc.n)}${dm || mine ? ' ✕' : ''}</span> ` : ''}${condChips(t, dm)}</div>` : ''}
     ${showStats ? resChips(t, dm) : ''}
     <div class="acts">${acts}</div>`;
+  for (const b of el.querySelectorAll('.rot-badge')) rotBadge(b, tokById(b.dataset.rot)?.seepMarks || 0);   // ☣ (Dot's ui/chorus.js)
   el.classList.add('show');
 }
 // Spell slots as pips (the DM can nudge any resource up or down).

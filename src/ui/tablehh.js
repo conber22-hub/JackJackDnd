@@ -20,6 +20,7 @@
 import { magicWord } from '../game/calling.js';
 import { emblemSvg } from './emblems.js';
 import { deathSaveOpen, deathSavePress, dyingBadge } from './deathsave.js';
+import { whisperWaits, whisperPress, rotStageOpen, rotStagePress, rotBadge } from './chorus.js';
 import { dyingMarks } from '../engine/death-saves.js';
 import { turnBannerWhenClear } from './turnbanner.js';
 import { hpBar, barMood } from './hpbar.js';
@@ -194,6 +195,7 @@ const dpadName = (dx, dy) => dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' :
 function step(dx, dy){
   if (skipBoot()) return;
   if (pocketOpen()){ pocketPress(dpadName(dx, dy)); return; }   // (the pocket sheet's rows, not a step)
+  if (rotStageOpen()){ rotStagePress(dpadName(dx, dy)); return; } if (whisperWaits()) return;   // ☣ (Dot's ui/chorus.js)
   if (menu.open){ if (dy){ const n = Math.max(0, Math.min(menuItems().length - 1, menu.i + dy)); if (n !== menu.i) tune('menuMove'); menu.i = n; } renderHud(); return; }
   if (modalUp()) return;
   const t = me(), now = performance.now(); if (!t) return;
@@ -212,7 +214,9 @@ function press(b){
   if (!b || skipBoot()) return;
   if (pocketOpen()){ pocketPress(b === 'ls' ? 'back' : b); return; }   // (the pocket sheet takes every press while it's open)
   if (victoryOpen()){ victoryPress(b === 'ls' || b === 'start' ? 'b' : b); return; }
-  if (deathSaveOpen()){ deathSavePress(b === 'ls' || b === 'start' ? 'b' : b); return; }   // 💀 (Muse's ui/deathsave.js)   // 🏆 the victory screen takes every press while it's up
+  if (deathSaveOpen()){ deathSavePress(b === 'ls' || b === 'start' ? 'b' : b); return; }   // 💀 (Muse's ui/deathsave.js)
+  if (rotStageOpen()){ rotStagePress(b); return; }   // ☣ (Dot's ui/chorus.js)
+  if (whisperWaits()){ whisperPress(b === 'ls' || b === 'start' ? 'b' : b); return; }   // 🏆 the victory screen takes every press while it's up
   coachDone();
   if (b === 'rs'){ camView(); coachLearn('camera'); return; }
   if (b === 'turnl' || b === 'turnr'){ camTurn(b === 'turnl' ? 1 : -1); return; }
@@ -386,7 +390,8 @@ export function renderHud(){
   put('tbClock', esc(fight() ? `Round ${state.combat.round || 1} · ${cur ? (cur.id === t.id ? 'your turn' : `${cur.name}'s turn`) : '…'}` : `${state.meta?.name || ''}`));
   const party = [t, ...state.tokens.filter(o => o.kind === 'pc' && o.id !== t.id && o.floor === t.floor && !o.flags?.gone)].slice(0, 4);
   put('tbParty', party.map(m => { const hb = bar(m.hp, m.maxHp, m.id, m), mood = barMood(m.id);   // (💔 the card jolts or glows with its bar: ui/hpbar.js)
-    return `<div class="wd-m${m.id === t.id ? ' me' : ''}${cur?.id === m.id ? ' turn' : ''}${m.dead || m.hp <= 0 ? ' down' : ''}${mood ? ` ${mood}` : ''}"><span class="nm">${m.calling ? `<span class="cr-emb" style="color:${esc(m.callColor || 'currentColor')}">${emblemSvg(m.calling, { size:14 })}</span>` : ''}${esc(m.name)}</span>${hb}<span class="hp">${Math.max(0, m.hp)} / ${m.maxHp}</span>${m.dying ? `<span class="ds-badge" data-dying="${esc(m.id)}"></span>` : ''}</div>`; }).join(''));
+    return `<div class="wd-m${m.id === t.id ? ' me' : ''}${cur?.id === m.id ? ' turn' : ''}${m.dead || m.hp <= 0 ? ' down' : ''}${mood ? ` ${mood}` : ''}"><span class="nm">${m.calling ? `<span class="cr-emb" style="color:${esc(m.callColor || 'currentColor')}">${emblemSvg(m.calling, { size:14 })}</span>` : ''}${esc(m.name)}</span>${hb}<span class="hp">${Math.max(0, m.hp)} / ${m.maxHp}</span>${m.dying ? `<span class="ds-badge" data-dying="${esc(m.id)}"></span>` : ''}${m.seepMarks > 0 ? `<span class="rot-badge" data-rot="${esc(m.id)}"></span>` : ''}</div>`; }).join(''));
+  for (const el of document.querySelectorAll('#tbParty .rot-badge')) rotBadge(el, tokById(el.dataset.rot)?.seepMarks || 0);   // ☣ (Dot's ui/chorus.js)
   for (const el of document.querySelectorAll('#tbParty .ds-badge')){ const m = tokById(el.dataset.dying); dyingBadge(el, m?.dying ? dyingMarks(m.dying) : null); }   // 💀 hearts and skulls
   const oa = ui.oaAsk?.[0], here = !oa && !menu.open && (fight() ? fightAction() : hereAction());
   put('tbPrompt', oa ? `<div class="wd-oa">⚔ <b>${esc(oa.mover)}</b> is getting away: your reaction?</div><button class="wd-act" data-tb="a"><b>A</b> Strike with ${esc(oa.atk)}</button><button class="wd-act" data-tb="b"><b>B</b> Let them go</button>`
@@ -494,6 +499,7 @@ function snapshot(t){
 function onKey(e){
   if (!on() || e.ctrlKey || e.metaKey || e.altKey) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (rotStageOpen() || whisperWaits()) return;   // (the Chorus reads the keyboard itself)
   if (document.body.classList.contains('hh-sheet') && e.key !== 'Escape') return;   // (the classic sheet takes its own keys)
   const it = keyIntent(e.key, { shift:e.shiftKey, yaw:pocketOpen() || menu.open ? 0 : camYaw() }); if (!it) return;
   e.preventDefault(); e.stopPropagation();

@@ -6,6 +6,7 @@
 import { magicWord } from '../game/calling.js';
 import { emblemSvg } from './emblems.js';
 import { deathSaveOpen, deathSavePress, dyingBadge } from './deathsave.js';
+import { whisperWaits, whisperPress, rotStageOpen, rotStagePress, rotBadge } from './chorus.js';
 import { dyingMarks } from '../engine/death-saves.js';
 import { classLine, originLine } from '../game/calling.js';
 import { turnBanner } from './turnbanner.js';
@@ -120,7 +121,8 @@ export function renderHud(){
   const turn = state.combat.active && currentTurn();
   // (💔 the bar first: it's what notices a blow or a heal, and the card jolts or glows with it: ui/hpbar.js)
   put('wdParty', members().map(m => { const hb = bar(m.hp, m.maxHp, m.id, m), mood = barMood(m.id); return `<div class="wd-m${m.id === t?.id ? ' me' : ''}${turn?.id === m.id ? ' turn' : ''}${m.dead || m.hp <= 0 ? ' down' : ''}${mood ? ` ${mood}` : ''}">
-    ${(f => f ? `<img class="wd-face" src="${f}" alt="">` : '')(faceFor(m))}<span class="nm">${m.calling ? `<span class="cr-emb" style="color:${esc(m.callColor || 'currentColor')}">${emblemSvg(m.calling, { size:14 })}</span>` : ''}${esc(m.name)}</span>${hb}<span class="hp">${Math.max(0, m.hp)} / ${m.maxHp}</span>${m.dying ? `<span class="ds-badge" data-dying="${esc(m.id)}"></span>` : ''}</div>`; }).join(''));
+    ${(f => f ? `<img class="wd-face" src="${f}" alt="">` : '')(faceFor(m))}<span class="nm">${m.calling ? `<span class="cr-emb" style="color:${esc(m.callColor || 'currentColor')}">${emblemSvg(m.calling, { size:14 })}</span>` : ''}${esc(m.name)}</span>${hb}<span class="hp">${Math.max(0, m.hp)} / ${m.maxHp}</span>${m.dying ? `<span class="ds-badge" data-dying="${esc(m.id)}"></span>` : ''}${m.seepMarks > 0 ? `<span class="rot-badge" data-rot="${esc(m.id)}"></span>` : ''}</div>`; }).join(''));
+  for (const el of document.querySelectorAll('#wdParty .rot-badge')) rotBadge(el, tokById(el.dataset.rot)?.seepMarks || 0);   // ☣ (Dot's ui/chorus.js)
   for (const el of document.querySelectorAll('#wdParty .ds-badge')){ const m = tokById(el.dataset.dying); dyingBadge(el, m?.dying ? dyingMarks(m.dying) : null); }   // 💀 hearts and skulls
   // what Ⓐ does just now
   const here = !rt.talk && !menu.open && (state.combat.active ? fightAction() : hereAction());
@@ -297,6 +299,8 @@ function press(b){
   if (victoryOpen()){ victoryPress(sb); renderHud(); return; }
   if (defeatOpen()){ defeatPress(sb); renderHud(); return; }
   if (deathSaveOpen()){ deathSavePress(sb); renderHud(); return; }   // 💀 (Muse's ui/deathsave.js: any press skips it)
+  if (rotStageOpen()){ rotStagePress(sb); renderHud(); return; }   // ☣ (Dot's ui/chorus.js: a stage holds until pressed)
+  if (whisperWaits()){ whisperPress(sb); renderHud(); return; }   // ☣ (the Chorus's offer: Ⓐ takes, anything else refuses)
   if (callingPickerOpen()){ callingPickerPress(sb); renderHud(); return; }
   if (levelUpOpen()){ levelUpPress(sb); renderHud(); return; }
   if (bestiaryOpen()){ bestiaryPress(sb); renderHud(); return; }
@@ -479,6 +483,7 @@ function step(dx, dy){
   if (pocketOpen()){ pocketPress(dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right'); return; }
   { const d = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
     if (callingPickerOpen()){ callingPickerPress(d); return; }
+    if (rotStageOpen()){ rotStagePress(d); return; } if (whisperWaits()) return;
     if (victoryOpen() || defeatOpen() || levelUpOpen()) return; if (bestiaryOpen()){ bestiaryPress(d); return; } if (trophiesOpen()){ trophiesPress(d); return; } }
   if (menu.open){ if (dy){ const n = Math.max(0, Math.min(menuItems().length - 1, menu.i + dy)); if (n !== menu.i) tune('menuMove'); menu.i = n; } return; }
   const tv = talkView(); if (tv){ if (dy) talkSel.i = Math.max(0, Math.min(tv.options.length - 1, talkSel.i + dy)); return; }
@@ -622,7 +627,7 @@ function walkHeld(){
 function onKey(e){
   if (!wandering() || e.ctrlKey || e.metaKey || e.altKey) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || !$('#charModal')?.classList.contains('hidden')) return;
-  if (callingPickerOpen()) return;   // (the picker reads the keyboard itself: ui/callingpicker.js)
+  if (callingPickerOpen() || rotStageOpen() || whisperWaits()) return;   // (the picker and the Chorus read the keyboard themselves: ui/callingpicker.js, ui/chorus.js)
   if (menu.open || talkView()){ if (/^[1-9]$/.test(e.key)){ const k = +e.key - 1; if (menu.open){ menu.i = k; press('a'); } else { talkSel.i = k; press('a'); } e.preventDefault(); e.stopPropagation(); return; } }
   const it = keyIntent(e.key, { shift:e.shiftKey, yaw:yaw() }); if (!it) return;
   e.preventDefault(); e.stopPropagation();

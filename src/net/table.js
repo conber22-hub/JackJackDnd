@@ -1,5 +1,7 @@
 /* MULTIPLAYER — peer-to-peer over PeerJS. The DM hosts; players join with a 4-letter code.
    Players only send requests (move, stairs, door, search, disarm, ping, end turn); the DM's app decides. */
+import { showWhisper as chorusSays, showRotStage } from '../ui/chorus.js';
+import { takeChorus } from '../game/rot.js';
 import { remoteBlow, remoteHeal } from '../ui/fightfx.js';
 import { openVictory, setVictoryFace } from '../ui/victory.js';
 import { faceOf } from '../game/night.js';
@@ -335,6 +337,9 @@ function onHostMsg(c, m){
   // a player taps one of the folk: the DM hears what they'd say, to send on (game/folk.js)
   else if (m.t === 'talk'){ const p = folkAt(m.L, m.id); if (p && me && me.floor === m.L && Math.max(Math.abs(me.x - p.x), Math.abs(me.y - p.y)) <= 6) talkTo(p, { by:me.name }); }
   else if (m.t === 'dropConc'){ if (me?.conc){ endConc(me, 'lets go'); changed(); } }
+  // ☣ the Chorus's offer, taken or refused on the player's phone: only the hero it was made to, and only that offer
+  else if (m.t === 'chorusTake'){ if (me?.chorusOffer && me.chorusOffer.at === m.at) takeChorus(me.id); }
+  else if (m.t === 'chorusRefuse'){ if (me?.chorusOffer && me.chorusOffer.at === m.at){ delete me.chorusOffer; changed(); } }
   else if (m.t === 'askAns'){ if (mine(m.tok)) answerAsk(m.id, m.tok, Number.isInteger(m.d20) ? m.d20 : null, 'phone'); }   // their own hero only
   else if (m.t === 'prop'){
     // their own hero, beside it, on their turn; the act must be one the rules offer them there (engine/objects.js)
@@ -569,6 +574,9 @@ export function onClientMsg(m){
   else if (m.t === 'bye'){ net.status = 'closed'; clearTimeout(net.retryTimer); toast('The DM closed the table.'); renderNetStatus(); }
   else if (m.t === 'denied'){ waiting(null); toast(m.text); if (ui.myHeroId && !tokById(ui.myToken)) ui.myHeroId = null; const me = tokById(ui.myToken); if (me && ui.selected === me.id) showReach(me); renderPanel(); }
   // (waiting(null): something came back, so the player's 'with the DM' sign goes)
+  else if (m.t === 'chorus' && typeof m.text === 'string'){ const at = m.at;   // ☣ (game/rot.js): to this hero alone
+    chorusSays({ hero:tokById(ui.myToken)?.name || 'you', text:m.text, offer:m.offer || null, mine:true }, { onTake:() => sendHost({ t:'chorusTake', at }), onRefuse:() => sendHost({ t:'chorusRefuse', at }) }); }
+  else if (m.t === 'rotStage' && m.args && typeof m.args === 'object') showRotStage(m.args);
   else if (m.t === 'card'){ if (ui.screen && m.c?.ask) return; waiting(null); if (ui.screen && m.c?.die?.n) screenDie(m.c, () => showCard(m.c, false)); else { if (m.c?.die?.n){ const [a, t] = String(m.c.title || '').split(' → '); diceMoment(m.c.die, { a, t }); } showCard(m.c, false); } }
   else if (m.t === 'ping'){ spawnPing(m.floor, m.x, m.y, m.color); toast(`${m.who} pings the map`); }
   else if (m.t === 'whisper') showWhisper(m.text);
