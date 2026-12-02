@@ -823,10 +823,10 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Rein Hand",
-              "text": "After a ranged weapon attack, move ten feet without provoking. If mounted, the mount makes this move instead.",
+              "text": "After a ranged weapon attack, move twenty feet without provoking. If mounted, the mount makes this move instead.",
               "mech": {
                 "k": "move",
-                "feet": 10,
+                "feet": 20,
                 "when": "afterRangedAttackRiderOrMount",
                 "provokes": false
               }
@@ -1096,10 +1096,10 @@ export const CALLINGS = {
           "3": [
             {
               "n": "First Shaft",
-              "text": "Deal 1d4 extra piercing damage on your first hit each turn.",
+              "text": "Deal 1d6 extra piercing damage on your first hit each turn.",
               "mech": {
                 "k": "extraDamage",
-                "dice": "1d4",
+                "dice": "1d6",
                 "type": "piercing",
                 "when": "firstHitEachTurn"
               }
@@ -1157,12 +1157,20 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Dawn Blind",
-              "text": "Move 15 feet after hiding without provoking opportunity attacks.",
+              "text": "Move 15 feet after hiding without provoking opportunity attacks. During the first round, deal 3d6 extra piercing damage on your first hit each turn if it is a ranged attack.",
               "mech": {
                 "k": "move",
                 "feet": 15,
                 "when": "afterHide",
-                "provokes": false
+                "provokes": false,
+                "also": [
+                  {
+                    "k": "extraDamage",
+                    "dice": "3d6",
+                    "type": "piercing",
+                    "when": "firstRound+ranged+firstHit"
+                  }
+                ]
               }
             }
           ],
