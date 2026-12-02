@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { amountOf, newWard, wardSoak, wardTurn, wardRest, wardFrac } from '../src/engine/mech.js';
+import { amountOf, newWard, wardSoak, wardTurn, wardRest, wardFrac, snareOf } from '../src/engine/mech.js';
 
 const fixed = v => (n, s) => n * Math.min(v, s);   // every die shows v (capped at its sides)
 
@@ -76,8 +76,10 @@ test('resistances, extra damage (doubled dice on a crit), temporary hit points a
     { k:'heal', amount:'1d8', also:[{ k:'resist', types:['cold'] }], src:'Mender' }];
   assert.deepEqual(mechResist(ms, { raging:true }).sort(), ['cold', 'necrotic', 'poison']);
   assert.deepEqual(mechResist(ms, {}), ['cold']);
-  assert.deepEqual(mechExtra(ms, { firstHit:true }, fixed(4)), [{ n:4, type:'fire', src:'Shardfire' }]);
-  assert.deepEqual(mechExtra(ms, { firstHit:true, crit:true }, fixed(4)), [{ n:8, type:'fire', src:'Shardfire' }]);
+  const plain = xs => xs.map(({ n, type, src }) => ({ n, type, src }));
+  assert.deepEqual(plain(mechExtra(ms, { firstHit:true }, fixed(4))), [{ n:4, type:'fire', src:'Shardfire' }]);
+  assert.deepEqual(plain(mechExtra(ms, { firstHit:true, crit:true }, fixed(4))), [{ n:8, type:'fire', src:'Shardfire' }]);
+  assert.equal(mechExtra(ms, { firstHit:true }, fixed(4))[0].mech.k, 'extraDamage');   // (its feature, for a Seep price)
   assert.deepEqual(mechExtra(ms, { firstHit:false }, fixed(4)), []);
   assert.deepEqual(mechTempHp(ms, 'kill', { lvl:3 }, fixed(5)), { n:8, src:'Huscarl' });
   assert.deepEqual(mechTempHp(ms, 'turnStart', { lvl:5 }), { n:3, src:'Hollowed' });
@@ -132,4 +134,22 @@ test('a summon: an ally with the feature\'s hit points, striking at the caller\'
   assert.equal(summonToken(null), null);
   const [r] = mechResources([m], { lvl:5 });
   assert.equal(r.use, 'mech'); assert.equal(r.max, 1); assert.equal(r.rest, 'long'); assert.match(r.text || '', /Ghostlight|ghostlight/);
+});
+
+test('after a ranged attack, at long range, and 30 ft. off: the conditions a shot gives', async () => {
+  const { whenHolds, mechMove } = await import('../src/engine/mech.js');
+  assert.equal(whenHolds('afterRangedAttackRiderOrMount', { attackedRanged:true }), true);
+  assert.equal(whenHolds('afterRangedAttack', { attacked:true }), false);   // (a melee blow isn't a shot)
+  assert.equal(whenHolds('longRange', { longRange:true }), true);
+  assert.equal(whenHolds('far+vsSeep', { far:true, vsSeep:true }), true);
+  assert.equal(whenHolds('far', {}), false);
+  assert.equal(mechMove([{ k:'move', feet:20, when:'afterRangedAttackRiderOrMount', provokes:false }], { attackedRanged:true }), 20);
+  assert.equal(mechMove([{ k:'move', feet:20, when:'afterRangedAttackRiderOrMount' }], {}), 0);
+});
+
+test('Snare Wire (k:snare): a DC from the rigger, a save and a condition; an active feature', () => {
+  assert.equal(snareOf({ k:'extraDamage' }), null);
+  const s = snareOf({ k:'snare' }, { pb:3, mods:{ dex:4 } });
+  assert.equal(s.dc, 15); assert.equal(s.save, 'dex'); assert.equal(s.cond, 'prone');
+  assert.deepEqual(snareOf({ k:'snare', dc:'12', save:'STR', cond:'restrained' }), { dc:12, save:'str', cond:'restrained' });
 });

@@ -1,4 +1,6 @@
 /* COMBAT — initiative, attacks, damage, death hooks, the fx language, and the Dread's round-end tide. */
+import { walk } from '../engine/tiles.js';
+import { buildFloor } from '../render/floors.js';
 import { state, ui, tokById, tokenAt, side, makeMonster, log, dreadLevel, isDM } from '../engine/state.js';
 import { freeTilesNear, randomRoomTile, updateVision, spotFor, seenNow } from '../engine/grid.js';
 import { BEST, hasTag, isHost } from '../data/bestiary.js';
@@ -363,6 +365,9 @@ export function doAttack(aId, tId, i, mode = 'normal', { d20 = null, at = null }
   const D = dreadLevel();
   a.lastMove = null;   // after an attack there's no taking the move back
   a.attackedKey = turnKey();   // ⚙ (a Calling's 'after you attack': game/mechfx.js)
+  // ⚙ a ranged weapon attack (not a spell): the Horse-Archer's Rein Hand, a step after it that doesn't provoke
+  if (rc.kind === 'ranged' && atk.l == null && !atk.sn && !/ casts /.test(atk.f || '') && a.id !== tg.id){ a.attackedRangedKey = turnKey();
+    if (anyMechs(a) && mechsFor(a).some(m => m.k === 'move' && /afterranged/i.test(String(m.when || '')) && m.provokes === false)) a.disengaged = true; }
   const bonus = E.bonus, useBoth = adv !== dis, ac = E.ac;
   const rage = atk.m && hasCond(a, 'raging') ? a.rageDmg || 2 : 0;
   // one roll per ray / beam (Scorching Ray, Eldritch Blast); everything else is one roll
@@ -377,9 +382,10 @@ export function doAttack(aId, tId, i, mode = 'normal', { d20 = null, at = null }
   }
   // ⚙ a Calling's extra damage on a hit (engine/mech.js): through the target's defences, by its own type
   if (anyMechs(a)) for (const x of rolls.filter(r => r.hit)){
-    for (const e of mechExtra(mechsFor(a), mechCtx(a, { crit:x.crit, melee:rc.kind !== 'ranged', ranged:rc.kind === 'ranged', vsSeep:isSeep(tg), firstHit:firstHitNow(a) }))){
+    for (const e of mechExtra(mechsFor(a), mechCtx(a, { crit:x.crit, melee:rc.kind !== 'ranged', ranged:rc.kind === 'ranged', vsSeep:isSeep(tg), firstHit:firstHitNow(a), longRange:!!rc.long, far:rc.kind === 'ranged' && rc.d >= 6 }))){
       const n = defend(tg, e.n, e.type || atk.t).n; if (!n) continue;
       x.dmg += n; lines.push(`<span class="muted">+${n}${e.type ? ` ${esc(e.type)}` : ''} · ${esc(e.src)}</span>`);
+      if (e.mech?.also?.some(c => c?.k === 'seepCost')) lines.push(...payPrice(a, e.mech));   // ☣ a Seep-touched hit takes its price each time it lands
     }
   }
   const hits = rolls.filter(x => x.hit), crit = rolls.some(x => x.crit), total = hits.reduce((n, x) => n + x.dmg, 0);
@@ -857,6 +863,19 @@ summoner.place = (tok, by) => {
   return true;
 };
 summoner.remove = id => removeToken(id);
+// ⚙ The Saboteur's tripline (game/mechfx.js runMech): on the square the rigger faces (their figure's way), or the
+// first open one beside them; a slack cord between two stakes on the map, and the floor remembers it until it's sprung
+summoner.snare = (t, sn) => {
+  const f = state.floors[t.floor]; if (!f) return null;
+  const a = tokenViews.get(t.id)?.group?.userData?.fig?.userData?.faceTo, ahead = Number.isFinite(a) ? [Math.round(Math.sin(a)), Math.round(Math.cos(a))] : [0, 1];
+  const open = (x, y) => x >= 0 && y >= 0 && x < f.W && y < f.H && walk(f.grid[y * f.W + x]) && !tokenAt(t.floor, x, y) && !(f.snares || []).some(s => s.x === x && s.y === y);
+  const ways = [ahead, [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]], d = ways.find(([dx, dy]) => (dx || dy) && open(t.x + dx, t.y + dy)); if (!d) return null;
+  const at = { x:t.x + d[0], y:t.y + d[1] };
+  (f.snares ||= []).push({ ...sn, ...at, by:t.id, armed:true });
+  f.props ||= []; f.props.push({ id:f.nextObj++, k:'tripwire', ...at, rot:d[0] && !d[1] ? 1 : 0 }); f.propsV = (f.propsV || 0) + 1;
+  buildFloor(t.floor); log(`🪤 ${t.name} rigs a tripline.`); changed();
+  return at;
+};
 export function dismissSummons(){
   for (const o of summonsDue()){ burst(o.floor, o.x, o.y, BEST[o.bid]?.fam === 'seep' ? '#9cc23c' : '#cfe3ff'); log(`${o.name} is gone back to what it came from.`); removeToken(o.id); }
 }

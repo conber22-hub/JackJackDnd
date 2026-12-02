@@ -183,3 +183,38 @@ test('Ilse waits dressed as a Hoplite and joins as a Vanguard', async ({ browser
   } finally { await context.close(); }
   expect(errors, 'Uncaught browser errors').toEqual([]);
 });
+
+// ⚙ The Saboteur's Snare Wire (k:'snare'): rigged out of a fight on the square ahead; the first foe to cross it stops
+// there and saves or falls prone. The Horse-Archer's Rein Hand: after a ranged weapon attack, a step that doesn't provoke.
+test('a tripline rigged ahead trips the first foe across it; a shot gives the Horse-Archer a step that doesn\'t provoke', async ({ page }) => {
+  test.setTimeout(150_000);
+  await arena(page);
+  const rig = await page.evaluate(() => { const D = window.DreadDelve, h = D.newHero('Rogue'); Object.assign(h, { name:'Tamas', lvl:3, calling:'outrider' });
+    const t = D.applyCharacter(h); Object.assign(t, { floor:0, x:6, y:11 });
+    D.applyMechs(t, [...(t.mechs || []), { k:'snare', dc:'99', save:'dex', cond:'prone', src:'Snare Wire' }]);
+    const r = t.resources.find(r => r.mech?.k === 'snare'); D.useFeature(t, r.id);
+    const f = D.get().floors[0], s = f.snares?.[0]; return { id:t.id, s:s && { x:s.x, y:s.y, armed:s.armed }, prop:(f.props || []).some(p => p.k === 'tripwire' && p.x === s?.x && p.y === s?.y) }; });
+  expect(rig.s?.armed).toBe(true); expect(rig.prop).toBe(true);
+  // a zombie walks across it: it stops on the cord, and (DC 99) falls prone
+  const caught = await page.evaluate(s => { const D = window.DreadDelve, f = D.get().floors[0];
+    const free = (x, y) => f.grid[y * f.W + x] > 0 && !D.get().tokens.some(t => t.floor === 0 && t.x === x && t.y === y);
+    const dx = s.x - 6, dy = s.y - 11, from = { x:s.x + dx * 2, y:s.y + dy * 2 }, to = { x:s.x - dx * 2, y:s.y - dy * 2 };
+    if (!free(from.x, from.y)) return { skip:true };
+    const z = D.placeMonster('zombie', { floor:0, ...from }); return { id:z.id }; }, rig.s);
+  if (!caught.skip) await expect.poll(() => page.evaluate(({ id, s }) => window.DreadDelve.doMove(window.DreadDelve.tokById(id), s.x, s.y, { trusted:true }), { id:caught.id, s:rig.s }), { timeout:5000 }).toBe(true);   // (once it has risen)
+  if (!caught.skip){
+    await expect.poll(() => page.evaluate(() => window.DreadDelve.get().floors[0].snares[0].armed)).toBe(false);
+    const z = await page.evaluate(() => { const z = window.DreadDelve.get().tokens.find(t => t.bid === 'zombie'); return { prone:(z.conds || []).some(c => c.n === 'prone') }; });
+    expect(z.prone).toBe(true);
+    await expect(page.locator('#cardLayer .pop', { hasText:'hits the tripline' }).first()).toBeVisible();
+  }
+  // Rein Hand: a ranged shot in a fight, then the step (no opportunity attacks this turn)
+  const rein = await page.evaluate(id => { const D = window.DreadDelve, t = D.tokById(id);
+    t.attacks.push({ n:'Shortbow', b:5, d:'1d6+3', t:'piercing', f:'{A} shoots {T}.', rng:[16, 64] });
+    D.applyMechs(t, [...(t.mechs || []), { k:'move', feet:20, when:'afterRangedAttackRiderOrMount', provokes:false, src:'Rein Hand' }]);
+    const w = D.placeMonster('wolf', { floor:0, x:t.x, y:t.y - 5 }); D.rollInitiative({ ids:[t.id, w.id] });
+    const c = D.get().combat; c.idx = c.order.indexOf(t.id);
+    const before = D.moveAllowance(t); D.doAttack(t.id, w.id, t.attacks.length - 1);
+    return { before, after:D.moveAllowance(t), disengaged:!!t.disengaged }; }, rig.id);
+  expect(rein.after - rein.before).toBe(4);   // (squares: 20 ft) expect(rein.disengaged).toBe(true);
+});

@@ -4,8 +4,8 @@
    hit points). game/rules.js and game/combat.js call in here; the Calling's data (ChatGPT's data/callings.js) gives
    the mechs (game/heroes.js applyMechs). */
 import { state } from '../engine/state.js';
-import { mechWard, mechResources, amountOf, seepCosts, tempGive, mechReaction, summonToken } from '../engine/mech.js';
-import { uid } from '../util/core.js';
+import { mechWard, mechResources, amountOf, seepCosts, tempGive, mechReaction, summonToken, snareOf } from '../engine/mech.js';
+import { uid, esc } from '../util/core.js';
 
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const side = t => t?.kind === 'monster' ? 'foe' : 'party';
@@ -25,7 +25,8 @@ export function mechCtx(t, extra = {}){
     allyNear, alone:!others.some(o => side(o) === side(t) && cheb(o, t) <= 6), foesNear,
     wardUp:(t.ward?.now || 0) > 0, wardDown:(t.ward?.max || 0) > 0 && !(t.ward?.now > 0),
     firstRound:!!state?.combat?.active && (state.combat.round || 1) <= 1, attacked:!!state?.combat?.active && t.attackedKey === turnKey(),
-    dashed:!!t.dashed, hidden:has(t, 'hidden') || has(t, 'invisible'), invoked:invokedNow(t), ...extra };
+    dashed:!!t.dashed, hidden:has(t, 'hidden') || has(t, 'invisible'), invoked:invokedNow(t),
+    attackedRanged:!!state?.combat?.active && t.attackedRangedKey === turnKey(), ...extra };
 }
 export const isSeep = seepy;
 export const turnKey = () => { const c = state?.combat; return c?.active ? `${c.round}:${c.idx}` : ''; };
@@ -85,6 +86,10 @@ export function runMech(t, m, target, heal){
   } else if (m.k === 'tempHp' && !/^invoked/i.test(String(m.when || ''))){
     const n = amountOf(m.amount || '1d6', ctx); t.thp = tempGive(t.thp, n);
     lines.push(`<b>${t.thp} temporary hit points</b>`);
+  } else if (m.k === 'snare'){   // ⚙ a tripline, rigged out of a fight (it takes the ten minutes the feature says)
+    if (state?.combat?.active || !summoner.snare) return null;
+    const sn = snareOf(m, ctx), at = summoner.snare(t, sn); if (!at) return null;
+    lines.push(`A tripline, low across the way ahead: the first foe to cross it makes a <b>DC ${sn.dc} ${sn.save.toUpperCase()}</b> save or falls ${esc(sn.cond)}.`);
   } else if (m.k === 'summon'){   // ⚙ an ally for a minute, beside the one who called it (one at a time)
     const s = summonToken(m, ctx, t); if (!s || !summoner.place) return null;
     for (const o of (state?.tokens || []).filter(o => o.flags?.summon?.by === t.id)) summoner.remove?.(o.id);
@@ -124,7 +129,7 @@ export const rotHooks = { watch:null, speak:null };
 
 /* ⚙ Where a summon goes on the board (game/combat.js fills these in: placing a token there knows the map, the turn
    order and the screen): place(tok, by) → true when it's down; remove(id) */
-export const summoner = { place:null, remove:null };
+export const summoner = { place:null, remove:null, snare:null };
 // The summons whose minute is up: ten rounds in a fight, sixty seconds out of one (or the fight it was called in is over)
 export function summonsDue(){
   const c = state?.combat;

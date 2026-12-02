@@ -130,3 +130,4 @@ export { callingLines } from './engine/calling-voices.js';   // 🗣 a Calling's
 export * as rot from './game/rot.js';   // ☣ the rot in play (Codex's engine/rot.js: the stages, the Chorus, the cures)
 export { heroFacing } from './ui/followcam.js';   // 🧭 the way the hero faces (the camera stands behind it)
 export * as chorus from './ui/chorus.js';
+export { moveAllowance } from './game/rules.js';   // ⚙ (a Calling's extra steps: the Callings' spec)

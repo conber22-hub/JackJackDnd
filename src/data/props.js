@@ -40,6 +40,7 @@ export const PROPS = {
   anvil:      { n:'Anvil & forge',   cat:'village', w:2, h:1 },
   bakeoven:   { n:'Bread oven',      cat:'village', w:2, h:2 },
   cairn:      { n:'Cairn',           cat:'village', w:1, h:1 },
+  tripwire:   { n:'Tripline',        cat:'road',    w:1, h:1 },
   // road & wild
   carriage:   { n:'Carriage',        cat:'road',    w:2, h:3 },
   wreck:      { n:'Overturned carriage', cat:'road', w:3, h:3 },

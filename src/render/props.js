@@ -252,6 +252,9 @@ const BUILD = {
     for (const [x, z, r] of [[-.55, .7, .2], [-.3, .76, -.4]]){ const l = ball(g, .1, '#b98146', x, .6, z, { r:.8 }); l.scale.set(1.5, .7, 1); l.rotation.y = r; box(g, .02, .01, .1, '#8a5a2a', x, .67, z).rotation.y = r + .9; }
     box(g, .06, .02, .55, LIGHT, -.62, .565, .25).rotation.y = .3; box(g, .26, .02, .24, LIGHT, -.7, .565, -.08).rotation.y = .3;   // the peel, laid by
   },
+  /* 🪤 The Saboteur's tripline: two short stakes driven in, a pale cord taut between them at the ankle (slack once sprung) */
+  tripwire(g){ for (const x of [-.42, .42]){ const s = cyl(g, .025, .03, .24, '#5a4630', x, .1, 0); s.rotation.z = x > 0 ? -.2 : .2; }
+    const c = cyl(g, .008, .008, .82, '#d8d0bc', 0, .13, 0, { r:.6 }); c.rotation.z = Math.PI / 2; },
   /* 🪨 Dutcher's cairn: field stones stacked by many hands, the top one flat, a loaf of bread left on it */
   cairn(g){
     const tones = ['#5e5b55', '#53514c', '#68645c', '#4a4844', '#5a5850', '#706a60'], MOSS = '#3d4a2c', R = { r:1 };

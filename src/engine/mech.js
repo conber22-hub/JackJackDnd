@@ -82,7 +82,10 @@ const SAME = { fury:'raging', rage:'raging', raging:'raging', bloodied:'bloodied
   vsseep:'vsSeep', seep:'vsSeep', seeped:'vsSeep', infected:'vsSeep', firsthiteachturn:'firstHit', firsthit:'firstHit', onceperturn:'firstHit', crit:'crit', critical:'crit',
   always:'always', ward:'wardUp', wardup:'wardUp', warddown:'wardDown', wardbroken:'wardDown', hplow:'hpLow', neardeath:'hpLow', melee:'melee', ranged:'ranged',
   turnstart:'turnStart', kill:'kill', rest:'rest', bonus:'bonus', initiative:'firstRound', firstround:'firstRound', afterattack:'attacked', attacked:'attacked',
-  afterdash:'dashed', dashed:'dashed', afterhide:'hidden', hidden:'hidden', invoked:'invoked', invoked1min:'invoked' };
+  afterdash:'dashed', dashed:'dashed', afterhide:'hidden', hidden:'hidden', invoked:'invoked', invoked1min:'invoked',
+  // (a ranged weapon attack made this turn; a shot past the weapon's normal range; a shot at 30 ft. or more)
+  afterrangedattack:'attackedRanged', afterrangedattackriderormount:'attackedRanged', rangedattacked:'attackedRanged',
+  longrange:'longRange', atlongrange:'longRange', far:'far', farshot:'far', thirtyfeet:'far' };
 export const KNOWN_WHEN = Object.keys(SAME);
 // ('invoked' is the feature's own: its bearer invoked it within the minute — ctx.invoked lists those, by name)
 const holds1 = (w, ctx, m) => { const k = SAME[String(w).toLowerCase().replace(/[^a-z0-9]/g, '')];
@@ -121,7 +124,7 @@ export function mechExtra(mechs, ctx = {}, roll){
   for (const m of list(mechs)){
     if (m.k !== 'extraDamage' || !whenHolds(m.when, ctx, m)) continue;
     const n = amountOf(ctx.crit ? `${m.dice}+${m.dice}` : m.dice, ctx, roll);
-    if (n > 0) out.push({ n, type:m.type || '', src:m.src || '' });
+    if (n > 0) out.push({ n, type:m.type || '', src:m.src || '', mech:m });
   }
   return out;
 }
@@ -155,7 +158,7 @@ export function mechUses(uses, ctx = {}){
 }
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'feature';
 const INVOKED = m => /^invoked/i.test(String(m.when || ''));
-const ACTIVE = m => m.k === 'heal' || m.k === 'summon' || (m.k === 'tempHp' && (m.when || 'bonus') === 'bonus') || INVOKED(m);
+const ACTIVE = m => m.k === 'heal' || m.k === 'summon' || m.k === 'snare' || (m.k === 'tempHp' && (m.when || 'bonus') === 'bonus') || INVOKED(m);
 const AUTO = m => m.k === 'holdAtOne' || m.k === 'burst';   // (with uses, but they fire on their own)
 export function mechResources(mechs, ctx = {}){
   const seen = new Set(), out = [];
@@ -164,7 +167,7 @@ export function mechResources(mechs, ctx = {}){
     let id = `m-${slug(m.src)}`; while (seen.has(id)) id += '-2'; seen.add(id);
     const u = mechUses(m.uses || (INVOKED(m) ? 'pb/longRest' : undefined), ctx);
     out.push({ id, n:m.src || (m.k === 'heal' ? 'Mending' : 'Second Breath'), max:u.max, rest:u.rest, use:'mech', mech:m, ...(AUTO(m) ? { auto:true } : {}), ...(INVOKED(m) ? { invoke:true } : {}),
-      text:m.text || (m.k === 'summon' ? `Call a ${SUMMONS[m.what]?.name || m.what} for a minute` : m.k === 'heal' ? `Heal ${m.amount}${m.range ? `, someone within ${m.range} ft.` : ''}` : m.k === 'tempHp' ? `${m.amount} temporary hit points` : '') });
+      text:m.text || (m.k === 'snare' ? (sn => `Rig a tripline (DC ${sn.dc} ${({ str:'Strength', dex:'Dexterity', con:'Constitution', int:'Intelligence', wis:'Wisdom', cha:'Charisma' })[sn.save] || sn.save.toUpperCase()}, or ${sn.cond})`)(snareOf(m, ctx)) : m.k === 'summon' ? `Call a ${SUMMONS[m.what]?.name || m.what} for a minute` : m.k === 'heal' ? `Heal ${m.amount}${m.range ? `, someone within ${m.range} ft.` : ''}` : m.k === 'tempHp' ? `${m.amount} temporary hit points` : '') });
   }
   return out;
 }
@@ -217,4 +220,12 @@ export function summonToken(m, ctx = {}, by = {}){
     speed:S.speed, init:+by.init || best, saveMod:pb, check:pb, passive:10 + pb, size:S.size || 1,
     attacks:[{ n:S.atk.n, b:pb + best, d:`${S.atk.d}+${pb}`, t:S.atk.t, f:'' }], dead:false, conds:[], moved:0,
     flags:{ summon:{ by:by.id || null, src:m.src || S.name, what:m.what, lasts:m.lasts || '1min' } }, notes:S.words };
+}
+
+/* ⚙ A snare (k:'snare', dc, save, cond): the Saboteur's tripline, rigged out of a fight on the square ahead of them
+   (game/combat.js places it). The first foe whose way crosses it stops there and makes the save, or gains the
+   condition. → { dc, save, cond } */
+export function snareOf(m, ctx = {}){
+  if (m?.k !== 'snare') return null;
+  return { dc:Math.max(1, amountOf(m.dc || '8+pb+dex', ctx, () => 0)), save:String(m.save || 'dex').toLowerCase(), cond:m.cond || 'prone' };
 }

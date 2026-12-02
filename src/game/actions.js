@@ -1,6 +1,6 @@
 /* ACTIONS — selecting, moving (doors open, traps fire), stairs, falling, doors, searching, pings, floors, views. */
 import * as THREE from 'three';
-import { state, ui, tokById, tokenAt, log, isDM, viewAsPlayer, dreadLevel } from '../engine/state.js';
+import { state, ui, tokById, tokenAt, log, isDM, viewAsPlayer, dreadLevel, side } from '../engine/state.js';
 import { makeNoise } from './noise.js';
 import { enteredRoom } from './rooms.js';
 import { reach, pathTo, pathCost, updateVision, detectHidden, vision, passMove, canSeeTile, seenNow, standHeight, groundY } from '../engine/grid.js';
@@ -113,6 +113,11 @@ export function doMove(t, x, y, opts = {}){
   if (!opts.cont) t.lastMove = { floor:t.floor, x:t.x, y:t.y, moved:t.moved || 0, dashed:!!t.dashed && !way.dash, key:state.combat.active ? turnKey() : 'free', clean:true };
   let trapHit;
   ({ path, trapHit } = trapCut(t, path, opts.trusted));
+  // ⚙ a Saboteur's tripline across the way (game/combat.js summoner.snare): a foe of the one who rigged it stops on it
+  let snare = null;
+  if (f.snares?.length){ const foe = s => { const by = tokById(s.by); return by ? side(by) !== side(t) : t.kind === 'monster'; };
+    const k = path.findIndex(p => f.snares.some(s => s.armed && s.x === p.x && s.y === p.y && foe(s)));
+    if (k >= 0){ snare = f.snares.find(s => s.armed && s.x === path[k].x && s.y === path[k].y); path = path.slice(0, k + 1); } }
   // leaving an enemy's reach: walk up to the edge of it, and stop there for the opportunity attack
   let rest = null, oa = null;
   const pv = !(ui.freeMove && ui.role === 'dm') ? provokers(t, path, { skip:opts.skip || [] }) : [];
@@ -123,6 +128,7 @@ export function doMove(t, x, y, opts = {}){
   const finish = () => {
     if (t.kind === 'pc' && f.mistWall?.includes(t.y * f.W + t.x) && t.lastMove) turnedBack(t);
     if (trapHit) triggerTrap(t, trapHit);
+    if (snare) springSnare(t, snare);
     if (oa) offerOpportunity(t, oa.by, rest, [...(opts.skip || []), oa.by]);
     if (ui.selected === t.id && !oa) showReach(t);
     changed();
@@ -250,6 +256,15 @@ export function fall(t){
 }
 
 /* ---------- traps ---------- */
+// The tripline catches them: the save, or down they go; it's sprung either way (the cord lies slack where it was)
+export function springSnare(t, s){
+  s.armed = false; sfx('trap');
+  const S = saveRoll(t, s.save || 'dex'), ok = S.tot >= s.dc, by = tokById(s.by);
+  if (!ok && !immuneTo(t, s.cond || 'prone')) addCond(t, s.cond || 'prone', 1);
+  showCard({ kind:ok ? '' : 'crit', title:`${t.name} hits the tripline`, sub:by ? `${by.name}'s snare` : 'a snare',
+    lines:[`${String(s.save || 'dex').toUpperCase()} save ${S.r}${S.tot - S.r >= 0 ? '+' : ''}${S.tot - S.r} = <b>${S.tot}</b> vs ${s.dc}: <b>${ok ? 'keeps their feet' : `falls ${esc(s.cond || 'prone')}`}</b>`] });
+  log(`🪤 ${t.name} ${ok ? 'stumbles over' : 'is brought down by'} a tripline.`);
+}
 export function triggerTrap(t, tr){
   const f = state.floors[t.floor], k = TRAP_KINDS[tr.kind] || TRAP_KINDS.pit, x = tr.i % f.W, y = (tr.i / f.W) | 0;
   tr.armed = false; tr.found = true;
