@@ -4,6 +4,10 @@ export const MECHS = [
     "fields": []
   },
   {
+    "k": "snare",
+    "fields": ["dc", "save", "cond", "uses"]
+  },
+  {
     "k": "extraDamage",
     "fields": [
       "dice",
@@ -823,12 +827,26 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Rein Hand",
-              "text": "After a ranged weapon attack, move twenty feet without provoking. If mounted, the mount makes this move instead.",
+              "text": "Your ranged attacks have advantage. The first hit of your turn deals 2d6 extra piercing damage if the shot is at least 30 feet. After making a ranged weapon attack, gain thirty feet of movement this turn without provoking. If mounted, the mount can make the move instead.",
               "mech": {
                 "k": "move",
-                "feet": 20,
-                "when": "afterRangedAttackRiderOrMount",
-                "provokes": false
+                "feet": 30,
+                "when": "afterRangedAttack",
+                "provokes": false,
+                "also": [
+                  {
+                    "k": "advantage",
+                    "on": "attack",
+                    "vs": "",
+                    "when": "ranged"
+                  },
+                  {
+                    "k": "extraDamage",
+                    "dice": "2d6",
+                    "type": "piercing",
+                    "when": "far+firstHit"
+                  }
+                ]
               }
             }
           ],
@@ -881,9 +899,29 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Snare Wire",
-              "text": "Spend ten minutes rigging a visible tripline. The first creature to cross must pass a Dexterity save (DC 8 + proficiency + Dexterity) or fall prone.",
+              "text": "Out of combat, spend ten minutes rigging a visible tripline one square ahead, once per short rest. The first foe crossing it stops there and must pass a Dexterity save (DC 8 + proficiency + Dexterity) or fall prone. Your sighting knots give advantage on ranged attacks at 30 feet or farther. When hit, use your reaction to cut a smoke cord and reduce the blow by three times your Dexterity modifier.",
               "mech": {
-                "k": "text"
+                "k": "snare",
+                "dc": "8+pb+dex",
+                "save": "dex",
+                "cond": "prone",
+                "uses": "1/shortRest",
+                "also": [
+                  {
+                    "k": "advantage",
+                    "on": "attack",
+                    "vs": "",
+                    "when": "far"
+                  },
+                  {
+                    "k": "reaction",
+                    "trigger": "hit",
+                    "does": {
+                      "k": "reduce",
+                      "amount": "3*dex"
+                    }
+                  }
+                ]
               }
             }
           ],
@@ -936,7 +974,7 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Dust Lung",
-              "text": "As a bonus action, invoke this gift for one minute. You resist poison damage.",
+              "text": "As a bonus action, invoke this gift for one minute to resist poison damage. Your tracks shine for an hour after invoking, giving advantage to checks to follow them. Your first hit each turn scatters a dust charge for 3d6 plus your Dexterity modifier in extra necrotic damage if it is ranged. Take one rot mark each time this charge deals damage.",
               "mech": {
                 "k": "resist",
                 "types": [
@@ -947,6 +985,19 @@ export const CALLINGS = {
                   {
                     "k": "seepCost",
                     "what": "After invoking, your tracks shine for one hour. Checks to follow them have advantage."
+                  },
+                  {
+                    "k": "extraDamage",
+                    "dice": "3d6+dex",
+                    "type": "necrotic",
+                    "when": "ranged+firstHit",
+                    "also": [
+                      {
+                        "k": "seepCost",
+                        "what": "mark",
+                        "amount": "1"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1233,7 +1284,28 @@ export const CALLINGS = {
                   }
                 ]
               }
-            }
+            },
+              {
+                "n": "Needle the Thread",
+                "text": "On a ranged hit against a Seep creature, the thread in its eye flares for 1d6 extra radiant damage. Each time the light deals damage, take one rot mark and lose ordinary colour vision until a short rest.",
+                "mech": {
+                  "k": "extraDamage",
+                  "dice": "1d6",
+                  "type": "radiant",
+                  "when": "vsSeep+ranged",
+                  "also": [
+                    {
+                    "k": "seepCost",
+                    "what": "After invoking, lose ordinary colour vision until a short rest. Checks relying on colour fail."
+                  },
+                  {
+                      "k": "seepCost",
+                      "what": "mark",
+                      "amount": "1"
+                    }
+                  ]
+                }
+              }
           ],
           "7": [
             {

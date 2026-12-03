@@ -198,3 +198,225 @@ No previously in-band Path moved out of the band.
 | Pankratiast | Olympian | none | 99.7% → 99.7% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 |
 | Pankratiast | Pit-Fighter | none | 99.8% → 99.8% | 99.5 / 100.0 / 100.0 → 99.5 / 100.0 / 100.0 | 99.5–100.0 → 99.5–100.0 |
 | Pankratiast | Twisted | none | 99.3% → 99.3% | 100.0 / 100.0 / 98.0 → 100.0 / 100.0 / 98.0 | 98.0–100.0 → 98.0–100.0 |
+
+## Third pass: triplines, distance and paid hits
+
+This pass keeps the stock hard encounters and their existing lanes. Beside that reference it adds a prepared stock crossing, a spread fight with three waves on opposing approaches, a majority-Seep roster at each level, and the earlier grave pack. The simulator uses the same seeded dice for saves, attacks and prices. A placed line is spent by the first crossing foe even if it saves; on failure it falls prone. Rein Hand uses the same post-ranged-weapon-attack rule as the table. A far attack is at least 30 feet; the separate long-range band begins past a weapon's normal range. A damage rider pays only when it contributes damage after defences.
+
+### How to reproduce and read the results
+
+`node scripts/callings-balance.mjs 5 10 --hard --fights=100 --variants=stock,spread,seep`
+
+Add `--json` for exact results or `--paths=horse-archer,saboteur,carrier,seepsight` for a quick subset. The comparison below uses 100 matched trials per partner and price mode (seeds 16–115 at level 5; 21–120 at level 10), three equal-weight partners, and paid results for all Seep-touched Paths. **Before** uses the current simulator/rosters with the base branch's Calling data (`9e910ee`); **after** swaps in this pass's data. Neither a different roster nor a changed tactic is counted as a before/after data gain. Untouched rows are unchanged because neither they nor the three partners had data edits. Stock geometry and RNG also reproduced the original simulator in a separate 216-group comparison (three paired trials per group; the new zero snare counters are excluded).
+
+H / C / Y means Hoplite / Corpsman / Yeoman. Outrider and Marksman use the broken lane; all others use the open lane. Stock is shown for every Path; the variants compare the eleven named Paths. For judging: Saboteur uses the prepared stock crossing; Seepsight averages stock and Seep; Bell-Keeper averages stock and grave; Archivist and Relicborn are judged on spread. For the two-encounter readings, average each partner across the encounters before averaging partners, so an easier or longer fight cannot receive extra weight. Level 10 is checked against stock for regressions. Variants are diagnostics, not multiple chances to choose a preferred score.
+
+### Level 5: judged results
+
+**11/11 named Paths** and **36/36 overall** land in 50–92% on this 100-trial set. On the same rules before tuning, 33/36 were in range. Paths near an edge should not be read as more precise than the trials warrant.
+
+| Path | Judgment | Win before → after | After H / C / Y | After spread |
+|---|---|---:|---|---|
+| Horse-Archer | stock | 34.3% → 59.0% | 86.0 / 53.0 / 38.0 | 38.0–86.0 |
+| Saboteur | prepared | 29.7% → 52.7% | 84.0 / 45.0 / 29.0 | 29.0–84.0 |
+| Carrier | stock | 29.7% → 52.3% | 77.0 / 42.0 / 38.0 | 38.0–77.0 |
+| Seepsight | stock + seep | 67.0% → 69.7% | 70.5 / 73.5 / 65.0 | 65.0–73.5 |
+| Bell-Keeper | stock + grave | 56.0% → 56.0% | 50.5 / 65.0 / 52.5 | 50.5–65.0 |
+| Librarian of Ashes | spread | 83.3% → 83.3% | 86.0 / 76.0 / 88.0 | 76.0–88.0 |
+| Strategist | spread | 83.3% → 83.3% | 86.0 / 76.0 / 88.0 | 76.0–88.0 |
+| Whispered Archive | spread | 83.3% → 83.3% | 86.0 / 76.0 / 88.0 | 76.0–88.0 |
+| Lattice | spread | 87.3% → 87.3% | 94.0 / 90.0 / 78.0 | 78.0–94.0 |
+| Keyed | spread | 87.3% → 87.3% | 94.0 / 90.0 / 78.0 | 78.0–94.0 |
+| Fused | spread | 90.3% → 90.3% | 94.0 / 85.0 / 92.0 | 85.0–94.0 |
+### Cross-check at 200 trials per partner
+
+All eleven remain in band: Horse-Archer **58.0%**, prepared Saboteur **51.3%**, Carrier **54.3%**, blended Seepsight **67.9%**, blended Bell-Keeper **54.8%**, each Archivist Path **82.3%**, Lattice and Keyed **89.8%**, Fused **90.0%**. Saboteur was 49.3% without preparation; its prepared line triggered in 99.8% of fights and dropped a foe prone in 57.5%. Seepsight paid 5.04 marks per Seep fight on average; Carrier paid 4.38 per stock fight. Level 10's revised Outrider Paths were already above 92% in stock before this pass and remain above it; this guardrail prevents regressions of previously in-band Paths, not a claim that the level-10 stock test is well calibrated. The revised level-10 stock readings were 99.7% Horse-Archer, 99.3% Saboteur, 99.5% Carrier, and 97.0% Seepsight.
+
+### Changes kept and limits
+
+- **Horse-Archer:** Rein Hand now lets a ranged attack set up the next move, grants 30 feet after a ranged weapon attack, and rewards keeping a 30-foot lane with its first-hit rider. The cavalry Path improves by shooting and changing position, not by increasing Ambush for the whole Calling.
+- **Saboteur:** Snare Wire keeps the ten-minute visible preparation and the Dexterity save. Sighting knots and a smoke-cord reaction keep the toolkit useful after the line goes off. The reaction reduces one blow at a time and competes with the other reactive defences; the wire itself gained no damage dice. The simulator abstracts the table's square-ahead placement by placing one line up to two squares past the party edge, toward the approaching threat, rather than planning a full map.
+- **Carrier:** Dust Lung retains the poison-resisting invocation and gains one dust charge on the first ranged hit of the turn. The charge exacts a mark when it deals damage. Burst Satchel still has its different job as a later fail-safe on falling; it was not turned into another free damage button.
+- **Seepsight:** Thread Reader stays a clue. The early Needle the Thread rider only works on ranged hits against the Seep and charges an actual rot mark as well as the Path's colour-vision cost. It cannot improve the Seep-free stock roster; the matched Seep roster checks whether its intended job now matters.
+- **Bell-Keeper:** Passing Toll is unchanged; the grave and stock results together put this role in the requested range without buffing its already stronger undead encounter.
+- **Archivist / Relicborn:** The alternate fight keeps XP and the stock roster, but opposing arrivals are separated in both time and position. The stock clustering is still reported, not rewritten. No SRD spell was changed. The simulator does not model a shared Ghostlight or Shardfire bonus as a source of the level-five spread wins; it still cannot assess all live spell selection, enemy specials, or between-fight attrition.
+
+### Before and after by encounter
+
+#### Level 5 · stock · 1,500 XP
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Hoplite | 86.3% → 86.3% | 85.0 / 94.0 / 80.0 → 85.0 / 94.0 / 80.0 | 80.0–94.0 → 80.0–94.0 | — |
+| Breacher | 84.3% → 84.3% | 83.0 / 93.0 / 77.0 → 83.0 / 93.0 / 77.0 | 77.0–93.0 → 77.0–93.0 | — |
+| Hollowed | 91.7% → 91.7% | 97.0 / 95.0 / 83.0 → 97.0 / 95.0 / 83.0 | 83.0–97.0 → 83.0–97.0 | 0.00 / 0.34 / 0.00 → 0.00 / 0.34 / 0.00 |
+| Shieldbiter | 82.0% → 82.0% | 82.0 / 96.0 / 68.0 → 82.0 / 96.0 / 68.0 | 68.0–96.0 → 68.0–96.0 | — |
+| Hearth-Sworn | 87.0% → 87.0% | 81.0 / 96.0 / 84.0 → 81.0 / 96.0 / 84.0 | 81.0–96.0 → 81.0–96.0 | — |
+| Rotblood | 81.7% → 81.7% | 80.0 / 95.0 / 70.0 → 80.0 / 95.0 / 70.0 | 70.0–95.0 → 70.0–95.0 | 0.00 / 0.00 / 1.10 → 0.00 / 0.00 / 1.10 |
+| Horse-Archer | 34.3% → 59.0% | 51.0 / 36.0 / 16.0 → 86.0 / 53.0 / 38.0 | 16.0–51.0 → 38.0–86.0 | — |
+| Saboteur | 29.7% → 49.7% | 52.0 / 29.0 / 8.0 → 83.0 / 40.0 / 26.0 | 8.0–52.0 → 26.0–83.0 | — |
+| Carrier | 29.7% → 52.3% | 52.0 / 29.0 / 8.0 → 77.0 / 42.0 / 38.0 | 8.0–52.0 → 38.0–77.0 | 0.00 / 0.00 / 0.00 → 4.40 / 0.00 / 0.00 |
+| Yeoman | 53.7% → 53.7% | 53.0 / 61.0 / 47.0 → 53.0 / 61.0 / 47.0 | 47.0–61.0 → 47.0–61.0 | — |
+| Long Watch | 55.0% → 55.0% | 56.0 / 56.0 / 53.0 → 56.0 / 56.0 / 53.0 | 53.0–56.0 → 53.0–56.0 | — |
+| Seepsight | 45.3% → 45.3% | 43.0 / 51.0 / 42.0 → 43.0 / 51.0 / 42.0 | 42.0–51.0 → 42.0–51.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Templar | 84.3% → 84.3% | 76.0 / 94.0 / 83.0 → 76.0 / 94.0 / 83.0 | 76.0–94.0 → 76.0–94.0 | — |
+| Last Bastion | 82.0% → 82.0% | 74.0 / 93.0 / 79.0 → 74.0 / 93.0 / 79.0 | 74.0–93.0 → 74.0–93.0 | — |
+| Penitent | 79.7% → 79.7% | 74.0 / 92.0 / 73.0 → 74.0 / 92.0 / 73.0 | 73.0–92.0 → 73.0–92.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Corpsman | 68.7% → 68.7% | 65.0 / 77.0 / 64.0 → 65.0 / 77.0 / 64.0 | 64.0–77.0 → 64.0–77.0 | — |
+| Bell-Keeper | 47.0% → 47.0% | 34.0 / 57.0 / 50.0 → 34.0 / 57.0 / 50.0 | 34.0–57.0 → 34.0–57.0 | — |
+| Mender of the Choir | 68.7% → 68.7% | 65.0 / 77.0 / 64.0 → 65.0 / 77.0 / 64.0 | 64.0–77.0 → 64.0–77.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Librarian of Ashes | 93.0% → 93.0% | 96.0 / 90.0 / 93.0 → 96.0 / 90.0 / 93.0 | 90.0–96.0 → 90.0–96.0 | — |
+| Strategist | 93.0% → 93.0% | 96.0 / 90.0 / 93.0 → 96.0 / 90.0 / 93.0 | 90.0–96.0 → 90.0–96.0 | — |
+| Whispered Archive | 93.0% → 93.0% | 96.0 / 90.0 / 93.0 → 96.0 / 90.0 / 93.0 | 90.0–96.0 → 90.0–96.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 97.3% → 97.3% | 98.0 / 98.0 / 96.0 → 98.0 / 98.0 / 96.0 | 96.0–98.0 → 96.0–98.0 | — |
+| Keyed | 97.3% → 97.3% | 98.0 / 98.0 / 96.0 → 98.0 / 98.0 / 96.0 | 96.0–98.0 → 96.0–98.0 | — |
+| Fused | 96.7% → 96.7% | 98.0 / 97.0 / 95.0 → 98.0 / 97.0 / 95.0 | 95.0–98.0 → 95.0–98.0 | 0.00 / 0.00 / 1.94 → 0.00 / 0.00 / 1.94 |
+| Voice of the Chorus | 71.0% → 71.0% | 82.0 / 66.0 / 65.0 → 82.0 / 66.0 / 65.0 | 65.0–82.0 → 65.0–82.0 | — |
+| The Swarm | 73.0% → 73.0% | 80.0 / 68.0 / 71.0 → 80.0 / 68.0 / 71.0 | 68.0–80.0 → 68.0–80.0 | — |
+| The Bloom | 72.3% → 72.3% | 80.0 / 69.0 / 68.0 → 80.0 / 69.0 / 68.0 | 68.0–80.0 → 68.0–80.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Drummer | 58.3% → 58.3% | 44.0 / 62.0 / 69.0 → 44.0 / 62.0 / 69.0 | 44.0–69.0 → 44.0–69.0 | — |
+| Standard-Bearer | 69.3% → 69.3% | 60.0 / 75.0 / 73.0 → 60.0 / 75.0 / 73.0 | 60.0–75.0 → 60.0–75.0 | — |
+| Hollow Voice | 58.3% → 58.3% | 44.0 / 62.0 / 69.0 → 44.0 / 62.0 / 69.0 | 44.0–69.0 → 44.0–69.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Wolfkin | 72.7% → 72.7% | 60.0 / 85.0 / 73.0 → 60.0 / 85.0 / 73.0 | 60.0–85.0 → 60.0–85.0 | — |
+| Grove-Keeper | 74.3% → 74.3% | 64.0 / 78.0 / 81.0 → 64.0 / 78.0 / 81.0 | 64.0–81.0 → 64.0–81.0 | — |
+| Mycelial | 74.3% → 74.3% | 64.0 / 78.0 / 81.0 → 64.0 / 78.0 / 81.0 | 64.0–81.0 → 64.0–81.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Olympian | 85.7% → 85.7% | 78.0 / 97.0 / 82.0 → 78.0 / 97.0 / 82.0 | 78.0–97.0 → 78.0–97.0 | — |
+| Pit-Fighter | 89.3% → 89.3% | 84.0 / 97.0 / 87.0 → 84.0 / 97.0 / 87.0 | 84.0–97.0 → 84.0–97.0 | — |
+| Twisted | 85.7% → 85.7% | 78.0 / 97.0 / 82.0 → 78.0 / 97.0 / 82.0 | 78.0–97.0 → 78.0–97.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+
+#### Level 5 · spread · 1,500 XP
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Horse-Archer | 66.3% → 90.3% | 91.0 / 52.0 / 56.0 → 99.0 / 84.0 / 88.0 | 52.0–91.0 → 84.0–99.0 | — |
+| Saboteur | 67.7% → 86.3% | 92.0 / 56.0 / 55.0 → 96.0 / 81.0 / 82.0 | 55.0–92.0 → 81.0–96.0 | — |
+| Carrier | 67.7% → 91.7% | 92.0 / 56.0 / 55.0 → 98.0 / 86.0 / 91.0 | 55.0–92.0 → 86.0–98.0 | 0.00 / 0.00 / 0.00 → 5.82 / 0.00 / 0.00 |
+| Seepsight | 94.3% → 94.3% | 96.0 / 93.0 / 94.0 → 96.0 / 93.0 / 94.0 | 93.0–96.0 → 93.0–96.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Bell-Keeper | 80.3% → 80.3% | 69.0 / 83.0 / 89.0 → 69.0 / 83.0 / 89.0 | 69.0–89.0 → 69.0–89.0 | — |
+| Librarian of Ashes | 83.3% → 83.3% | 86.0 / 76.0 / 88.0 → 86.0 / 76.0 / 88.0 | 76.0–88.0 → 76.0–88.0 | — |
+| Strategist | 83.3% → 83.3% | 86.0 / 76.0 / 88.0 → 86.0 / 76.0 / 88.0 | 76.0–88.0 → 76.0–88.0 | — |
+| Whispered Archive | 83.3% → 83.3% | 86.0 / 76.0 / 88.0 → 86.0 / 76.0 / 88.0 | 76.0–88.0 → 76.0–88.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 87.3% → 87.3% | 94.0 / 90.0 / 78.0 → 94.0 / 90.0 / 78.0 | 78.0–94.0 → 78.0–94.0 | — |
+| Keyed | 87.3% → 87.3% | 94.0 / 90.0 / 78.0 → 94.0 / 90.0 / 78.0 | 78.0–94.0 → 78.0–94.0 | — |
+| Fused | 90.3% → 90.3% | 94.0 / 85.0 / 92.0 → 94.0 / 85.0 / 92.0 | 85.0–94.0 → 85.0–94.0 | 0.00 / 0.00 / 12.32 → 0.00 / 0.00 / 12.32 |
+
+#### Level 5 · seep · 1,500 XP (800 Seep XP)
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Horse-Archer | 65.0% → 82.0% | 89.0 / 79.0 / 27.0 → 100.0 / 81.0 / 65.0 | 27.0–89.0 → 65.0–100.0 | — |
+| Saboteur | 62.3% → 76.3% | 91.0 / 67.0 / 29.0 → 100.0 / 82.0 / 47.0 | 29.0–91.0 → 47.0–100.0 | — |
+| Carrier | 62.3% → 79.7% | 91.0 / 67.0 / 29.0 → 98.0 / 78.0 / 63.0 | 29.0–91.0 → 63.0–98.0 | 0.00 / 0.00 / 0.00 → 5.81 / 0.00 / 0.00 |
+| Seepsight | 88.7% → 94.0% | 91.0 / 97.0 / 78.0 → 98.0 / 96.0 / 88.0 | 78.0–97.0 → 88.0–98.0 | 0.00 / 0.00 / 0.00 → 5.11 / 0.00 / 0.00 |
+| Bell-Keeper | 91.0% → 91.0% | 90.0 / 96.0 / 87.0 → 90.0 / 96.0 / 87.0 | 87.0–96.0 → 87.0–96.0 | — |
+| Librarian of Ashes | 99.7% → 99.7% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | — |
+| Strategist | 99.7% → 99.7% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | — |
+| Whispered Archive | 99.7% → 99.7% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Keyed | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Fused | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | 0.00 / 0.00 / 2.77 → 0.00 / 0.00 / 2.77 |
+
+#### Level 5 · grave · 1,500 XP
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Horse-Archer | 28.3% → 28.3% | 58.0 / 19.0 / 8.0 → 58.0 / 19.0 / 8.0 | 8.0–58.0 → 8.0–58.0 | — |
+| Saboteur | 28.0% → 28.0% | 59.0 / 15.0 / 10.0 → 59.0 / 15.0 / 10.0 | 10.0–59.0 → 10.0–59.0 | — |
+| Carrier | 28.0% → 28.0% | 59.0 / 15.0 / 10.0 → 59.0 / 15.0 / 10.0 | 10.0–59.0 → 10.0–59.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Seepsight | 53.0% → 53.0% | 66.0 / 54.0 / 39.0 → 66.0 / 54.0 / 39.0 | 39.0–66.0 → 39.0–66.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Bell-Keeper | 65.0% → 65.0% | 67.0 / 73.0 / 55.0 → 67.0 / 73.0 / 55.0 | 55.0–73.0 → 55.0–73.0 | — |
+| Librarian of Ashes | 66.0% → 66.0% | 84.0 / 53.0 / 61.0 → 84.0 / 53.0 / 61.0 | 53.0–84.0 → 53.0–84.0 | — |
+| Strategist | 66.0% → 66.0% | 84.0 / 53.0 / 61.0 → 84.0 / 53.0 / 61.0 | 53.0–84.0 → 53.0–84.0 | — |
+| Whispered Archive | 66.0% → 66.0% | 84.0 / 53.0 / 61.0 → 84.0 / 53.0 / 61.0 | 53.0–84.0 → 53.0–84.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 79.7% → 79.7% | 94.0 / 68.0 / 77.0 → 94.0 / 68.0 / 77.0 | 68.0–94.0 → 68.0–94.0 | — |
+| Keyed | 79.7% → 79.7% | 94.0 / 68.0 / 77.0 → 94.0 / 68.0 / 77.0 | 68.0–94.0 → 68.0–94.0 | — |
+| Fused | 78.3% → 78.3% | 94.0 / 65.0 / 76.0 → 94.0 / 65.0 / 76.0 | 65.0–94.0 → 65.0–94.0 | 0.00 / 0.00 / 3.07 → 0.00 / 0.00 / 3.07 |
+
+#### Level 5 · prepared · 1,500 XP
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Horse-Archer | 34.3% → 59.0% | 51.0 / 36.0 / 16.0 → 86.0 / 53.0 / 38.0 | 16.0–51.0 → 38.0–86.0 | — |
+| Saboteur | 29.7% → 52.7% | 52.0 / 29.0 / 8.0 → 84.0 / 45.0 / 29.0 | 8.0–52.0 → 29.0–84.0 | — |
+| Carrier | 29.7% → 52.3% | 52.0 / 29.0 / 8.0 → 77.0 / 42.0 / 38.0 | 8.0–52.0 → 38.0–77.0 | 0.00 / 0.00 / 0.00 → 4.40 / 0.00 / 0.00 |
+| Seepsight | 45.3% → 45.3% | 43.0 / 51.0 / 42.0 → 43.0 / 51.0 / 42.0 | 42.0–51.0 → 42.0–51.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Bell-Keeper | 47.0% → 47.0% | 34.0 / 57.0 / 50.0 → 34.0 / 57.0 / 50.0 | 34.0–57.0 → 34.0–57.0 | — |
+| Librarian of Ashes | 93.0% → 93.0% | 96.0 / 90.0 / 93.0 → 96.0 / 90.0 / 93.0 | 90.0–96.0 → 90.0–96.0 | — |
+| Strategist | 93.0% → 93.0% | 96.0 / 90.0 / 93.0 → 96.0 / 90.0 / 93.0 | 90.0–96.0 → 90.0–96.0 | — |
+| Whispered Archive | 93.0% → 93.0% | 96.0 / 90.0 / 93.0 → 96.0 / 90.0 / 93.0 | 90.0–96.0 → 90.0–96.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 97.3% → 97.3% | 98.0 / 98.0 / 96.0 → 98.0 / 98.0 / 96.0 | 96.0–98.0 → 96.0–98.0 | — |
+| Keyed | 97.3% → 97.3% | 98.0 / 98.0 / 96.0 → 98.0 / 98.0 / 96.0 | 96.0–98.0 → 96.0–98.0 | — |
+| Fused | 96.7% → 96.7% | 98.0 / 97.0 / 95.0 → 98.0 / 97.0 / 95.0 | 95.0–98.0 → 95.0–98.0 | 0.00 / 0.00 / 1.94 → 0.00 / 0.00 / 1.94 |
+
+#### Level 10 · stock · 4,600 XP
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Hoplite | 93.7% → 93.7% | 82.0 / 99.0 / 100.0 → 82.0 / 99.0 / 100.0 | 82.0–100.0 → 82.0–100.0 | — |
+| Breacher | 97.3% → 97.3% | 93.0 / 100.0 / 99.0 → 93.0 / 100.0 / 99.0 | 93.0–100.0 → 93.0–100.0 | — |
+| Hollowed | 70.0% → 70.0% | 12.0 / 100.0 / 98.0 → 12.0 / 100.0 / 98.0 | 12.0–100.0 → 12.0–100.0 | 0.00 / 0.72 / 0.00 → 0.00 / 0.72 / 0.00 |
+| Shieldbiter | 66.3% → 66.3% | 9.0 / 98.0 / 92.0 → 9.0 / 98.0 / 92.0 | 9.0–98.0 → 9.0–98.0 | — |
+| Hearth-Sworn | 69.7% → 69.7% | 12.0 / 100.0 / 97.0 → 12.0 / 100.0 / 97.0 | 12.0–100.0 → 12.0–100.0 | — |
+| Rotblood | 75.7% → 75.7% | 31.0 / 100.0 / 96.0 → 31.0 / 100.0 / 96.0 | 31.0–100.0 → 31.0–100.0 | 0.00 / 0.00 / 12.37 → 0.00 / 0.00 / 12.37 |
+| Horse-Archer | 92.7% → 99.7% | 99.0 / 97.0 / 82.0 → 99.0 / 100.0 / 100.0 | 82.0–99.0 → 99.0–100.0 | — |
+| Saboteur | 97.0% → 99.3% | 100.0 / 97.0 / 94.0 → 100.0 / 99.0 / 99.0 | 94.0–100.0 → 99.0–100.0 | — |
+| Carrier | 97.0% → 99.7% | 100.0 / 97.0 / 94.0 → 99.0 / 100.0 / 100.0 | 94.0–100.0 → 99.0–100.0 | 0.00 / 0.00 / 0.00 → 4.69 / 0.00 / 0.00 |
+| Yeoman | 97.7% → 97.7% | 93.0 / 100.0 / 100.0 → 93.0 / 100.0 / 100.0 | 93.0–100.0 → 93.0–100.0 | — |
+| Long Watch | 99.3% → 99.3% | 98.0 / 100.0 / 100.0 → 98.0 / 100.0 / 100.0 | 98.0–100.0 → 98.0–100.0 | — |
+| Seepsight | 96.0% → 96.0% | 90.0 / 100.0 / 98.0 → 90.0 / 100.0 / 98.0 | 90.0–100.0 → 90.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Templar | 94.7% → 94.7% | 84.0 / 100.0 / 100.0 → 84.0 / 100.0 / 100.0 | 84.0–100.0 → 84.0–100.0 | — |
+| Last Bastion | 94.0% → 94.0% | 82.0 / 100.0 / 100.0 → 82.0 / 100.0 / 100.0 | 82.0–100.0 → 82.0–100.0 | — |
+| Penitent | 95.0% → 95.0% | 86.0 / 100.0 / 99.0 → 86.0 / 100.0 / 99.0 | 86.0–100.0 → 86.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Corpsman | 97.3% → 97.3% | 92.0 / 100.0 / 100.0 → 92.0 / 100.0 / 100.0 | 92.0–100.0 → 92.0–100.0 | — |
+| Bell-Keeper | 94.7% → 94.7% | 84.0 / 100.0 / 100.0 → 84.0 / 100.0 / 100.0 | 84.0–100.0 → 84.0–100.0 | — |
+| Mender of the Choir | 97.3% → 97.3% | 92.0 / 100.0 / 100.0 → 92.0 / 100.0 / 100.0 | 92.0–100.0 → 92.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Librarian of Ashes | 99.0% → 99.0% | 97.0 / 100.0 / 100.0 → 97.0 / 100.0 / 100.0 | 97.0–100.0 → 97.0–100.0 | — |
+| Strategist | 94.3% → 94.3% | 88.0 / 98.0 / 97.0 → 88.0 / 98.0 / 97.0 | 88.0–98.0 → 88.0–98.0 | — |
+| Whispered Archive | 99.0% → 99.0% | 97.0 / 100.0 / 100.0 → 97.0 / 100.0 / 100.0 | 97.0–100.0 → 97.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Keyed | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Fused | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | 0.00 / 0.00 / 6.81 → 0.00 / 0.00 / 6.81 |
+| Voice of the Chorus | 91.3% → 91.3% | 85.0 / 97.0 / 92.0 → 85.0 / 97.0 / 92.0 | 85.0–97.0 → 85.0–97.0 | — |
+| The Swarm | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| The Bloom | 99.3% → 99.3% | 99.0 / 100.0 / 99.0 → 99.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Drummer | 91.7% → 91.7% | 76.0 / 100.0 / 99.0 → 76.0 / 100.0 / 99.0 | 76.0–100.0 → 76.0–100.0 | — |
+| Standard-Bearer | 95.3% → 95.3% | 89.0 / 99.0 / 98.0 → 89.0 / 99.0 / 98.0 | 89.0–99.0 → 89.0–99.0 | — |
+| Hollow Voice | 93.3% → 93.3% | 81.0 / 100.0 / 99.0 → 81.0 / 100.0 / 99.0 | 81.0–100.0 → 81.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Wolfkin | 98.0% → 98.0% | 94.0 / 100.0 / 100.0 → 94.0 / 100.0 / 100.0 | 94.0–100.0 → 94.0–100.0 | — |
+| Grove-Keeper | 98.3% → 98.3% | 95.0 / 100.0 / 100.0 → 95.0 / 100.0 / 100.0 | 95.0–100.0 → 95.0–100.0 | — |
+| Mycelial | 97.3% → 97.3% | 95.0 / 100.0 / 97.0 → 95.0 / 100.0 / 97.0 | 95.0–100.0 → 95.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Olympian | 99.7% → 99.7% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | — |
+| Pit-Fighter | 99.7% → 99.7% | 99.0 / 100.0 / 100.0 → 99.0 / 100.0 / 100.0 | 99.0–100.0 → 99.0–100.0 | — |
+| Twisted | 99.7% → 99.7% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+
+#### Level 10 · spread · 4,600 XP
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Horse-Archer | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Saboteur | 99.7% → 100.0% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 100.0 | 99.0–100.0 → 100.0–100.0 | — |
+| Carrier | 99.7% → 100.0% | 100.0 / 100.0 / 99.0 → 100.0 / 100.0 / 100.0 | 99.0–100.0 → 100.0–100.0 | 0.00 / 0.00 / 0.00 → 5.75 / 0.00 / 0.00 |
+| Seepsight | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Bell-Keeper | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Librarian of Ashes | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Strategist | 99.3% → 99.3% | 98.0 / 100.0 / 100.0 → 98.0 / 100.0 / 100.0 | 98.0–100.0 → 98.0–100.0 | — |
+| Whispered Archive | 99.7% → 99.7% | 99.0 / 100.0 / 100.0 → 99.0 / 100.0 / 100.0 | 99.0–100.0 → 99.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Keyed | 100.0% → 100.0% | 100.0 / 100.0 / 100.0 → 100.0 / 100.0 / 100.0 | 100.0–100.0 → 100.0–100.0 | — |
+| Fused | 99.3% → 99.3% | 98.0 / 100.0 / 100.0 → 98.0 / 100.0 / 100.0 | 98.0–100.0 → 98.0–100.0 | 0.00 / 0.00 / 16.68 → 0.00 / 0.00 / 16.68 |
+
+#### Level 10 · seep · 4,600 XP (2,400 Seep XP)
+
+| Path | Mean win before → after | H / C / Y before → after | Spread before → after | Paid marks / drain / HP before → after |
+|---|---:|---|---|---|
+| Horse-Archer | 93.3% → 99.7% | 95.0 / 99.0 / 86.0 → 99.0 / 100.0 / 100.0 | 86.0–99.0 → 99.0–100.0 | — |
+| Saboteur | 95.7% → 99.3% | 97.0 / 98.0 / 92.0 → 100.0 / 100.0 / 98.0 | 92.0–98.0 → 98.0–100.0 | — |
+| Carrier | 95.7% → 98.0% | 97.0 / 98.0 / 92.0 → 100.0 / 99.0 / 95.0 | 92.0–98.0 → 95.0–100.0 | 0.00 / 0.00 / 0.00 → 5.20 / 0.00 / 0.00 |
+| Seepsight | 98.7% → 94.7% | 96.0 / 100.0 / 100.0 → 85.0 / 100.0 / 99.0 | 96.0–100.0 → 85.0–100.0 | 0.00 / 0.00 / 0.00 → 5.07 / 0.00 / 0.00 |
+| Bell-Keeper | 96.3% → 96.3% | 90.0 / 100.0 / 99.0 → 90.0 / 100.0 / 99.0 | 90.0–100.0 → 90.0–100.0 | — |
+| Librarian of Ashes | 99.0% → 99.0% | 98.0 / 100.0 / 99.0 → 98.0 / 100.0 / 99.0 | 98.0–100.0 → 98.0–100.0 | — |
+| Strategist | 96.7% → 96.7% | 94.0 / 100.0 / 96.0 → 94.0 / 100.0 / 96.0 | 94.0–100.0 → 94.0–100.0 | — |
+| Whispered Archive | 99.0% → 99.0% | 98.0 / 100.0 / 99.0 → 98.0 / 100.0 / 99.0 | 98.0–100.0 → 98.0–100.0 | 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.00 |
+| Lattice | 99.3% → 99.3% | 99.0 / 100.0 / 99.0 → 99.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | — |
+| Keyed | 99.3% → 99.3% | 99.0 / 100.0 / 99.0 → 99.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | — |
+| Fused | 99.3% → 99.3% | 98.0 / 100.0 / 100.0 → 98.0 / 100.0 / 100.0 | 98.0–100.0 → 98.0–100.0 | 0.00 / 0.00 / 4.20 → 0.00 / 0.00 / 4.20 |

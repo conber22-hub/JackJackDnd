@@ -2,6 +2,7 @@ import { pathToFileURL } from 'node:url';
 import { BEST } from '../src/data/bestiary.js';
 import { CALLINGS } from '../src/data/callings.js';
 import { featuresAt } from '../src/engine/callings.js';
+import { xpOf } from '../src/engine/encounter.js';
 import { benchmarkFoe, benchmarkParty, simulate, simulateParty } from '../src/engine/balance.js';
 
 const FIGHTS = 200;
@@ -73,10 +74,46 @@ const partners = [
   { calling:'vanguard', path:'hoplite' }, { calling:'chaplain', path:'corpsman' }, { calling:'marksman', path:'yeoman' },
 ];
 const mean = values => values.reduce((sum, n) => sum + n, 0) / values.length;
+const judgedLane = c => ['outrider', 'marksman'].includes(c) ? 'broken' : 'open';
+const VARIANTS = ['stock', 'spread', 'seep', 'grave', 'prepared'];
+const variedLevel = lvl => lvl === 5 || lvl === 10;
+const idOf = foe => typeof foe === 'string' ? foe : foe.id;
+const seepXpOf = foes => foes.reduce((sum, f) => {
+  const b = BEST[idOf(f)];
+  return sum + (b?.fam === 'seep' ? xpOf(b) : 0);
+}, 0);
 
-function measure(hero, foes, lane, fights, paid = false){
+export function hardRoster(lvl, variant = 'stock'){
+  if (!VARIANTS.includes(variant)) throw new RangeError('Unknown hard variant: ' + variant);
+  const stock = benchmarkParty(lvl, 'hard');
+  if (variant === 'stock' || variant === 'prepared') return { ...stock, seepXp:seepXpOf(stock.foes), prepared:variant === 'prepared' };
+  if (!variedLevel(lvl)) throw new RangeError('Alternate rosters are defined at levels 5 and 10.');
+  let foes;
+  if (variant === 'spread'){
+    // Keep the stock roster. Each wave comes in at opposing approaches; at level 5
+    // every wave spans over 100 feet before anyone moves, rather than gifting one area cast the pack.
+    const arrivals = lvl === 5
+      ? [[1,25], [1,-25], [1,85], [3,-35], [3,25], [3,-85], [5,65], [5,-65]]
+      : [[1,25], [1,-65], [3,60], [3,-60], [5,45]];
+    if (arrivals.length !== stock.foes.length) throw new Error('Revisit the wave assignments when the stock roster changes.');
+    foes = stock.foes.map((id, i) => ({ id, round:arrivals[i][0], x:arrivals[i][1] }));
+  } else if (variant === 'seep'){
+    // Swap equal-XP creatures in the same slots. Four Bloat-Mourners at 5; two CR 4 and a Bloat-Mourner at 10.
+    const swap = lvl === 5 ? { 0:'bloat', 3:'bloat', 4:'bloat', 5:'bloat' } : { 0:'husktemplar', 1:'quill', 4:'bloat' };
+    foes = stock.foes.map((id, i) => swap[i] ?? id);
+  } else {
+    foes = lvl === 5 ? ['srd-ghast', 'srd-minotaur-skeleton', 'srd-ogre-zombie', 'srd-shadow', 'srd-zombie'] :
+      ['ghost', 'flameskull', 'banshee', 'unbaptized', 'grave-ghoul'];
+  }
+  const xp = foes.reduce((sum, f) => sum + xpOf(BEST[idOf(f)]), 0);
+  const seepXp = seepXpOf(foes);
+  if (xp !== stock.budget || variant === 'seep' && seepXp * 2 < xp) throw new Error('Hard variant lost its XP balance: ' + variant);
+  return { foes, budget:stock.budget, xp, seepXp, prepared:false };
+}
+
+function measure(hero, foes, lane, fights, paid = false, prepared = false){
   const runs = partners.map(partner => simulateParty({ heroes:[hero, { ...partner, lvl:hero.lvl }],
-    foes, lane, paid, fights, formation:'flanks', seed:SEED + hero.lvl }));
+    foes, lane, paid, fights, prepared, formation:'flanks', seed:SEED + hero.lvl }));
   const wins = runs.map(r => r.party.won);
   const sampled = runs.map(r => r.heroes[0]);
   const tally = read => mean(sampled.map(read));
@@ -88,7 +125,55 @@ function measure(hero, foes, lane, fights, paid = false){
     rounds:tally(h => h.rounds), taken:tally(h => h.dmgTaken),
     partyDpr:mean(runs.map(r => r.party.dmgDealt / r.party.rounds)),
     narrative:[...narrative].join(', '),
+    snares:Object.fromEntries(['placed', 'triggered', 'failed', 'fell', 'stoppedFeet'].map(k => [k, tally(h => h.snares?.[k] ?? 0)])),
     prices:['marks','drain','hp'].map(k => tally(h => h.seep[k])) };
+}
+
+// The focused runner omits the unpathed and duel controls; recorded win, partner
+// and price statistics are identical to partyTable for the stock judged lane.
+export function hardResults(levels = [5, 10], { fights = FIGHTS, variants = VARIANTS, paths, lanes = 'judged' } = {}){
+  if (!['judged', 'open', 'broken', 'both'].includes(lanes)) throw new RangeError('Unknown lane filter.');
+  if (!Number.isSafeInteger(fights) || fights < 1) throw new RangeError('Choose a positive fight count.');
+  const catalog = Object.values(CALLINGS).flatMap(c => c.paths.map(p => ({ c, p })));
+  if (paths?.some(path => !catalog.some(({ p }) => p.id === path))) throw new RangeError('Unknown Path id.');
+  const requested = paths ? catalog.filter(({ p }) => paths.includes(p.id)) : catalog;
+  return { fights, partners:partners.map(p => p.path), levels:levels.map(lvl => ({
+    lvl, seed:SEED + lvl, variants:variants.map(variant => {
+      const group = hardRoster(lvl, variant);
+      return { variant, ...group, rows:requested.flatMap(({ c, p }) => {
+        const hero = { lvl, calling:c.id, path:p.id };
+        const testLanes = lanes === 'both' ? ['open', 'broken'] : [lanes === 'judged' ? judgedLane(c.id) : lanes];
+        return testLanes.map(lane => ({
+          calling:c.id, callingName:c.name, path:p.id, pathName:p.name, lane,
+          quoted:measure(hero, group.foes, lane, fights, false, group.prepared),
+          paid:p.seep ? measure(hero, group.foes, lane, fights, true, group.prepared) : null,
+        }));
+      }) };
+    }),
+  })) };
+}
+
+const rosterLabel = foes => foes.map(f => BEST[idOf(f)].name +
+  (typeof f === 'string' ? '' : ` (round ${f.round}, ${f.x > 0 ? '+' : ''}${f.x} ft.)`)).join(', ');
+
+function hardTables(result){
+  const lines = [`${result.fights} matched fights per partner and price mode; partner order: Hoplite, Corpsman, Yeoman. Seep-touched rows use paid mode.`];
+  for (const { lvl, seed, variants } of result.levels){
+    lines.push('', `## Level ${lvl} · hard · seed ${seed}`);
+    for (const { variant, xp, budget, seepXp, prepared, foes, rows } of variants){
+      lines.push('', `### ${variant}`, '',
+        `${xp} / ${budget} XP${seepXp ? ` (${seepXp} Seep XP)` : ''}${prepared ? ' · preparation allowed' : ''} · ${rosterLabel(foes)}`, '',
+        '| Calling | Path | Lane | Mean win | Hoplite / Corpsman / Yeoman | Min–max | Paid marks / drain / HP |',
+        '|---|---|---|---:|---|---|---:|');
+      for (const r of rows){
+        const m = r.paid ?? r.quoted;
+        const range = pct(Math.min(...m.wins)) + '–' + pct(Math.max(...m.wins));
+        lines.push('| ' + [r.callingName, r.pathName, r.lane, pct(m.won), m.wins.map(pct).join(' / '),
+          range, r.paid ? m.prices.map(num).join(' / ') : '—'].map(cell).join(' | ') + ' |');
+      }
+    }
+  }
+  return lines;
 }
 
 export function partyTable(lvl, difficulty, lane, fights){
@@ -120,7 +205,7 @@ export function partyTable(lvl, difficulty, lane, fights){
 }
 
 function outliers(open, broken){
-  const rows = open.map((r, i) => ['outrider','marksman'].includes(r.c.id) ? broken[i] : r);
+  const rows = open.map((r, i) => judgedLane(r.c.id) === 'broken' ? broken[i] : r);
   const score = r => r.paid?.won ?? r.won;
   const [band] = bands(rows, { Win:score });
   const flagged = rows.filter(r => Math.abs(score(r) - band.mean) > band.sd);
@@ -159,14 +244,40 @@ export function report(levels = [3, 5, 10], fights = FIGHTS){
     duelTable(lines, rows);
     lines.push('', biggestChanges(rows));
   }
+  const varied = levels.filter(variedLevel);
+  if (varied.length) lines.push('', '# Alternate hard encounters', '',
+    ...hardTables(hardResults(varied, { fights, variants:VARIANTS.slice(1) })));
   return lines.join('\n');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
-  const args = process.argv.slice(2);
-  const lvl = Number(args[0]);
-  if (args.length > 1 || args.length && (!Number.isInteger(lvl) || lvl < 1 || lvl > 20)){
-    console.error('Usage: node scripts/callings-balance.mjs [level 1–20]');
+  const levels = [], options = {}, seen = new Set();
+  let hard = false, json = false;
+  const usage = 'Usage: node scripts/callings-balance.mjs [level...] [--hard [--json] [--fights=N] [--paths=id,id] [--variants=stock,spread,seep,grave,prepared] [--lanes=judged|open|broken|both]]';
+  try {
+    for (const arg of process.argv.slice(2)){
+      if (/^\d+$/.test(arg)){ levels.push(Number(arg)); continue; }
+      const separator = arg.indexOf('=');
+      const flag = separator < 0 ? arg : arg.slice(0, separator);
+      const value = separator < 0 ? '' : arg.slice(separator + 1);
+      if (seen.has(flag)) throw new Error('Duplicate option: ' + flag);
+      seen.add(flag);
+      if (flag === '--hard' && arg === flag) hard = true;
+      else if (flag === '--json' && arg === flag) json = true;
+      else if (flag === '--fights' && /^\d+$/.test(value)) options.fights = Number(value);
+      else if (flag === '--lanes' && value) options.lanes = value;
+      else if ((flag === '--paths' || flag === '--variants') && /^[a-z0-9-]+(?:,[a-z0-9-]+)*$/.test(value))
+        options[flag.slice(2)] = [...new Set(value.split(','))];
+      else throw new Error('Unknown or invalid option: ' + arg);
+    }
+    if (levels.some(lvl => lvl < 1 || lvl > 20)) throw new RangeError('Level must be 1–20.');
+    if (!hard && seen.size) throw new Error('Focused options require --hard.');
+    if (hard){
+      const result = hardResults(levels.length ? levels : undefined, options);
+      console.log(json ? JSON.stringify(result) : ['# Callings hard encounters', '', ...hardTables(result)].join('\n'));
+    } else console.log(report(levels.length ? levels : undefined));
+  } catch (err){
+    console.error(err.message + '\n' + usage);
     process.exitCode = 1;
-  } else console.log(report(args.length ? [lvl] : undefined));
+  }
 }

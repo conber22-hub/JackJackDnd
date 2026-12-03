@@ -18,7 +18,7 @@ import { expectedDamage, hitOdds } from './odds.js';
 import { isMelee, reachOf } from './movement.js';
 import {
   amountOf, mechEdge, mechExtra, mechMove, mechReaction, mechResist, mechResources, mechTempHp, mechWard,
-  seepCosts, summonToken, tempGive, tempSoak, wardSoak, wardTurn,
+  seepCosts, snareOf, summonToken, tempGive, tempSoak, wardSoak, wardTurn, whenHolds,
 } from './mech.js';
 
 const MAX_ROUNDS = 30;
@@ -134,6 +134,7 @@ function totals(){
   return {
     won:0, rounds:0, maxHpLeft:0, attackRolls:0, hits:0, dmgDealt:0, dmgTaken:0, hpLeft:0, featuresUsed:{},
     seep:{ marks:0, drain:0, hp:0, text:{} },
+    snares:{ placed:0, triggered:0, failed:0, fell:0, stoppedFeet:0 },
     spells:{ casts:{}, cantrips:{}, slotsSpent:{}, allyHeals:0, started:0, replaced:0, broken:0 },
   };
 }
@@ -145,7 +146,7 @@ function shelter(x){
   return distance === 0 ? 5 : distance <= 5 ? 2 : 0;
 }
 
-function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
+function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prepared }){
   const heroes = builds.map((base, i) => ({
     ...fresh(base, i === 1 ? 5 : 0), id:`hero-${i}`, tally:totals(),
     uses:new Map([...base.resources, ...base.slots].map(r => [r.id, r.max])),
@@ -154,16 +155,17 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     ward:base.ward ? { max:base.ward.max, now:base.ward.max, hit:false, src:base.ward.src } : null,
   }));
   const foes = monsters.map((base, i) => {
-    const x = formation === 'flanks' ? (i % 2 ? -1 : 1) * (20 + 10 * Math.floor(i / 2)) : 40 + i * 5;
-    return { ...fresh(base, x), id:`foe-${i}` };
+    const x = base.spawnX ?? (formation === 'flanks' ? (i % 2 ? -1 : 1) * (20 + 10 * Math.floor(i / 2)) : 40 + i * 5);
+    return { ...fresh(base, x), id:`foe-${i}`, arrival:base.arrival ?? 1 };
   });
   const actors = [...heroes, ...foes];
   const isFoe = t => t.kind === 'monster';
-  const up = t => t?.hp > 0;
+  let round = 1, turn = 0;
+  const up = t => t?.hp > 0 && (t.arrival ?? 1) <= round;
   const allies = t => isFoe(t) ? foes.filter(o => o !== t && up(o)) :
     heroes.flatMap(h => [h.summon, h]).filter(o => o !== t && up(o));
   const targetsOf = t => isFoe(t) ? heroes.flatMap(h => [h.summon, h]).filter(up) : foes.filter(up);
-  let round = 1, turn = 0;
+  const snares = [];
 
   const d20 = () => roll(1, 20);
   const check = ({ adv, dis }) => {
@@ -200,7 +202,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     ...hero.ctx, hidden:!!hero.hidden, raging:hero.ragingUntil > round, bloodied:hero.hp <= hero.maxHp / 2,
     hpLow:hero.hp <= hero.maxHp / 4, wardUp:hero.ward?.now > 0, wardDown:hero.ward?.now === 0,
     alone:!allies(hero).some(o => gap(hero, o) <= 30), allyNear:allies(hero).some(o => gap(hero, o) <= 5),
-    vsSeep:!!foe && dirty(foe), firstRound:round === 1, firstHit:hero.firstHit,
+    vsSeep:!!foe && dirty(foe), firstRound:round === 1, firstHit:hero.firstHit, attackedRanged:!!hero.attackedRanged,
     invoked:[...hero.invoked].filter(([, until]) => until > round).map(([src]) => src), ...extra,
   });
   const mechs = who => isFoe(who) ? [] : [
@@ -229,6 +231,18 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     if (grant.n > hero.thp){ hero.thp = tempGive(hero.thp, grant.n); track(hero, grant.src); }
   }
   heroes.forEach(h => receiveTemp(h, 'rest'));
+  // Rig one visible snare per prepared bearer, two squares beyond the party edge, toward the nearest opening foe.
+  if (prepared) for (const hero of heroes){
+    const first = foes.filter(up).sort((a, b) => gap(hero, a) - gap(hero, b))[0];
+    const r = available(hero, r => r.mech?.k === 'snare');
+    if (!first || !r || gap(hero, first) < 5) continue;
+    const sign = Math.sign(first.x - hero.x);
+    const x = sign * Math.min(Math.max(...heroes.map(h => sign * h.x)) + 10, sign * first.x - 5);
+    if ((x - hero.x) * sign <= 0) continue;
+    snares.push({ ...snareOf(r.mech, hero.ctx), x, by:hero, armed:true });
+    hero.tally.snares.placed++;
+    spend(hero, r);
+  }
 
   const effectsOn = (target, name) => heroes.some(h => h.concentration?.spell.n === name && h.concentration.targets.includes(target));
   const acOf = target => Math.max(target.ac, target.barkskin ? 17 : 0) +
@@ -344,12 +358,13 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     const melee = a.remoteMelee || meleeAt(a, distance);
     const cm = attackMods({ attacker:who, target, melee, within5:distance <= 5 });
     const hero = who.summoner ?? who;
-    const edge = mechEdge(mechs(who), 'attack', hero.ctx ? context(hero, target, { melee, ranged:!melee }) : {});
+    const shot = { melee, ranged:!melee, longRange:!melee && distance > (a.rng?.[0] ?? Infinity), far:!melee && distance >= 30 };
+    const edge = mechEdge(mechs(who), 'attack', hero.ctx ? context(hero, target, shot) : {});
     const nearby = targetsOf(who).some(t => t !== target && Math.abs(x - t.x) <= 5);
-    const dis = !melee && (distance <= 5 || (!legacy || isFoe(who)) && nearby || distance > (a.rng?.[0] ?? Infinity));
+    const dis = !melee && (distance <= 5 || (!legacy || isFoe(who)) && nearby || shot.longRange);
     const guided = target.guided;
     return {
-      melee, cover:lane === 'broken' && !melee && distance > 5 ? shelter(target.x) : 0,
+      ...shot, cover:lane === 'broken' && !melee && distance > 5 ? shelter(target.x) : 0,
       adv:[...(who.hidden ? ['hidden'] : []), ...cm.adv, ...edge.adv, ...(guided ? ['guiding'] : [])],
       dis:[...(target.dodging && movementAble(target) ? ['Dodge'] : []), ...cm.dis, ...edge.dis, ...(dis ? ['range'] : [])], autoCrit:cm.autoCrit, penalty:cm.penalty, edge,
     };
@@ -426,9 +441,14 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     }));
     if (!who.tally) return raw;
     const defs = damageDefenses(target, who);
-    for (const e of mechExtra(mechs(who), context(who, target, { crit, melee:edge.melee, ranged:!edge.melee }), roll)){
+    for (const e of mechExtra(mechs(who), context(who, target, { crit, melee:edge.melee, ranged:edge.ranged, longRange:edge.longRange, far:edge.far }), roll)){
       const type = e.type || a.t;
-      if (applyDefenses([{ t:type, n:e.n }], defs).total > 0) track(who, e.src);
+      if (applyDefenses([{ t:type, n:e.n }], defs).total > 0){
+        const owner = heroes.find(h => e.src.startsWith(h.id + ':')) ?? who;
+        const src = owner === who ? e.src : e.src.slice(owner.id.length + 1);
+        record(owner, src);
+        if (!(owner.invoked.get(src) > round)) pay(owner, e.mech);
+      }
       raw.push({ n:e.n, t:type });
     }
     if (canSneak(who, target, a, edge)){
@@ -513,7 +533,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     const riders = (odds.hit + odds.crit) * ((canSneak(who, target, a, e) && !legacy ? typed(Math.ceil(who.ctx.lvl / 2) * 3.5, a.t) : 0) +
       (mark ? typed(3.5, mark) * (a.rays ?? 1) : 0));
     const meanRoll = (n, sides) => n * (sides + 1) / 2;
-    const extra = crit => mechExtra(mechs(who), context(who, target, { crit, melee:e.melee, ranged:!e.melee }), meanRoll)
+    const extra = crit => mechExtra(mechs(who), context(who, target, { crit, melee:e.melee, ranged:e.ranged, longRange:e.longRange, far:e.far }), meanRoll)
       .reduce((sum, part) => sum + typed(part.n, part.type || a.t), 0);
     return base + riders + (odds.hit - odds.crit) * extra(false) + odds.crit * extra(true);
   }
@@ -534,9 +554,29 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
   }
 
   function moveToward(who, target, feet){
-    if (!feet) return;
+    if (!feet || who.snaredTurn === turn) return;
     const from = who.x;
-    who.x += Math.sign(target.x - who.x) * feet;
+    const goal = from + Math.sign(target.x - from) * feet;
+    const crossed = isFoe(who) && snares.filter(s => s.armed &&
+      (goal > from ? s.x > from && s.x <= goal : s.x < from && s.x >= goal))
+      .sort((a, b) => Math.abs(a.x - from) - Math.abs(b.x - from))[0];
+    who.x = crossed ? crossed.x : goal;
+    if (crossed){
+      crossed.armed = false;
+      who.snaredTurn = turn;
+      const stats = crossed.by.tally.snares;
+      stats.triggered++;
+      stats.stoppedFeet += Math.abs(goal - who.x);
+      if (!save(who, crossed.save, crossed.dc, crossed.by, crossed.cond)){
+        stats.failed++;
+        if (!who.defenses?.condImmune?.includes(crossed.cond)){
+          // The foe's current turn is already in progress. Leave the condition
+          // in place until it can actually stand on its next turn.
+          addCondition(who, { cond:crossed.cond, rounds:2 }, crossed.by);
+          stats.fell++;
+        }
+      }
+    }
     for (const zone of zones()){
       if (zone.hero === who && zone.spell.n === 'Spirit Guardians'){
         for (const foe of foes.filter(up)){
@@ -576,7 +616,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
         const spot = spots.sort((a, b) => Math.abs(a - who.x) - Math.abs(b - who.x))[0];
         if (spot != null) moveToward(who, { x:spot }, Math.abs(spot - who.x));
       }
-      strike(who, plan.target, plan.a);
+      if (inRange(plan.a, gap(who, plan.target))) strike(who, plan.target, plan.a);
     } else moveToward(who, ordered[0], Math.min(move * 2, Math.max(0, gap(who, ordered[0]) - 5)));
   }
 
@@ -926,8 +966,9 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     hero.ward = W.ward;
     const foesUp = targetsOf(hero), foe = foesUp[0];
     receiveTemp(hero, 'turnStart', foe);
-    if (!canAct(hero).actions) return;
+    if (!canAct(hero).actions || !foe) return;
     hero.firstHit = true;
+    hero.attackedRanged = false;
     const scouting = lane === 'broken' && hero.hide;
     const stride = scouting ? movement(hero) : speedOf(hero, hero.speed);
     const pressed = foesUp.some(t => gap(hero, t) <= 5);
@@ -989,10 +1030,15 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     moveToward(hero, target, plan.steps);
     if (!up(hero) || !up(target)) return;
     if (plan.a.rite) count(hero.tally.spells.cantrips, plan.a.rite);
+    const rangedWeapon = !plan.a.spell && !meleeAt(plan.a, gap(hero, target));
     strike(hero, target, plan.a);
-    if (lane === 'broken' && hero.hide && plan.a.n === 'Shortbow' && up(hero) && movementAble(hero)){
-      const step = hero.mechs.find(m => m.k === 'move' && m.when === 'afterRangedAttackRiderOrMount');
-      if (step && scoutShelter(hero, targetsOf(hero), step.feet, false)) track(hero, step.src);
+    if (rangedWeapon) hero.attackedRanged = true; // hit or miss, never a rite
+    if (lane === 'broken' && rangedWeapon && up(hero) && movementAble(hero)){
+      const post = context(hero, target), pre = { ...post, attackedRanged:false };
+      const active = mechs(hero).filter(m => m.k === 'move' && whenHolds(m.when, post, m) && !whenHolds(m.when, pre, m));
+      const feet = mechMove(active, post);
+      const step = active.find(m => mechMove([m], post) === feet);
+      if (feet && step && scoutShelter(hero, targetsOf(hero), feet, false)) track(hero, step.src);
     }
     let next = target;
     const followThrough = count => {
@@ -1025,7 +1071,8 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
     }
   }
   const order = rollOrder(actors, { d20 }).map(({ id }) => actors.find(t => t.id === id));
-  const done = () => !heroes.some(up) || !foes.some(up);
+  const foesLeft = () => foes.some(foe => foe.hp > 0); // includes waves yet to arrive
+  const done = () => !heroes.some(up) || !foesLeft();
   function endTurn(actor){
     for (const zone of zones()){
       if (zoneApplies(zone, actor) && Math.abs(actor.x - zoneX(zone)) <= zone.radius) zoneHit(zone, actor);
@@ -1042,6 +1089,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
       if (hero.summon?.until <= round) hero.summon = null;
     }
     for (const actor of order){
+      if ((actor.arrival ?? 1) > round) continue;
       turn++;
       if (actor.tally){
         actor.shield = false;
@@ -1063,7 +1111,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation }){
       if (done()) break;
     }
   }
-  const won = Number(!foes.some(up) && heroes.some(up));
+  const won = Number(!foesLeft() && heroes.some(up));
   const party = totals();
   party.rounds = rounds;
   party.won = won;
@@ -1098,9 +1146,14 @@ function heroBuild({ calling, path, lvl = 3 }, spells){
   return buildHero(c, path, lvl, spells);
 }
 function foeBuild(foe){
-  const entry = typeof foe === 'string' ? FOES.get(foe) : foe;
+  const entry = typeof foe === 'string' ? FOES.get(foe) :
+    !foe?.attacks && typeof foe?.id === 'string' ? FOES.get(foe.id) : foe;
   if (!entry?.attacks?.length) throw new RangeError('Choose a bestiary foe with attacks.');
-  return buildFoe(entry);
+  const arrival = foe?.round ?? 1;
+  if (!Number.isInteger(arrival) || arrival < 1 || arrival > MAX_ROUNDS) throw new RangeError('Foe round must be a whole round from 1 to 30.');
+  const spawnX = foe?.x;
+  if (spawnX != null && (!Number.isSafeInteger(spawnX) || spawnX % 5)) throw new RangeError('Foe x must be a safe whole multiple of 5 feet.');
+  return { ...buildFoe(entry), arrival, spawnX };
 }
 
 function trials(builds, monsters, fights, rng, options){
@@ -1150,10 +1203,10 @@ export function benchmarkParty(lvl, difficulty = 'deadly', seed = 13){
 
 // Hero rows follow the input order. Individual wins require survival as well
 // as a party win. Party totals include all hero and summon contributions.
-export function simulateParty({ heroes, foes, fights = 200, rng = mulberry32(11), lane = 'open', paid = false, seed, formation = 'line' } = {}){
+export function simulateParty({ heroes, foes, fights = 200, rng = mulberry32(11), lane = 'open', paid = false, seed, formation = 'line', prepared = false } = {}){
   if (!Array.isArray(heroes) || heroes.length !== 2) throw new RangeError('Choose two heroes.');
   const builds = heroes.map(hero => heroBuild(hero, true));
   const roster = foes ?? benchmarkParty(Math.max(...builds.map(h => h.ctx.lvl))).foes;
   if (!Array.isArray(roster) || !roster.length) throw new RangeError('Choose at least one foe.');
-  return trials(builds, roster.map(foeBuild), fights, rng, { lane, paid, seed, formation });
+  return trials(builds, roster.map(foeBuild), fights, rng, { lane, paid, seed, formation, prepared });
 }

@@ -86,7 +86,8 @@ test('an aura helps the other hero, and a fallen ally can trigger a reaction', (
 });
 
 test('a seeded party gives the Outrider Sneak Attack and keeps its damage in the individual row', () => {
-  const outrider = { calling:'outrider', path:'horse-archer', lvl:5 };
+  // Use the base Calling: tuned Paths may give a solo archer advantage.
+  const outrider = { calling:'outrider', lvl:5 };
   const setup = { heroes:[outrider, hoplite(5)], fights:30 };
   const run = () => simulateParty({ ...setup, rng:mulberry32(11) });
   const result = run();
@@ -232,4 +233,87 @@ test('a level report includes every Path in six party tables and the reference d
       assert.equal(t.split('\n').filter(line => line.startsWith(`| ${c.name} | ${p.name} | `)).length, 1);
   }
   assert.match(output, /Largest changes from the weapons and damage-cantrip duel/);
+});
+
+function withPathMech(calling, path, mech, body){
+  const features = CALLINGS[calling].paths.find(p => p.id === path).features[3];
+  const original = [...features];
+  features.splice(0, features.length, { ...original[0], mech });
+  try { return body(); } finally { features.splice(0, features.length, ...original); }
+}
+
+test('a prepared Snare Wire makes the first crossing foe stop and save, then stays spent', () => {
+  withPathMech('outrider', 'saboteur', { k:'snare', dc:'12', save:'dex', cond:'prone', uses:'2/shortRest' }, () => {
+    const foe = { ...target('0', -5, 40), init:50 };
+    const base = { heroes:[{ calling:'outrider', path:'saboteur', lvl:5 }, { calling:'marksman', path:'yeoman', lvl:5 }],
+      foes:[foe, foe], fights:1 };
+    const fail = simulateParty({ ...base, prepared:true, rng:() => .25 });
+    assert.deepEqual(fail.heroes[0].snares, { placed:1, triggered:1, failed:1, fell:1, stoppedFeet:5 });
+    assert.equal(fail.heroes[0].featuresUsed['Snare Wire'], 1); // only one line despite two uses
+    assert.equal(fail.party.dmgDealt, 600); // both crossing foes fought
+    const pass = simulateParty({ ...base, prepared:true, rng:() => .75 });
+    assert.deepEqual(pass.heroes[0].snares, { placed:1, triggered:1, failed:0, fell:0, stoppedFeet:5 });
+    const unprepared = simulateParty({ ...base, rng:() => .25 });
+    assert.equal(unprepared.heroes[0].snares.placed, 0);
+  });
+});
+
+test('the generic ranged weapon step works on a miss', () => {
+  withPathMech('outrider', 'horse-archer', { k:'move', feet:20, when:'afterRangedAttack', provokes:false }, () => {
+    const foe = { ...target('0', 0, 0), hp:200, ac:50, init:50 };
+    const result = simulate({ calling:'outrider', path:'horse-archer', lvl:5, foe, lane:'broken', fights:1, rng:() => .65 });
+    assert.equal(result.hits, 0);
+    assert.ok(result.featuresUsed['Rein Hand'] > 0);
+  });
+});
+
+test('the distance context distinguishes a far shot from the weapon’s long band', () => {
+  const hero = { calling:'marksman', path:'seepsight', lvl:5 };
+  const targetFoe = { ...target('0', -5, 0), hp:250, init:50 };
+  const run = (when, distant = false) => withPathMech('marksman', 'seepsight',
+    { k:'extraDamage', dice:'1', type:'radiant', when:`firstRound+${when}` }, () => {
+      const setup = { heroes:[hero, hoplite(5)], fights:1, rng:() => .75 };
+      const foes = [distant ? { ...targetFoe, x:220 } : targetFoe];
+      return simulateParty({ ...setup, foes }).heroes[0].featuresUsed['Thread Reader'] ?? 0;
+    });
+  assert.ok(run('far') > 0); // 40 ft is far but within Longbow’s normal range
+  assert.equal(run('longRange'), 0);
+  assert.ok(run('longRange', true) > 0);
+});
+
+test('every damaging Seep rider pays its own hit price, but immunity does not charge', () => {
+  const cost = { k:'seepCost', what:'mark', amount:'1' };
+  const rider = { k:'extraDamage', dice:'1', type:'radiant', when:'vsSeep',
+    also:[cost, { k:'seepCost', what:'lose HP equal to proficiency' }] };
+  // Put the rider under a move to catch wrongly charging the source rather than the rider.
+  withPathMech('marksman', 'seepsight', { k:'move', feet:5, when:'afterHide', also:[rider] }, () => {
+    const foe = { ...target('0', -5, 0), fam:'seep' };
+    const setup = { calling:'marksman', path:'seepsight', lvl:5, fights:1, rng:() => .75, paid:true };
+    const paid = simulate({ ...setup, foe });
+    assert.ok(paid.hits > 1);
+    assert.equal(paid.seep.marks, paid.hits);
+    assert.equal(paid.featuresUsed['Thread Reader'], paid.hits);
+    const quoted = simulate({ ...setup, foe, paid:false });
+    assert.equal(quoted.hits, paid.hits);
+    assert.equal(quoted.seep.hp, quoted.hits * 3);
+    assert.equal(paid.hpLeft, 1);
+    assert.equal(quoted.hpLeft - paid.hpLeft, paid.seep.hp);
+    assert.equal(simulate({ ...setup, foe:{ ...foe, def:{ immune:['radiant'] } } }).seep.marks, 0);
+    assert.equal(simulate({ ...setup, foe:{ ...foe, fam:'beast' } }).seep.marks, 0);
+  });
+});
+
+test('later waves cannot be hit early and prevent a premature win', () => {
+  const foe = { ...target('0', -5, 0), hp:2 };
+  const setup = { heroes:[hoplite(5), { ...hoplite(5), path:'breacher' }], fights:1, rng:() => .75 };
+  const delayed = simulateParty({ ...setup, foes:[foe, { ...foe, round:4 }] });
+  const allAtOnce = simulateParty({ ...setup, foes:[foe, foe] });
+  assert.equal(delayed.party.won, 1);
+  assert.equal(delayed.party.dmgDealt, 4);
+  assert.equal(delayed.party.rounds, 4);
+  assert.ok(delayed.party.rounds > allAtOnce.party.rounds);
+  assert.doesNotThrow(() => simulateParty({ ...setup, foes:[{ id:'wolf', round:2, x:-120 }] }));
+  for (const x of [12, Infinity, Number.MAX_SAFE_INTEGER + 1])
+    assert.throws(() => simulateParty({ ...setup, foes:[{ id:'wolf', x }] }), /multiple of 5 feet/);
+  assert.throws(() => simulateParty({ ...setup, foes:[{ id:'wolf', round:0 }] }), /whole round/);
 });
