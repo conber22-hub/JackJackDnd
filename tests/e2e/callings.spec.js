@@ -218,3 +218,19 @@ test('a tripline rigged ahead trips the first foe across it; a shot gives the Ho
     return { before, after:D.moveAllowance(t), disengaged:!!t.disengaged }; }, rig.id);
   expect(rein.after - rein.before).toBe(4);   // (squares: 20 ft) expect(rein.disengaged).toBe(true);
 });
+
+// ☣ Seepsight's Needle the Thread (Dot's round 2): a ranged hit on a Seep creature adds its light, and takes a mark each time
+test('a Seepsight shot at a Seep creature adds its radiant light and takes a mark of the rot', async ({ page }) => {
+  test.setTimeout(120_000);
+  await arena(page);
+  const r = await page.evaluate(() => { const D = window.DreadDelve, h = D.newHero('Ranger'); Object.assign(h, { name:'Mirela', lvl:3, calling:'marksman', path:'seepsight' });
+    const t = D.applyCharacter(h); Object.assign(t, { floor:0, x:6, y:11 });
+    t.attacks.push({ n:'Longbow', b:30, d:'1d8+3', t:'piercing', f:'{A} shoots {T}.', rng:[30, 120] });
+    const w = D.placeMonster('wolf', { floor:0, x:6, y:5 }); w.tags = [...(w.tags || []), 'seep']; w.maxHp = w.hp = 500;
+    D.rollInitiative({ ids:[t.id, w.id] }); const c = D.get().combat; c.idx = c.order.indexOf(t.id);
+    const marks = t.seepMarks || 0; D.doAttack(t.id, w.id, t.attacks.length - 1);
+    return { has:(t.mechs || []).some(m => m.src === 'Needle the Thread'), marks:(t.seepMarks || 0) - marks }; });
+  expect(r.has).toBe(true);
+  expect(r.marks).toBe(1);
+  await expect(page.locator('#cardLayer .pop', { hasText:'radiant' }).first()).toBeVisible();
+});
