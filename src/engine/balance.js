@@ -1201,6 +1201,89 @@ export function benchmarkParty(lvl, difficulty = 'deadly', seed = 13){
   return { foes, budget, xp };
 }
 
+// The pool gives each matchup shape one vote. Keep this separate from benchmarkParty:
+// changing the old seed, roster order or XP cap would invalidate earlier reports.
+const POOL_KINDS = {
+  swarm:'Swarm', solo:'Solo', ranged:'Ranged line', warded:'Weapon-resistant',
+  seep:'Seep majority', assault:'Close assault', spread:'Spread reinforcements',
+};
+const poolAttack = a => !!a.d && Number.isFinite(a.b);
+const poolRanged = f => f.attacks.some(a => poolAttack(a) && !isMelee(a));
+const poolWard = f => {
+  const { resist, immune } = defensesFor(f);
+  return PHYSICAL.some(t => resist.includes(t) || immune.includes(t));
+};
+const threat = f => Math.max(...f.attacks.filter(poolAttack).map(a =>
+  (a.parts?.length ? a.parts.reduce((n, part) => n + avgDice(part.d), 0) : avgDice(a.d)) *
+  Math.max(.25, Math.min(.95, (a.b + 6) / 20))));
+
+export function benchmarkPool(lvl, difficulty = 'hard', seed = 13){
+  if (!Number.isInteger(lvl) || lvl < 1 || lvl > 20) throw new RangeError('Use a whole level from 1 to 20.');
+  if (!Object.hasOwn(tiers, difficulty)) throw new RangeError('Unknown encounter difficulty.');
+  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Use an unsigned 32-bit seed.');
+  const budget = budgetFor([lvl, lvl], tiers[difficulty]);
+  // SRD aliases and campaign creatures can share names. Keep the canonical ID or the
+  // campaign version (never both), in stable order before drawing from a seed.
+  const catalog = [...new Map([...FOES.values()].filter(f => f.attacks?.some(poolAttack) &&
+    !f.tags?.includes('boss') && !(f.speed <= 5 && /swim/i.test(f.spd ?? '')) && xpOf(f) > 0 && xpOf(f) <= budget)
+    .map(f => [f.name.toLowerCase(), f])).values()].sort((a, b) => a.id.localeCompare(b.id));
+  const root = mulberry32((seed ^ (lvl << 16) ^ (Object.keys(tiers).indexOf(difficulty) << 24)) >>> 0);
+  const encounters = Object.entries(POOL_KINDS).map(([kind, name]) => {
+    const drawSeed = Math.floor(root() * 0x100000000);
+    const rng = mulberry32(drawSeed);
+    const pick = choices => choices[Math.floor(rng() * choices.length)];
+    const roster = [];
+    let xp = 0;
+    // Guard role slots first, then spend the remainder on the largest fitting XP band.
+    const add = (limit, predicate = () => true, attackPressure = false) => {
+      const fits = catalog.filter(f => xpOf(f) <= Math.min(limit, budget - xp) && predicate(f));
+      if (!fits.length) return false;
+      const highest = Math.max(...fits.map(xpOf));
+      let peers = fits.filter(f => xpOf(f) === highest);
+      // Prefer the better listed attacks for the close-assault stress test. CR
+      // includes actions the sim does not use; do not select using win results.
+      if (attackPressure) peers = peers.sort((a, b) => threat(b) - threat(a)).slice(0, Math.ceil(peers.length / 2));
+      const freshPeers = peers.filter(f => !roster.includes(f));
+      const foe = pick(freshPeers.length ? freshPeers : peers);
+      roster.push(foe);
+      xp += xpOf(foe);
+      return true;
+    };
+    const fill = (size, cap, predicate, pressure) => {
+      while (roster.length < size && add(cap, predicate, pressure)) { /* spend XP */ }
+    };
+    if (kind === 'solo') add(budget);
+    else if (kind === 'swarm') fill(8, budget / 6, f => !poolWard(f));
+    else if (kind === 'ranged'){
+      add(budget * .45, poolRanged);
+      add(budget * .45, poolRanged);
+      fill(8, budget / 3);
+    } else if (kind === 'warded'){
+      add(budget * .55, poolWard);
+      fill(8, budget / 3, f => !poolWard(f));
+    } else if (kind === 'seep'){
+      // Most of the bodies AND most of the XP must be Seep, even at level one.
+      // If a non-Seep filler would break that rule, leave the XP unspent.
+      if (!add(budget * .45, f => f.fam === 'seep')) add(budget, f => f.fam === 'seep');
+      fill(6, budget * .45, f => f.fam === 'seep');
+      const seepCount = roster.length, seepXp = xp;
+      while (roster.length < Math.min(8, seepCount * 2 - 1) &&
+        add(Math.min(2 * seepXp - xp - 1, budget / 3), f => f.fam !== 'seep')) { /* spend XP */ }
+    } else if (kind === 'assault') fill(8, budget * .42, f => f.attacks.some(a => poolAttack(a) && isMelee(a)), true);
+    else fill(8, budget / 3, f => !poolWard(f));
+    const side = rng() < .5 ? -1 : 1;
+    const foes = roster.map((f, i) => {
+      if (kind === 'assault') return { id:f.id, round:1, x:side * (i % 2 ? -1 : 1) * (10 + 5 * Math.floor(i / 2)) };
+      if (kind === 'ranged' || kind === 'spread') return { id:f.id, round:kind === 'spread' && i >= 2 ? 2 : 1,
+        x:side * (i % 2 ? -1 : 1) * (45 + 10 * Math.floor(i / 2)) };
+      return f.id;
+    });
+    if (!foes.length) throw new Error('Empty encounter for ' + kind);
+    return { kind, name, seed:drawSeed, foes, xp };
+  });
+  return { lvl, difficulty, seed, budget, encounters };
+}
+
 // Hero rows follow the input order. Individual wins require survival as well
 // as a party win. Party totals include all hero and summon contributions.
 export function simulateParty({ heroes, foes, fights = 200, rng = mulberry32(11), lane = 'open', paid = false, seed, formation = 'line', prepared = false } = {}){

@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { report } from '../scripts/callings-balance.mjs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { poolReport, poolResults, report } from '../scripts/callings-balance.mjs';
 import { BEST } from '../src/data/bestiary.js';
 import { CALLINGS } from '../src/data/callings.js';
-import { benchmarkParty, simulate, simulateParty } from '../src/engine/balance.js';
+import { benchmarkParty, benchmarkPool, simulate, simulateParty } from '../src/engine/balance.js';
 import { budgetFor, xpOf } from '../src/engine/encounter.js';
+import { defensesFor } from '../src/engine/defenses.js';
+import { isMelee } from '../src/engine/movement.js';
 import { riteName } from '../src/engine/rites.js';
 import { mulberry32 } from '../src/util/core.js';
 
@@ -316,4 +321,87 @@ test('later waves cannot be hit early and prevent a premature win', () => {
   for (const x of [12, Infinity, Number.MAX_SAFE_INTEGER + 1])
     assert.throws(() => simulateParty({ ...setup, foes:[{ id:'wolf', x }] }), /multiple of 5 feet/);
   assert.throws(() => simulateParty({ ...setup, foes:[{ id:'wolf', round:0 }] }), /whole round/);
+});
+
+const poolRoster = e => e.foes.map(f => BEST[f.id ?? f]);
+const difficulties = ['easy', 'hard', 'deadly'];
+
+test('each seeded pool stays in budget and guarantees all five matchup shapes', () => {
+  for (let lvl = 1; lvl <= 10; lvl++) for (const [i, difficulty] of difficulties.entries()){
+    for (const seed of [13, 41, 0xffffffff]){
+      const p = benchmarkPool(lvl, difficulty, seed);
+      assert.equal(p.budget, budgetFor([lvl, lvl], ['low', 'moderate', 'high'][i]));
+      assert.deepEqual(p, benchmarkPool(lvl, difficulty, seed));
+      assert.deepEqual(p, JSON.parse(JSON.stringify(p)));
+      assert.equal(new Set(p.encounters.map(e => e.seed)).size, 7);
+      for (const e of p.encounters){
+        assert.ok(e.foes.length <= 8 && e.xp > 0 && e.xp <= p.budget);
+        assert.equal(e.xp, poolRoster(e).reduce((n, f) => n + xpOf(f), 0));
+      }
+      const byKind = Object.fromEntries(p.encounters.map(e => [e.kind, e]));
+      const swarm = poolRoster(byKind.swarm);
+      assert.ok(swarm.length >= 6 && swarm.every(f => xpOf(f) <= p.budget / 6));
+      const solo = poolRoster(byKind.solo);
+      assert.equal(solo.length, 1);
+      assert.ok(xpOf(solo[0]) >= p.budget / 2);
+      assert.ok(poolRoster(byKind.ranged).filter(f =>
+        f.attacks.some(a => a.d && Number.isFinite(a.b) && !isMelee(a))).length >= 2);
+      assert.ok(poolRoster(byKind.warded).some(f => {
+        const { immune, resist } = defensesFor(f);
+        return ['bludgeoning', 'piercing', 'slashing'].some(t => immune.includes(t) || resist.includes(t));
+      }));
+      const seep = poolRoster(byKind.seep).filter(f => f.fam === 'seep');
+      assert.ok(seep.length * 2 > byKind.seep.foes.length);
+      assert.ok(seep.reduce((n, f) => n + xpOf(f), 0) * 2 > byKind.seep.xp);
+      assert.ok(byKind.spread.foes.some(f => f.round === 2));
+    }
+  }
+  assert.notDeepEqual(benchmarkPool(5, 'hard', 13).encounters.map(e => e.foes),
+    benchmarkPool(5, 'hard', 41).encounters.map(e => e.foes));
+});
+
+test('every Calling, with or without a Path, runs against every pool encounter at levels 1–10', () => {
+  for (let lvl = 1; lvl <= 10; lvl++) for (const difficulty of difficulties){
+    const { encounters } = benchmarkPool(lvl, difficulty);
+    for (const c of Object.values(CALLINGS)) for (const p of [null, ...c.paths]) for (const e of encounters){
+      const hero = { calling:c.id, path:p?.id, lvl };
+      const { party, heroes } = simulateParty({ heroes:[hero, hoplite(lvl)], foes:e.foes, fights:1,
+        formation:'flanks', lane:['outrider', 'marksman'].includes(c.id) ? 'broken' : 'open',
+        paid:!!p?.seep, seed:e.seed });
+      assert.ok(party.won === 0 || party.won === 1);
+      assert.equal(heroes.length, 2);
+      assert.ok(party.rounds >= 1 && party.rounds <= 30);
+    }
+  }
+});
+
+test('the pooled report separates both axes and names the extreme matchups', () => {
+  const result = poolResults([10], { fights:3, paths:['rotblood', 'seepsight'] });
+  assert.deepEqual(result, poolResults([10], { fights:3, paths:['rotblood', 'seepsight'] }));
+  assert.deepEqual(result.levels[0].pools.map(p => p.difficulty), ['deadly', 'hard']);
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12);
+  const m = values => values.reduce((sum, n) => sum + n, 0) / values.length;
+  for (const { rows } of result.levels[0].pools) for (const r of rows){
+    const wins = r.fightsByEncounter.map(e => m(e.wins));
+    near(r.worst.won, Math.min(...wins));
+    near(r.best.won, Math.max(...wins));
+    near(r.fightSwing, Math.max(...wins) - Math.min(...wins));
+    r.partnerMeans.forEach((p, i) => near(p, m(r.fightsByEncounter.map(e => e.wins[i]))));
+    near(r.partnerSwing, Math.max(...r.partnerMeans) - Math.min(...r.partnerMeans));
+    near(r.won, m(r.partnerMeans));
+    assert.ok(r.fightsByEncounter.some(e => e.kind === r.worst.kind && e.won === r.worst.won));
+  }
+  const markdown = poolReport(result);
+  for (const label of ['Worst fight', 'Best fight', 'Partner swing', 'Pool mean outside 50–92%', 'Worst fight under 25%', 'Partner swing over 30 pp'])
+    assert.ok(markdown.includes(label), label);
+});
+
+test('the single-fight CLI flag preserves the original matched JSON including all Dot variants', () => {
+  const cli = fileURLToPath(new URL('../scripts/callings-balance.mjs', import.meta.url));
+  const legacy = execFileSync(process.execPath, [cli, '5', '10', '--single-fight', '--hard',
+    '--variants=stock,spread,seep,grave,prepared', '--paths=horse-archer,saboteur,seepsight',
+    '--fights=8', '--json']);
+  // Captured before Round 14, from 61884f55 with the same command minus --single-fight.
+  assert.equal(createHash('sha256').update(legacy).digest('hex'),
+    '1fae44dbbae680c83fb8edb6f3fe828f410d2394df39c659860b8b1d18e5f6b7');
 });

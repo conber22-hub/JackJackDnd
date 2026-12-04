@@ -3,7 +3,7 @@ import { BEST } from '../src/data/bestiary.js';
 import { CALLINGS } from '../src/data/callings.js';
 import { featuresAt } from '../src/engine/callings.js';
 import { xpOf } from '../src/engine/encounter.js';
-import { benchmarkFoe, benchmarkParty, simulate, simulateParty } from '../src/engine/balance.js';
+import { benchmarkFoe, benchmarkParty, benchmarkPool, simulate, simulateParty } from '../src/engine/balance.js';
 
 const FIGHTS = 200;
 const SEED = 11;
@@ -111,9 +111,9 @@ export function hardRoster(lvl, variant = 'stock'){
   return { foes, budget:stock.budget, xp, seepXp, prepared:false };
 }
 
-function measure(hero, foes, lane, fights, paid = false, prepared = false){
+function measure(hero, foes, lane, fights, paid = false, prepared = false, seed = SEED + hero.lvl){
   const runs = partners.map(partner => simulateParty({ heroes:[hero, { ...partner, lvl:hero.lvl }],
-    foes, lane, paid, fights, prepared, formation:'flanks', seed:SEED + hero.lvl }));
+    foes, lane, paid, fights, prepared, formation:'flanks', seed }));
   const wins = runs.map(r => r.party.won);
   const sampled = runs.map(r => r.heroes[0]);
   const tally = read => mean(sampled.map(read));
@@ -250,10 +250,118 @@ export function report(levels = [3, 5, 10], fights = FIGHTS){
   return lines.join('\n');
 }
 
+const POOL_SEED = 13;
+const POOL_FIGHTS = 100;
+const POOL_DIFFICULTIES = ['easy', 'hard', 'deadly'];
+const partnerNames = ['Hoplite', 'Corpsman', 'Yeoman'];
+
+function summarize(rows){
+  return {
+    outside:rows.filter(r => r.won < .50 - 1e-9 || r.won > .92 + 1e-9).map(r => r.path),
+    worstUnder25:rows.filter(r => r.worst.won < .25 - 1e-9).map(r => r.path),
+    partnerOver30:rows.filter(r => r.partnerSwing > .30 + 1e-9).map(r => r.path),
+    above95:rows.filter(r => r.won > .95 + 1e-9).length,
+    range:[Math.min(...rows.map(r => r.won)), Math.max(...rows.map(r => r.won))],
+  };
+}
+
+export function poolResults(levels = [5, 10], { fights = POOL_FIGHTS, seed = POOL_SEED, difficulties, paths } = {}){
+  if (!Number.isSafeInteger(fights) || fights < 1) throw new RangeError('Choose a positive fight count.');
+  if (difficulties && (!difficulties.length || difficulties.some(d => !POOL_DIFFICULTIES.includes(d))))
+    throw new RangeError('Choose easy, hard or deadly.');
+  const catalog = Object.values(CALLINGS).flatMap(c => c.paths.map(p => ({ c, p })));
+  if (paths?.some(path => !catalog.some(({ p }) => p.id === path))) throw new RangeError('Unknown Path id.');
+  const requested = paths ? catalog.filter(({ p }) => paths.includes(p.id)) : catalog;
+  if (!requested.length) throw new RangeError('Choose at least one Path.');
+  return { fights, seed, partners:partners.map(p => p.path), levels:levels.map(lvl => ({
+    lvl, pools:(difficulties ?? (lvl === 10 ? ['deadly', 'hard'] : ['hard'])).map(difficulty => {
+      const pool = benchmarkPool(lvl, difficulty, seed);
+      const rows = requested.map(({ c, p }) => {
+        const hero = { lvl, calling:c.id, path:p.id }, lane = judgedLane(c.id);
+        const pathNames = new Set(featuresAt(hero).filter(f => f.from === 'path').map(f => f.n));
+        const fightsByEncounter = pool.encounters.map(e => ({
+          kind:e.kind, ...measure(hero, e.foes, lane, fights, !!p.seep, false, e.seed ^ SEED),
+        }));
+        const ranked = [...fightsByEncounter].sort((a, b) => a.won - b.won);
+        const edge = ({ kind, won }) => ({ kind, won });
+        const worst = edge(ranked[0]), best = edge(ranked.at(-1));
+        const partnerMeans = partners.map((_, i) => mean(fightsByEncounter.map(e => e.wins[i])));
+        const activity = [...new Set(fightsByEncounter.flatMap(e => Object.keys(e.features)))].map(name =>
+          [name, mean(fightsByEncounter.map(e => e.features[name] ?? 0))]).sort((a, b) => b[1] - a[1]);
+        const drivers = [...activity.filter(([n]) => pathNames.has(n)).slice(0, 2),
+          ...activity.filter(([n]) => !pathNames.has(n)).slice(0, 2)];
+        return { calling:c.id, callingName:c.name, path:p.id, pathName:p.name, lane, paid:!!p.seep,
+          won:mean(fightsByEncounter.map(e => e.won)), worst, best, fightSwing:best.won - worst.won,
+          partnerMeans, partnerSwing:Math.max(...partnerMeans) - Math.min(...partnerMeans),
+          drivers, fightsByEncounter };
+      });
+      return { ...pool, rows, summary:summarize(rows) };
+    }),
+  })) };
+}
+
+export function poolReport(result){
+  const lines = ['# Callings encounter pools', '',
+    `${result.fights} trials per partner per encounter; pool seed ${result.seed}. Each roster has its own seed. All Paths face the same encounters and matched trial seeds. Each fight and partner has equal weight.`,
+    'Partners: Hoplite, Corpsman, Yeoman. Outriders and Marksmen use broken lanes, others use open. Seep-touched Paths pay their prices; no advance tripline preparation in the pool. Use the single-fight prepared variant to measure an ambush.',
+    'One vote each: up to eight weak foes (individuals ≤ one sixth of the cap), largest affordable solo, two targeted ranged draws with distant starts, one weapon-resistant or immune lead, majority Seep by bodies and XP, close assault with stronger listed attacks, and a spread fight with round-two reinforcements. Fit the largest permitted XP band at each draw, preferring unused names in it; no aquatic-only movers or tagged bosses. The solo and low-level Seep fights can leave XP unspent.',
+    'One listed monster attack per turn; damage resistances and immunities apply, but split, full caster AI and other monster specials are not modelled. These are fresh-rest two-hero benchmarks, not table win predictions. Feature counts are clues, not causal tests.'];
+  for (const { lvl, pools } of result.levels){
+    for (const { difficulty, budget, encounters, rows, summary } of pools){
+      const encounter = kind => encounters.find(e => e.kind === kind);
+      const label = ({ kind, won }) => `${encounter(kind).name} ${pct(won)}`;
+      lines.push('', `## Level ${lvl} · ${difficulty} · ${budget} XP cap`, '',
+        ...encounters.map(e => `- **${e.name}** (${e.xp} XP, seed ${e.seed}): ${rosterLabel(e.foes)}`), '',
+        '| Calling | Path | Pool win | Worst fight | Best fight | Fight swing (pp) | Partner means (H / C / Y) | Partner swing (pp) |',
+        '|---|---|---:|---|---|---:|---|---:|');
+      for (const row of rows) lines.push('| ' + [row.callingName, row.pathName, pct(row.won),
+        label(row.worst), label(row.best), (row.fightSwing * 100).toFixed(1), row.partnerMeans.map(pct).join(' / '),
+        (row.partnerSwing * 100).toFixed(1)].map(cell).join(' | ') + ' |');
+      lines.push('', `**Range:** ${summary.range.map(pct).join('–')}. **Above 95%:** ${summary.above95}/${rows.length}.`, '');
+      const why = r => r.drivers.map(([name, count]) => `${name} ×${num(count)}`).join(', ') || 'no recorded feature';
+      const section = (heading, ids, note) => {
+        lines.push(`**${heading} (${ids.length}):**`);
+        if (!ids.length) lines.push('- None.');
+        for (const key of ids){
+          const r = rows.find(row => row.path === key);
+          lines.push(`- ${r.pathName}: ${note(r)}`);
+        }
+        lines.push('');
+      };
+      const field = Object.fromEntries(encounters.map(e => [e.kind,
+        mean(rows.map(r => r.fightsByEncounter.find(f => f.kind === e.kind).won))]));
+      section('Pool mean outside 50–92%', summary.outside, r => {
+        // For upper outliers, show the biggest lead over the rest of this field,
+        // not the easy fight that everyone wins. For lower outliers show the floor.
+        const margin = e => e.won - field[e.kind];
+        const e = r.won > .92 ? [...r.fightsByEncounter].sort((a, b) => margin(b) - margin(a))[0] : r.worst;
+        return `${pct(r.won)}; ${label(e)} (field ${pct(field[e.kind])}; ${rosterLabel(encounter(e.kind).foes)}); active: ${why(r)}.`;
+      });
+      section('Worst fight under 25%', summary.worstUnder25, r =>
+        `${label(r.worst)} against ${rosterLabel(encounter(r.worst.kind).foes)}; active: ${why(r)}.`);
+      section('Partner swing over 30 pp', summary.partnerOver30, r => {
+        const swing = e => Math.max(...e.wins) - Math.min(...e.wins);
+        const peak = [...r.fightsByEncounter].sort((a, b) => swing(b) - swing(a))[0];
+        return `${partnerNames.map((name, i) => `${name} ${pct(r.partnerMeans[i])}`).join(', ')}; largest single-fight spread in ${encounter(peak.kind).name} (${rosterLabel(encounter(peak.kind).foes)}); active: ${why(r)}.`;
+      });
+    }
+    if (lvl === 10 && pools.length > 1){
+      const [first] = [...pools].sort((a, b) => a.summary.above95 - b.summary.above95 ||
+        (b.summary.range[1] - b.summary.range[0]) - (a.summary.range[1] - a.summary.range[0]));
+      lines.push(`Recommended level-ten reading: **${first.difficulty}** (fewer ceiling scores first, then wider range).`);
+    }
+  }
+  return lines.join('\n');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   const levels = [], options = {}, seen = new Set();
-  let hard = false, json = false;
-  const usage = 'Usage: node scripts/callings-balance.mjs [level...] [--hard [--json] [--fights=N] [--paths=id,id] [--variants=stock,spread,seep,grave,prepared] [--lanes=judged|open|broken|both]]';
+  let hard = false, json = false, singleFight = false;
+  const usage = [
+    'Usage: node scripts/callings-balance.mjs [level...] [--hard|--deadly|--easy] [--json] [--seed=N] [--fights=N] [--paths=id,id]',
+    'Legacy: node scripts/callings-balance.mjs [level...] --single-fight',
+    'Legacy hard variants: add --hard [--json] [--fights=N] [--paths=id,id] [--variants=stock,spread,seep,grave,prepared] [--lanes=judged|open|broken|both]',
+  ].join('\n');
   try {
     for (const arg of process.argv.slice(2)){
       if (/^\d+$/.test(arg)){ levels.push(Number(arg)); continue; }
@@ -262,20 +370,37 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
       const value = separator < 0 ? '' : arg.slice(separator + 1);
       if (seen.has(flag)) throw new Error('Duplicate option: ' + flag);
       seen.add(flag);
-      if (flag === '--hard' && arg === flag) hard = true;
-      else if (flag === '--json' && arg === flag) json = true;
+      if (flag === '--single-fight' && arg === flag) singleFight = true;
+      else if (POOL_DIFFICULTIES.some(d => arg === '--' + d)){
+        const difficulty = arg.slice(2);
+        (options.difficulties ??= []).push(difficulty);
+        if (difficulty === 'hard') hard = true;
+      } else if (flag === '--json' && arg === flag) json = true;
       else if (flag === '--fights' && /^\d+$/.test(value)) options.fights = Number(value);
+      else if (flag === '--seed' && /^\d+$/.test(value)) options.seed = Number(value);
       else if (flag === '--lanes' && value) options.lanes = value;
       else if ((flag === '--paths' || flag === '--variants') && /^[a-z0-9-]+(?:,[a-z0-9-]+)*$/.test(value))
         options[flag.slice(2)] = [...new Set(value.split(','))];
       else throw new Error('Unknown or invalid option: ' + arg);
     }
     if (levels.some(lvl => lvl < 1 || lvl > 20)) throw new RangeError('Level must be 1–20.');
-    if (!hard && seen.size) throw new Error('Focused options require --hard.');
-    if (hard){
-      const result = hardResults(levels.length ? levels : undefined, options);
-      console.log(json ? JSON.stringify(result) : ['# Callings hard encounters', '', ...hardTables(result)].join('\n'));
-    } else console.log(report(levels.length ? levels : undefined));
+    // Keep the previous explicit variant and lane commands working without edits.
+    if (!singleFight && options.lanes && !options.variants) options.variants = VARIANTS;
+    if (options.variants || options.lanes) singleFight = true;
+    if (singleFight){
+      if (options.seed != null || options.difficulties?.some(d => d !== 'hard'))
+        throw new Error('The legacy run uses the original seeds and difficulty settings.');
+      if (hard){
+        const result = hardResults(levels.length ? levels : undefined, { variants:['stock'], ...options });
+        console.log(json ? JSON.stringify(result) : ['# Callings hard encounters', '', ...hardTables(result)].join('\n'));
+      } else {
+        if (json || options.variants || options.lanes || options.paths) throw new Error('Those legacy options require --hard.');
+        console.log(report(levels.length ? levels : undefined, options.fights));
+      }
+    } else {
+      const result = poolResults(levels.length ? levels : undefined, options);
+      console.log(json ? JSON.stringify(result) : poolReport(result));
+    }
   } catch (err){
     console.error(err.message + '\n' + usage);
     process.exitCode = 1;
