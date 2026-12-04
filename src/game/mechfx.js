@@ -18,11 +18,11 @@ export function mechCtx(t, extra = {}){
   if (!t) return { ...extra };
   const others = (state?.tokens || []).filter(o => o !== t && o.floor === t.floor && up(o));
   const near = others.filter(o => cheb(o, t) <= 1);
-  const allyNear = near.some(o => side(o) === side(t)), foesNear = near.some(o => side(o) !== side(t));
+  const allyNear = near.some(o => side(o) === side(t)), foesNear = near.some(o => side(o) !== side(t)), surrounded = near.filter(o => side(o) !== side(t)).length >= 2;
   const lvl = +(String(t.cls || '').match(/(\d+)/)?.[1]) || +t.lvl || 1;
   return { lvl, ab:t.ab || null, mods:t.mods || null,
     raging:has(t, 'raging'), bloodied:t.hp > 0 && t.hp <= (t.maxHp || 1) / 2, hpLow:t.hp > 0 && t.hp <= (t.maxHp || 1) / 4,
-    allyNear, alone:!others.some(o => side(o) === side(t) && cheb(o, t) <= 6), foesNear,
+    allyNear, alone:!others.some(o => side(o) === side(t) && cheb(o, t) <= 6), foesNear, surrounded,
     wardUp:(t.ward?.now || 0) > 0, wardDown:(t.ward?.max || 0) > 0 && !(t.ward?.now > 0),
     firstRound:!!state?.combat?.active && (state.combat.round || 1) <= 1, attacked:!!state?.combat?.active && t.attackedKey === turnKey(),
     dashed:!!t.dashed, hidden:has(t, 'hidden') || has(t, 'invisible'), invoked:invokedNow(t),

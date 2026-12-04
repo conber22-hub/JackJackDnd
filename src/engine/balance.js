@@ -202,6 +202,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prep
     ...hero.ctx, hidden:!!hero.hidden, raging:hero.ragingUntil > round, bloodied:hero.hp <= hero.maxHp / 2,
     hpLow:hero.hp <= hero.maxHp / 4, wardUp:hero.ward?.now > 0, wardDown:hero.ward?.now === 0,
     alone:!allies(hero).some(o => gap(hero, o) <= 30), allyNear:allies(hero).some(o => gap(hero, o) <= 5),
+    surrounded:targetsOf(hero).filter(o => gap(hero, o) <= 5).length >= 2,
     vsSeep:!!foe && dirty(foe), firstRound:round === 1, firstHit:hero.firstHit, attackedRanged:!!hero.attackedRanged,
     invoked:[...hero.invoked].filter(([, until]) => until > round).map(([src]) => src), ...extra,
   });

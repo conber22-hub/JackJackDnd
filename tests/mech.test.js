@@ -153,3 +153,9 @@ test('Snare Wire (k:snare): a DC from the rigger, a save and a condition; an act
   assert.equal(s.dc, 15); assert.equal(s.save, 'dex'); assert.equal(s.cond, 'prone');
   assert.deepEqual(snareOf({ k:'snare', dc:'12', save:'STR', cond:'restrained' }), { dc:12, save:'str', cond:'restrained' });
 });
+
+test('surrounded: two or more foes in reach (a crowd response)', () => {
+  assert.equal(whenHolds('surrounded', { surrounded:true }), true);
+  assert.equal(whenHolds('swarmed+bloodied', { surrounded:true, bloodied:false }), false);
+  assert.equal(whenHolds('surrounded', {}), false);
+});

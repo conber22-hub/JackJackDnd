@@ -85,7 +85,9 @@ const SAME = { fury:'raging', rage:'raging', raging:'raging', bloodied:'bloodied
   afterdash:'dashed', dashed:'dashed', afterhide:'hidden', hidden:'hidden', invoked:'invoked', invoked1min:'invoked',
   // (a ranged weapon attack made this turn; a shot past the weapon's normal range; a shot at 30 ft. or more)
   afterrangedattack:'attackedRanged', afterrangedattackriderormount:'attackedRanged', rangedattacked:'attackedRanged',
-  longrange:'longRange', atlongrange:'longRange', far:'far', farshot:'far', thirtyfeet:'far' };
+  longrange:'longRange', atlongrange:'longRange', far:'far', farshot:'far', thirtyfeet:'far',
+  // (two or more foes within reach of the bearer: a crowd response)
+  surrounded:'surrounded', swarmed:'surrounded', mobbed:'surrounded' };
 export const KNOWN_WHEN = Object.keys(SAME);
 // ('invoked' is the feature's own: its bearer invoked it within the minute — ctx.invoked lists those, by name)
 const holds1 = (w, ctx, m) => { const k = SAME[String(w).toLowerCase().replace(/[^a-z0-9]/g, '')];
