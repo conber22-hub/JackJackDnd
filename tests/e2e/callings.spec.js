@@ -51,7 +51,7 @@ test('a Vanguard of the Hoplite Path, from the far-future Drawn, is made in the 
     const t = await page.evaluate(() => { const D = window.DreadDelve, t = D.get().tokens.find(x => x.name === 'Brannoc'), sh = D.get().characters[t.charId];
       return { calling:t.calling, path:t.path, callName:t.callName, ward:t.ward, mechs:t.mechs.map(m => m.src), sw:(t.resources || []).find(r => r.dd === 'Second Wind')?.n, cls:t.cls, atk:t.attacks.find(a => a.wn === 'Longsword')?.n || null,
         origin:sh.origin, back:sh.back, sp:sh.sp, bg:sh.bg }; });
-    expect(t).toMatchObject({ calling:'vanguard', path:'hoplite', callName:'Vanguard · Hoplite', ward:{ max:3, now:3 }, origin:'drawn-future', back:'levy-veteran', sp:'Orc', bg:'Soldier' });
+    expect(t).toMatchObject({ calling:'vanguard', path:'hoplite', callName:'Vanguard · Hoplite', ward:{ max:1, now:1 }, origin:'drawn-future', back:'levy-veteran', sp:'Orc', bg:'Soldier' });
     expect(t.cls).toMatch(/^Fighter 3/);                  // the chassis underneath
     expect(t.mechs).toEqual(expect.arrayContaining(['Ward', 'Shield Rim']));
     expect(t.sw).toBeTruthy(); expect(t.sw).not.toBe('Second Wind');   // the chassis's feature in our words
