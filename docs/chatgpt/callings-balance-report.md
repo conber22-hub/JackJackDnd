@@ -420,3 +420,171 @@ All eleven remain in band: Horse-Archer **58.0%**, prepared Saboteur **51.3%**, 
 | Lattice | 99.3% → 99.3% | 99.0 / 100.0 / 99.0 → 99.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | — |
 | Keyed | 99.3% → 99.3% | 99.0 / 100.0 / 99.0 → 99.0 / 100.0 / 99.0 | 99.0–100.0 → 99.0–100.0 | — |
 | Fused | 99.3% → 99.3% | 98.0 / 100.0 / 100.0 → 98.0 / 100.0 / 100.0 | 98.0–100.0 → 98.0–100.0 | 0.00 / 0.00 / 4.20 → 0.00 / 0.00 / 4.20 |
+
+## Dot round 3: tuning on the seven-fight pools
+
+Matched baseline: `34e5a96`. Seed 13, 64 trials per partner per encounter; each of seven encounters and each of the Hoplite, Corpsman and Yeoman partners weighs the same. The full paired results below include changes caused by those partners, not just changes to a Path's own features.
+
+```sh
+node scripts/callings-balance.mjs 5 10 --fights=64
+node scripts/callings-balance.mjs 10 --deadly --fights=64
+```
+
+### At the table
+
+- **Vanguard:** Ward holds 2 at level 5 instead of 5; lower levels retain at least 1. Level 10 and later retain the prior capacity and the refill after an untouched round. Shield Rim and Packed Wound are unchanged.
+- **Pankratiast:** Inside Elbow now adds 1 piercing damage to the first hit each turn only while bloodied and surrounded, rather than adding 1d4 every turn. Olympian and Twisted are unchanged; the weaker level-five Hoplite partner is enough to bring their measured means in.
+- **Back line:** ten level 6+ features invoke once per short rest. The benefit lasts at most a minute, only while two or more living foes are within 5 feet. They resist selected damage types while it holds. Most address weapon damage; the final pass gives Yeoman bludgeoning and fire only, Bell-Keeper and Standard-Bearer bludgeoning only, and Hollow Voice piercing and slashing only. Seepsight keeps fire; Carrier covers fire and necrotic as well as weapons to compensate for the weaker Yeoman pairing. The Seep-touched features keep their Paths' written costs; prices do not add outgoing damage. **Needle the Thread**, the placed tripline and the Carrier's current attack rider are unchanged.
+
+### Simulator parity and verification
+
+- The simulator can now invoke this specific crowd-resistance shape before closing: two foes within 5 feet, or close enough to threaten a crush (a melee foe up to 20 feet). The invocation uses the existing short-rest charge without spending the simulated bonus action, as in the tabletop's generic feature use. Resistance still checks for **two foes within 5 feet on each actual hit**. Activation and `(shielded)` counters are separate. Neither the generated pool nor the stock encounter rules changed.
+- The regression test verifies no solo activation, protection only in the crush, at most one invocation and no loss of the Outrider's Slip Away. The legacy JSON fingerprint retains the old Ward and old Path/partner data for an apples-to-apples check. The existing Ward test now verifies the actual capacity progression, as well as the legacy missing-data fallback.
+- In a local Chromium tabletop scene with two wolves, each of the ten features reduced an otherwise 8-point hit to 4 when active and crowded, did not reduce it against one wolf, rejected a second activation, and recovered one charge after short rest. No live-engine source or built HTML is in this change.
+
+
+### Follow-up for Claude
+
+- **Relicborn:** the excess persists on all three Paths because `heroStats()` still inherits the default Sorcerer subclass's natural armour (10 + Dexterity + Charisma without worn armour) and +1 HP per level. Neither is an editable Calling statistic. The Relicborn Path features with mechanics do not explain the shared level-five result. Keep the Path data as-is rather than adding unrelated drawbacks or changing the simulator alone. A Relicborn-only experiment applied one less natural AC and half the inherited HP (round down), without altering classic Sorcerers or Ground Wire. It put Lattice and Keyed at 91.74% and Fused at 91.07% in level-five hard on the matched fixture, and 89.21%, 90.03%, and 89.21% respectively in level-ten deadly with the original partner data. This was an unshipped counterfactual, requiring a live rule change in `heroStats()`.
+- **Saboteur:** Low Smoke raises the matched worst fight from 14.58% to 16.67%, short of the 25% target. Saboteur’s partner swing narrows from 29.91 to 24.78 points, and Carrier’s from 25.67 to 22.32. Extra ordinary movement, ally mitigation and even a deliberately broad resistance/temporary-HP prototype failed to solve it. The existing Snare Wire reaction already absorbs many opening hits; the missing tool is a single paid interruption before the rest of the crowd attacks. Consider an immediate opportunity-attack-free withdrawal or a short, save-gated push when the second foe closes, once per short rest with no damage. The live engine does not currently support that charged reaction; it needs a paired tabletop and simulator check before tuning.
+- Fresh-rest win fractions measure a specific pool, not all maps or actual table play. No blanket buffs or benchmark changes were used to force thresholds.
+
+### Matched results
+
+| Benchmark | In band, before → after | Worst fight >25%, targeted paths | New >95% crossings |
+|---|---|---|---|
+| 5 hard | 28/36 → 33/36 | — | — |
+| 10 deadly | 33/36 → 33/36 | 0/10 → 9/10 | — |
+| 10 hard | 21/36 → 21/36 | — | None |
+
+<details>
+<summary>5 hard: 36 matched rows</summary>
+
+| Path | Pool mean | Worst fight | Partner swing (pp) |
+|---|---:|---|---:|
+| Librarian of Ashes | 88.84% → 88.62% | Close assault 59.38% → Close assault 59.38% | 3.79 → 3.57 |
+| Strategist | 88.84% → 88.62% | Close assault 59.38% → Close assault 59.38% | 3.79 → 3.57 |
+| Whispered Archive | 88.84% → 88.62% | Close assault 59.38% → Close assault 59.38% | 3.79 → 3.57 |
+| Bell-Keeper | 78.42% → 77.23% | Swarm 29.17% → Swarm 29.17% | 9.38 → 12.95 |
+| Corpsman | 84.15% → 83.33% | Swarm 40.63% → Swarm 40.10% | 8.71 → 11.16 |
+| Mender of the Choir | 84.15% → 83.33% | Swarm 40.63% → Swarm 40.10% | 8.71 → 11.16 |
+| Drummer | 79.76% → 78.65% | Swarm 31.77% → Swarm 30.73% | 7.81 → 11.16 |
+| Hollow Voice | 79.76% → 78.65% | Swarm 31.77% → Swarm 30.73% | 7.81 → 11.16 |
+| Standard-Bearer | 83.41% → 82.29% | Swarm 45.31% → Swarm 45.31% | 8.71 → 12.05 |
+| Hearth-Sworn | 90.70% → 89.73% | Swarm 75.00% → Swarm 72.40% | 6.92 → 9.82 |
+| Rotblood | 89.51% → 88.62% | Swarm 69.27% → Swarm 66.67% | 3.79 → 6.25 |
+| Shieldbiter | 88.54% → 87.65% | Swarm 67.19% → Swarm 65.10% | 6.03 → 6.92 |
+| Long Watch | 82.22% → 80.51% | Swarm 37.50% → Swarm 34.90% | 8.26 → 8.26 |
+| Seepsight | 80.06% → 79.24% | Swarm 29.17% → Swarm 27.08% | 8.71 → 8.71 |
+| Yeoman | 82.44% → 81.77% | Swarm 28.65% → Swarm 27.08% | 8.26 → 8.26 |
+| Grove-Keeper | 86.68% → 86.53% | Swarm 53.13% → Swarm 52.08% | 5.58 → 6.03 |
+| Mycelial | 86.68% → 86.53% | Swarm 53.13% → Swarm 52.08% | 5.58 → 6.03 |
+| Wolfkin | 88.62% → 88.32% | Swarm 60.94% → Swarm 61.98% | 9.38 → 10.27 |
+| Carrier | 78.65% → 77.83% | Swarm 30.21% → Swarm 28.13% | 17.86 → 15.40 |
+| Horse-Archer | 82.29% → 82.22% | Swarm 44.79% → Swarm 44.27% | 15.18 → 14.96 |
+| Saboteur | 73.96% → 73.21% | Swarm 29.69% → Swarm 28.13% | 21.43 → 19.20 |
+| Olympian | 92.63% → 91.74% | Swarm 70.31% → Swarm 69.27% | 6.92 → 9.60 |
+| Pit-Fighter | 94.20% → 91.96% | Swarm 73.96% → Swarm 70.83% | 4.91 → 9.60 |
+| Twisted | 92.63% → 91.74% | Swarm 70.31% → Swarm 69.27% | 6.92 → 9.60 |
+| Fused | 94.05% → 93.97% | Close assault 79.69% → Close assault 79.69% | 4.24 → 4.02 |
+| Keyed | 95.01% → 94.94% | Close assault 81.77% → Close assault 81.77% | 3.79 → 3.57 |
+| Lattice | 95.01% → 94.94% | Close assault 81.77% → Close assault 81.77% | 3.79 → 3.57 |
+| The Bloom | 83.48% → 82.59% | Close assault 55.21% → Close assault 53.65% | 10.04 → 7.37 |
+| The Swarm | 86.24% → 85.64% | Swarm 52.08% → Swarm 50.52% | 5.36 → 3.57 |
+| Voice of the Chorus | 81.85% → 81.25% | Swarm 50.00% → Swarm 48.96% | 11.16 → 9.38 |
+| Breacher | 90.77% → 88.84% | Close assault 70.83% → Close assault 68.23% | 1.79 → 3.57 |
+| Hollowed | 93.68% → 91.67% | Swarm 80.73% → Swarm 75.00% | 2.46 → 0.67 |
+| Hoplite | 93.38% → 91.89% | Swarm 76.04% → Swarm 72.92% | 2.01 → 2.01 |
+| Last Bastion | 89.88% → 89.36% | Swarm 63.02% → Swarm 61.98% | 10.04 → 11.61 |
+| Penitent | 89.58% → 89.06% | Swarm 60.94% → Swarm 59.90% | 8.71 → 10.27 |
+| Templar | 91.96% → 91.29% | Swarm 69.79% → Swarm 66.67% | 6.25 → 8.26 |
+
+</details>
+
+<details>
+<summary>10 deadly: 36 matched rows</summary>
+
+| Path | Pool mean | Worst fight | Partner swing (pp) |
+|---|---:|---|---:|
+| Librarian of Ashes | 88.17% → 88.54% | Close assault 56.77% → Close assault 56.77% | 4.91 → 4.91 |
+| Strategist | 80.73% → 81.32% | Swarm 44.27% → Close assault 44.27% | 7.59 → 6.70 |
+| Whispered Archive | 86.76% → 87.13% | Swarm 54.69% → Close assault 56.77% | 5.36 → 5.36 |
+| Bell-Keeper | 75.00% → 78.05% | Swarm 17.19% → Swarm 27.08% | 15.18 → 12.50 |
+| Corpsman | 82.14% → 82.44% | Swarm 43.23% → Swarm 44.79% | 15.40 → 15.40 |
+| Mender of the Choir | 83.85% → 84.08% | Swarm 47.92% → Swarm 49.48% | 16.52 → 16.52 |
+| Drummer | 74.11% → 80.51% | Swarm 19.79% → Close assault 36.46% | 17.19 → 11.38 |
+| Hollow Voice | 74.93% → 79.24% | Swarm 21.88% → Swarm 33.85% | 20.09 → 16.52 |
+| Standard-Bearer | 74.48% → 76.93% | Swarm 17.71% → Swarm 27.08% | 16.52 → 18.08 |
+| Hearth-Sworn | 83.33% → 83.56% | Swarm 45.83% → Swarm 45.83% | 16.29 → 16.29 |
+| Rotblood | 80.43% → 80.73% | Close assault 34.90% → Close assault 34.90% | 13.17 → 13.17 |
+| Shieldbiter | 79.32% → 79.69% | Close assault 35.42% → Close assault 35.42% | 14.96 → 14.96 |
+| Long Watch | 71.73% → 79.02% | Swarm 14.58% → Close assault 33.33% | 16.52 → 16.96 |
+| Seepsight | 69.27% → 76.93% | Swarm 7.29% → Swarm 26.56% | 16.07 → 15.18 |
+| Yeoman | 73.96% → 76.64% | Swarm 19.79% → Swarm 27.08% | 15.40 → 15.85 |
+| Grove-Keeper | 88.32% → 88.69% | Swarm 59.38% → Swarm 61.98% | 10.94 → 10.94 |
+| Mycelial | 86.90% → 87.35% | Swarm 47.40% → Swarm 49.48% | 10.27 → 10.27 |
+| Wolfkin | 87.43% → 87.87% | Swarm 50.52% → Swarm 53.13% | 8.71 → 8.71 |
+| Carrier | 74.93% → 77.60% | Swarm 19.27% → Swarm 27.60% | 25.67 → 22.32 |
+| Horse-Archer | 76.86% → 77.90% | Swarm 28.13% → Swarm 28.13% | 24.11 → 20.98 |
+| Saboteur | 66.44% → 68.82% | Swarm 14.58% → Swarm 16.67% | 29.91 → 24.78 |
+| Olympian | 90.18% → 90.40% | Swarm 66.67% → Swarm 68.23% | 6.70 → 6.03 |
+| Pit-Fighter | 89.66% → 89.43% | Swarm 64.58% → Swarm 64.06% | 6.47 → 6.25 |
+| Twisted | 88.91% → 89.21% | Swarm 63.02% → Close assault 64.06% | 8.26 → 7.37 |
+| Fused | 92.63% → 93.15% | Close assault 72.40% → Close assault 72.40% | 5.36 → 3.79 |
+| Keyed | 93.82% → 94.42% | Close assault 73.44% → Close assault 73.44% | 4.24 → 2.46 |
+| Lattice | 92.63% → 93.45% | Close assault 73.96% → Close assault 73.96% | 6.03 → 3.57 |
+| The Bloom | 82.44% → 82.96% | Swarm 39.58% → Swarm 40.10% | 8.93 → 7.37 |
+| The Swarm | 84.38% → 85.27% | Swarm 36.46% → Swarm 39.06% | 11.38 → 8.71 |
+| Voice of the Chorus | 70.83% → 75.45% | Swarm 17.71% → Close assault 28.13% | 10.27 → 9.60 |
+| Breacher | 85.42% → 85.34% | Swarm 45.83% → Swarm 45.31% | 6.70 → 6.92 |
+| Hollowed | 86.61% → 87.13% | Swarm 50.52% → Swarm 53.65% | 8.93 → 7.37 |
+| Hoplite | 91.37% → 91.82% | Swarm 61.98% → Swarm 64.06% | 10.27 → 10.27 |
+| Last Bastion | 84.90% → 84.45% | Swarm 45.83% → Swarm 42.19% | 19.42 → 19.42 |
+| Penitent | 82.44% → 83.04% | Swarm 30.21% → Swarm 32.29% | 16.74 → 16.74 |
+| Templar | 85.12% → 85.49% | Swarm 44.79% → Swarm 45.83% | 20.98 → 20.98 |
+
+</details>
+
+<details>
+<summary>10 hard: 36 matched rows</summary>
+
+| Path | Pool mean | Worst fight | Partner swing (pp) |
+|---|---:|---|---:|
+| Librarian of Ashes | 97.25% → 97.25% | Swarm 87.50% → Swarm 87.50% | 5.13 → 5.13 |
+| Strategist | 92.71% → 92.49% | Swarm 72.92% → Swarm 71.35% | 8.71 → 9.38 |
+| Whispered Archive | 97.10% → 97.10% | Swarm 86.46% → Swarm 86.46% | 5.58 → 5.58 |
+| Bell-Keeper | 90.63% → 91.15% | Swarm 58.85% → Swarm 62.50% | 14.29 → 13.17 |
+| Corpsman | 93.82% → 93.75% | Swarm 71.88% → Swarm 71.88% | 10.27 → 10.27 |
+| Mender of the Choir | 94.20% → 94.20% | Swarm 71.35% → Swarm 71.35% | 10.94 → 10.94 |
+| Drummer | 88.76% → 93.60% | Swarm 44.79% → Swarm 64.06% | 10.71 → 4.02 |
+| Hollow Voice | 89.73% → 93.75% | Swarm 45.83% → Swarm 58.85% | 12.72 → 1.79 |
+| Standard-Bearer | 88.47% → 89.14% | Swarm 40.63% → Swarm 43.75% | 8.48 → 6.92 |
+| Hearth-Sworn | 92.63% → 93.38% | Swarm 53.13% → Swarm 56.77% | 7.37 → 5.13 |
+| Rotblood | 93.23% → 93.68% | Swarm 57.81% → Swarm 60.42% | 5.13 → 3.79 |
+| Shieldbiter | 90.63% → 91.15% | Swarm 44.79% → Swarm 46.88% | 7.81 → 6.25 |
+| Long Watch | 88.69% → 90.92% | Swarm 56.25% → Swarm 64.06% | 10.49 → 11.61 |
+| Seepsight | 87.05% → 90.10% | Swarm 54.17% → Swarm 61.46% | 15.18 → 10.94 |
+| Yeoman | 88.91% → 89.58% | Swarm 57.81% → Swarm 60.42% | 11.83 → 10.71 |
+| Grove-Keeper | 97.32% → 97.32% | Swarm 85.94% → Swarm 85.94% | 5.80 → 5.80 |
+| Mycelial | 97.17% → 97.25% | Swarm 84.38% → Swarm 84.90% | 4.24 → 4.24 |
+| Wolfkin | 96.58% → 96.65% | Swarm 80.21% → Swarm 80.73% | 5.36 → 5.36 |
+| Carrier | 86.68% → 88.17% | Swarm 40.10% → Swarm 43.75% | 15.63 → 14.73 |
+| Horse-Archer | 89.73% → 90.03% | Swarm 44.27% → Swarm 45.31% | 13.84 → 12.95 |
+| Saboteur | 85.12% → 86.61% | Swarm 45.31% → Swarm 48.96% | 22.10 → 19.20 |
+| Olympian | 97.32% → 97.69% | Swarm 82.29% → Swarm 84.90% | 2.46 → 1.56 |
+| Pit-Fighter | 97.02% → 96.80% | Swarm 80.21% → Swarm 79.69% | 2.90 → 1.12 |
+| Twisted | 96.35% → 96.65% | Swarm 77.60% → Swarm 79.69% | 2.46 → 1.56 |
+| Fused | 99.11% → 99.11% | Close assault 96.35% → Close assault 96.35% | 1.12 → 1.12 |
+| Keyed | 99.18% → 99.18% | Close assault 96.88% → Close assault 96.88% | 1.34 → 1.34 |
+| Lattice | 99.18% → 99.18% | Close assault 97.40% → Close assault 97.40% | 1.34 → 1.34 |
+| The Bloom | 96.06% → 96.06% | Swarm 83.85% → Swarm 83.85% | 4.24 → 4.24 |
+| The Swarm | 94.64% → 94.64% | Close assault 81.25% → Close assault 81.25% | 7.59 → 7.59 |
+| Voice of the Chorus | 83.85% → 85.94% | Swarm 43.75% → Swarm 47.92% | 16.96 → 17.63 |
+| Breacher | 93.68% → 93.90% | Swarm 60.42% → Swarm 61.98% | 8.71 → 8.04 |
+| Hollowed | 93.08% → 93.23% | Swarm 58.85% → Swarm 59.90% | 10.49 → 10.04 |
+| Hoplite | 95.61% → 95.76% | Swarm 71.88% → Swarm 72.92% | 3.57 → 3.13 |
+| Last Bastion | 96.58% → 96.65% | Swarm 83.33% → Swarm 83.85% | 5.80 → 5.80 |
+| Penitent | 94.72% → 94.79% | Swarm 75.52% → Swarm 75.52% | 7.37 → 7.37 |
+| Templar | 96.35% → 96.35% | Swarm 80.73% → Swarm 80.73% | 4.91 → 4.91 |
+
+</details>

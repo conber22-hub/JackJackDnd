@@ -133,10 +133,10 @@ export const CALLINGS = {
     "look": "Scored breastplate, one lit shoulder gauge, shield arm held forward.",
     "signature": {
       "n": "Ward",
-      "text": "A field of force absorbs damage before your flesh. Its capacity is half your calling level, rounded down, plus proficiency. One round untouched brings it back.",
+      "text": "A field of force absorbs damage before your flesh. It holds one point of damage at levels 1–3. From level 4, it holds half your calling level (round down) plus proficiency, minus three; stop subtracting three at level 10. One round untouched brings it back.",
       "mech": {
         "k": "ward",
-        "max": "lvl/2+pb",
+        "max": "lvl/2+pb-3+(lvl/10-lvl/20)*3+3/lvl-1/lvl",
         "recharge": "turnUnhurt"
       }
     },
@@ -927,6 +927,20 @@ export const CALLINGS = {
           ],
           "9": [
             {
+              "n": "Low Smoke",
+              "text": "Cut the low cord; the first thing they hit is a wall of smoke. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning, piercing and slashing damage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning",
+                  "piercing",
+                  "slashing"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest"
+              }
+            },
+            {
               "n": "Smoke Exit",
               "text": "Move 15 feet after hiding without provoking opportunity attacks.",
               "mech": {
@@ -1004,6 +1018,28 @@ export const CALLINGS = {
             }
           ],
           "9": [
+            {
+              "n": "Pack Shell",
+              "text": "Turn the reinforced side of the pack into the crush; its scorched seams hold back the heat and grave chill. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning, piercing, slashing, fire and necrotic damage. After invoking, your tracks shine for one hour. Checks to follow them have advantage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning",
+                  "piercing",
+                  "slashing",
+                  "fire",
+                  "necrotic"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest",
+                "also": [
+                  {
+                    "k": "seepCost",
+                    "what": "After invoking, your tracks shine for one hour. Checks to follow them have advantage."
+                  }
+                ]
+              }
+            },
             {
               "n": "Burst Satchel",
               "text": "Once per long rest, when you drop to zero HP, release spores. Each enemy within five feet takes 2d6 necrotic damage.",
@@ -1158,6 +1194,19 @@ export const CALLINGS = {
           ],
           "7": [
             {
+              "n": "Hedgerow Brace",
+              "text": "Plant your heel and turn the shield-wall heat with your cloak. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning and fire damage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning",
+                  "fire"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest"
+              }
+            },
+            {
               "n": "Plant the Heel",
               "text": "Roll saves against being prone with advantage.",
               "mech": {
@@ -1226,6 +1275,20 @@ export const CALLINGS = {
             }
           ],
           "7": [
+            {
+              "n": "Last Watchpost",
+              "text": "Fold into the last little patch of cover and make it count. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning, piercing and slashing damage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning",
+                  "piercing",
+                  "slashing"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest"
+              }
+            },
             {
               "n": "Patient Draw",
               "text": "Roll saves against being frightened with advantage.",
@@ -1308,6 +1371,27 @@ export const CALLINGS = {
               }
           ],
           "7": [
+            {
+              "n": "Blind Angle",
+              "text": "Let the threads show where the blows are coming, not where to shoot. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning, piercing, slashing and fire damage. After invoking, lose ordinary colour vision until a short rest. Checks relying on colour fail.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning",
+                  "piercing",
+                  "slashing",
+                  "fire"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest",
+                "also": [
+                  {
+                    "k": "seepCost",
+                    "what": "After invoking, lose ordinary colour vision until a short rest. Checks relying on colour fail."
+                  }
+                ]
+              }
+            },
             {
               "n": "Black Iris",
               "text": "As a bonus action, invoke this gift for one minute. Roll saves against being charmed with advantage.",
@@ -1777,6 +1861,18 @@ export const CALLINGS = {
             }
           ],
           "6": [
+            {
+              "n": "Bell Hollow",
+              "text": "Ring the bell low and stand in the hollow after the note. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning damage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest"
+              }
+            },
             {
               "n": "Noon at the Grave",
               "text": "Deal 1d8 extra radiant damage on a hit against a Seep creature.",
@@ -2459,6 +2555,20 @@ export const CALLINGS = {
           ],
           "10": [
             {
+              "n": "A Place in the Choir",
+              "text": "The voices gather around you where the living crowd in. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning, piercing and slashing damage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning",
+                  "piercing",
+                  "slashing"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest"
+              }
+            },
+            {
               "n": "Borrowed Throat",
               "text": "You and allies within ten feet have advantage on saves against being charmed.",
               "mech": {
@@ -2710,6 +2820,20 @@ export const CALLINGS = {
           ],
           "6": [
             {
+              "n": "Hush Beat",
+              "text": "Draw the sound into the drumskin and let it take the beating. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning, piercing and slashing damage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning",
+                  "piercing",
+                  "slashing"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest"
+              }
+            },
+            {
               "n": "Marching Stroke",
               "text": "Move 10 feet after an attack without provoking opportunity attacks.",
               "mech": {
@@ -2761,6 +2885,18 @@ export const CALLINGS = {
             }
           ],
           "6": [
+            {
+              "n": "Wrap the Colours",
+              "text": "Pull the cloth around you without giving up the pole. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to bludgeoning damage.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "bludgeoning"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest"
+              }
+            },
             {
               "n": "Colour Guard",
               "text": "When an ally is hit, use your reaction to move ten feet towards them without provoking.",
@@ -2834,6 +2970,25 @@ export const CALLINGS = {
             }
           ],
           "6": [
+            {
+              "n": "The Quiet Between",
+              "text": "Draw the noise away until even a blade sounds far off. Once per short rest, invoke this protection for a minute. While two or more foes are within 5 feet of you, you have resistance to piercing and slashing damage. After each invocation, speech above a whisper is impossible until the end of your next turn.",
+              "mech": {
+                "k": "resist",
+                "types": [
+                  "piercing",
+                  "slashing"
+                ],
+                "when": "invoked1min+surrounded",
+                "uses": "1/shortRest",
+                "also": [
+                  {
+                    "k": "seepCost",
+                    "what": "After each invocation, speech above a whisper is impossible until the end of your next turn."
+                  }
+                ]
+              }
+            },
             {
               "n": "Rot Canticle",
               "text": "Deal 1d6 extra necrotic damage on your first hit each turn.",
@@ -3301,12 +3456,12 @@ export const CALLINGS = {
           "3": [
             {
               "n": "Inside Elbow",
-              "text": "Deal 1d4 extra piercing damage on your first hit each turn.",
+              "text": "When you are bloodied and at least two foes crowd you, your first hit each turn deals 1 extra piercing damage.",
               "mech": {
                 "k": "extraDamage",
-                "dice": "1d4",
+                "dice": "1",
                 "type": "piercing",
-                "when": "firstHitEachTurn"
+                "when": "firstHitEachTurn+bloodied+surrounded"
               }
             }
           ],

@@ -398,10 +398,42 @@ test('the pooled report separates both axes and names the extreme matchups', () 
 
 test('the single-fight CLI flag preserves the original matched JSON including all Dot variants', () => {
   const cli = fileURLToPath(new URL('../scripts/callings-balance.mjs', import.meta.url));
-  const legacy = execFileSync(process.execPath, [cli, '5', '10', '--single-fight', '--hard',
+  // Compare the same roster and pre-tuning data as the original fingerprint.
+  // Hoplite and Yeoman also contribute their historical stats as partners.
+  const dataURL = new URL('../src/data/callings.js', import.meta.url).href;
+  const historical = 'data:text/javascript,' + encodeURIComponent(`
+    import { CALLINGS } from ${JSON.stringify(dataURL)};
+    CALLINGS.vanguard.signature.mech.max = 'lvl/2+pb';
+    for (const id of ['saboteur', 'seepsight', 'yeoman']){
+      const c = Object.values(CALLINGS).find(c => c.paths.some(p => p.id === id));
+      const path = c.paths.find(p => p.id === id);
+      for (const [level, features] of Object.entries(path.features))
+        path.features[level] = features.filter(f => f.mech.when !== 'invoked1min+surrounded');
+    }
+  `);
+  const legacy = execFileSync(process.execPath, ['--import', historical, cli, '5', '10', '--single-fight', '--hard',
     '--variants=stock,spread,seep,grave,prepared', '--paths=horse-archer,saboteur,seepsight',
     '--fights=8', '--json']);
-  // Captured before Round 14, from 61884f55 with the same command minus --single-fight.
+  // Captured before Round 14, from 61884f55 with the same runner minus --single-fight.
   assert.equal(createHash('sha256').update(legacy).digest('hex'),
     '1fae44dbbae680c83fb8edb6f3fe828f410d2394df39c659860b8b1d18e5f6b7');
+});
+
+test('crowd cover spends once, not a bonus action, and protects only inside the crush', () => {
+  const hero = { calling:'outrider', path:'carrier', lvl:10 };
+  const partner = { calling:'marksman', path:'yeoman', lvl:10 };
+  const foe = (x, speed = 0) => ({ ...target('8', 16, speed), x, hp:120 });
+  const read = foes => simulateParty({ heroes:[hero,partner], foes, lane:'broken', paid:true, seed:23, fights:8 }).heroes[0];
+  const solo = read([foe(-5)]);
+  assert.equal(solo.featuresUsed['Pack Shell'], undefined);
+  assert.equal(solo.featuresUsed['Pack Shell (shielded)'], undefined);
+  const spaced = read([foe(-20), foe(20)]);
+  assert.equal(spaced.featuresUsed['Pack Shell'], 1);
+  assert.equal(spaced.featuresUsed['Pack Shell (shielded)'], undefined);
+  assert.ok(spaced.featuresUsed['Slip Away'] > 0);
+  const swarm = benchmarkPool(10, 'deadly').encounters.find(e => e.kind === 'swarm');
+  const crowded = simulateParty({ heroes:[hero,partner], foes:swarm.foes, lane:'broken', paid:true,
+    formation:'flanks', seed:swarm.seed ^ 11, fights:8 }).heroes[0];
+  assert.ok(crowded.featuresUsed['Pack Shell'] > 0 && crowded.featuresUsed['Pack Shell'] <= 1);
+  assert.ok(crowded.featuresUsed['Pack Shell (shielded)'] > 0);
 });

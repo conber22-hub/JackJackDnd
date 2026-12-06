@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { amountOf } from '../src/engine/mech.js';
 import { CALLINGS, MECHS } from '../src/data/callings.js';
 import { CLASSES } from '../src/data/srd.js';
 import { callingList, callingOf, callingForChassis, pathOf, pathFeatures, pathBreakdown, featuresAt, featureView, validateCallings } from '../src/engine/callings.js';
@@ -63,7 +64,9 @@ test('the Vanguard reads its signature Ward and supports data without a mech', (
   const signature = CALLINGS.vanguard.signature;
   const ward = () => featuresAt({calling:'vanguard', lvl:1}).find(f => f.n === signature.n).mech;
   const configured = signature.mech;
-  assert.deepEqual(configured, {k:'ward', max:'lvl/2+pb', recharge:'turnUnhurt'});
+  assert.equal(configured.k, 'ward');
+  assert.equal(configured.recharge, 'turnUnhurt');
+  assert.deepEqual([1, 3, 5, 10, 20].map(lvl => amountOf(configured.max, { lvl })), [1, 1, 2, 9, 16]);
   assert.deepEqual(ward(), configured);
   try {
     delete signature.mech;

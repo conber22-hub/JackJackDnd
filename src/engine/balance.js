@@ -409,8 +409,12 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prep
       const resisted = raw.filter(p => p.n >= 2 && defs.resist.includes(p.t));
       for (const m of mechs(target)){
         const owner = target.summoner ?? target;
-        if (owner.invoked.get(m.src) > round) continue;
         const types = mechResist([m], context(owner, source));
+        if (owner.invoked.get(m.src) > round){
+          // Separate actual crowd protection from the one invocation's uses/price.
+          if (crowdGuardMech(m) && resisted.some(p => types.includes(p.t))) record(owner, m.src + ' (shielded)');
+          continue;
+        }
         if (resisted.some(p => types.includes(p.t) && !(target.ragingUntil > round && PHYSICAL.includes(p.t)))) track(target, m.src);
       }
       if (n > 0 && hit){
@@ -890,7 +894,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prep
         const expr = r.id === 'lay' ? charge : m.amount;
         return { r, target, expr, charge, value:Math.min(target.maxHp - target.hp, mean(hero, expr)) + (target.hp ? 0 : 8) };
       }
-      if (r.invoke && !(hero.invoked.get(r.n) > round)){
+      if (r.invoke && !crowdGuardMech(m) && !(hero.invoked.get(r.n) > round)){
         const future = context(hero, foe, { invoked:[r.n] });
         const useful = m.k === 'resist' && mechResist([m], future).some(t =>
           !damageDefenses(hero, foe).resist.includes(t) && foe.attacks.some(a => parts(a).some(p => p.t === t))) ||
@@ -961,6 +965,19 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prep
     return best.cost;
   }
 
+  function crowdGuardMech(m){
+    return m?.k === 'resist' && m.when === 'invoked1min+surrounded';
+  }
+  function invokeCrowdGuard(hero, foes){
+    const guard = available(hero, r => r.invoke && crowdGuardMech(r.mech));
+    if (!guard || hero.invoked.get(guard.n) > round) return false;
+    const threatened = foes.filter(foe => gap(hero, foe) <= 5 || (gap(hero, foe) <= 20 && foe.attacks.some(isMelee)));
+    if (threatened.length < 2) return false;
+    spend(hero, guard);
+    hero.invoked.set(guard.n, round + 10);
+    return true;
+  }
+
   function heroTurn(hero){
     const W = wardTurn(hero.ward);
     if (W.back) record(hero, hero.ward.src);
@@ -973,6 +990,7 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prep
     const scouting = lane === 'broken' && hero.hide;
     const stride = scouting ? movement(hero) : speedOf(hero, hero.speed);
     const pressed = foesUp.some(t => gap(hero, t) <= 5);
+    invokeCrowdGuard(hero, foesUp);
     const retreat = scouting && (pressed || !corners.includes(hero.x))
       ? scoutShelter(hero, foesUp, stride, true) : 0;
     if (!up(hero)) return;
