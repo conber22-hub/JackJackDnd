@@ -200,7 +200,9 @@ export function mechMove(mechs, ctx = {}){
    bearer), 'allyDown' (one on their side within 30 ft. drops). does: { k:'reduce', amount } (the blow is that much
    less), { k:'damage', dice, type } (back at whoever did it), { k:'tempHp', amount } or { k:'heal', amount } (the bearer,
    or for allyDown the one who dropped). → the first that holds: { does, src } or null */
-const TRIG = { hit:'hit', struck:'hit', hurt:'hit', allyhit:'allyHit', allystruck:'allyHit', missed:'missed', miss:'missed', allydown:'allyDown', allydrops:'allyDown' };
+const TRIG = { hit:'hit', struck:'hit', hurt:'hit', allyhit:'allyHit', allystruck:'allyHit', missed:'missed', miss:'missed', allydown:'allyDown', allydrops:'allyDown',
+  // (a foe steps into reach and it's the second there: does { k:'move', feet } steps away without provoking, { k:'push', feet } shoves the newcomer back)
+  closed:'closed', crowded:'closed', secondfoe:'closed', surrounded:'closed' };
 export function mechReaction(mechs, trigger, ctx = {}){
   for (const m of list(mechs)){
     if (m.k !== 'reaction' || !m.does) continue;

@@ -281,7 +281,11 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prep
       if (d.k === 'damage' && attacker) damage(hero, attacker, [{ n:amount(hero, d.dice ?? d.amount), t:d.type }]);
       if (d.k === 'heal') heal(hero, trigger === 'allyDown' ? target : hero, amount(hero, d.amount));
       if (d.k === 'tempHp') hero.thp = tempGive(hero.thp, amount(hero, d.amount));
-      if (d.k === 'move' && target !== hero) moveToward(hero, target, Math.min(d.feet, gap(hero, target)));
+      if (trigger === 'closed' && attacker){
+        const away = Math.sign(hero.x - attacker.x) || 1;
+        if (d.k === 'move') hero.x += away * (d.feet || 10);
+        if (d.k === 'push') attacker.x -= away * (d.feet || 10);
+      } else if (d.k === 'move' && target !== hero) moveToward(hero, target, Math.min(d.feet, gap(hero, target)));
       return incoming;
     }
     if (trigger === 'hit' && hero.uncanny && incoming >= 2){
@@ -581,6 +585,11 @@ function encounter(builds, monsters, roll, { legacy, lane, paid, formation, prep
           stats.fell++;
         }
       }
+    }
+    // a second foe closing in on a hero: its 'closed' reaction (a step away, or a shove back)
+    if (isFoe(who) && up(who)) for (const hero of heroes.filter(up)){
+      if (gap(hero, who) > 5 || Math.abs(hero.x - from) <= 5) continue;
+      if (foes.filter(f => up(f) && gap(hero, f) <= 5).length >= 2) reaction(hero, 'closed', who, hero);
     }
     for (const zone of zones()){
       if (zone.hero === who && zone.spell.n === 'Spirit Guardians'){

@@ -234,3 +234,22 @@ test('a Seepsight shot at a Seep creature adds its radiant light and takes a mar
   expect(r.marks).toBe(1);
   await expect(page.locator('#cardLayer .pop', { hasText:'radiant' }).first()).toBeVisible();
 });
+
+// ⚙ A second foe closing in (a 'closed' reaction): the bearer steps away to where fewer foes stand, provoking none
+test('when a second foe closes in, a step-away reaction takes the hero out of the crush', async ({ page }) => {
+  test.setTimeout(120_000);
+  await arena(page);
+  const ids = await page.evaluate(() => { const D = window.DreadDelve, h = D.newHero('Rogue'); Object.assign(h, { name:'Tamas', lvl:6, calling:'outrider' });
+    const t = D.applyCharacter(h); Object.assign(t, { floor:0, x:12, y:11 });
+    D.applyMechs(t, [...(t.mechs || []), { k:'reaction', trigger:'closed', does:{ k:'move', feet:15 }, src:'Cut and Run' }]);
+    const a = D.placeMonster('zombie', { floor:0, x:13, y:11 }), b = D.placeMonster('zombie', { floor:0, x:12, y:8 });
+    D.rollInitiative({ ids:[t.id, a.id, b.id] }); const c = D.get().combat; c.idx = c.order.indexOf(b.id);
+    return { t:t.id, a:a.id, b:b.id, hp:t.hp }; });
+  await expect.poll(() => page.evaluate(({ b }) => { const D = window.DreadDelve; return D.doMove(D.tokById(b), 12, 10, { trusted:true }); }, ids), { timeout:5000 }).toBe(true);
+  await expect.poll(() => page.evaluate(({ t }) => { const h = window.DreadDelve.tokById(t); return h.x !== 12 || h.y !== 11; }, ids), { timeout:8000 }).toBe(true);
+  await page.waitForTimeout(800);   // (the step's walk ends)
+  const r = await page.evaluate(({ t, hp }) => { const D = window.DreadDelve, h = D.tokById(t);
+    return { moved:true, hp:h.hp, hp0:hp, beside:D.get().tokens.filter(o => o.kind === 'monster' && !o.dead && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 1).length }; }, ids);
+  expect(r.beside).toBeLessThan(2);
+  expect(r.moved).toBe(true); expect(r.hp).toBe(r.hp0);   // (no opportunity attacks on the way out)
+});

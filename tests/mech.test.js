@@ -159,3 +159,10 @@ test('surrounded: two or more foes in reach (a crowd response)', () => {
   assert.equal(whenHolds('swarmed+bloodied', { surrounded:true, bloodied:false }), false);
   assert.equal(whenHolds('surrounded', {}), false);
 });
+
+test("a second foe closing in: the 'closed' reaction (a step away, or a shove)", () => {
+  const m = [{ k:'reaction', trigger:'closed', does:{ k:'move', feet:10 }, src:'Cut and Run' }];
+  assert.deepEqual(mechReaction(m, 'closed', {}), { does:{ k:'move', feet:10 }, src:'Cut and Run' });
+  assert.equal(mechReaction(m, 'hit', {}), null);
+  assert.equal(mechReaction([{ k:'reaction', trigger:'crowded', does:{ k:'push', feet:5 } }], 'closed', {})?.does.k, 'push');
+});

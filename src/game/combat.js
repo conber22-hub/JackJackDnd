@@ -2,7 +2,7 @@
 import { walk } from '../engine/tiles.js';
 import { buildFloor } from '../render/floors.js';
 import { state, ui, tokById, tokenAt, side, makeMonster, log, dreadLevel, isDM } from '../engine/state.js';
-import { freeTilesNear, randomRoomTile, updateVision, spotFor, seenNow } from '../engine/grid.js';
+import { freeTilesNear, randomRoomTile, updateVision, spotFor, seenNow, reach, pathTo } from '../engine/grid.js';
 import { BEST, hasTag, isHost } from '../data/bestiary.js';
 import { CONDITIONS } from '../data/dread.js';
 import { d, rollDice, avgDice, esc, cheb, pick, signed, bus } from '../util/core.js';
@@ -102,6 +102,39 @@ function react(r, bearer, { foe = null, fallen = null } = {}){
   return less;
 }
 import { alarmAt, garrisonCalm } from './garrison.js';
+
+/* ⚙ A second foe closes in (a reaction, trigger 'closed'): the bearer steps away (does { k:'move', feet }: to the square
+   in reach with the fewest foes beside it, provoking none of them) or shoves the newcomer back ({ k:'push', feet }) */
+const foesBeside = h => state.tokens.filter(o => !o.dead && o.floor === h.floor && side(o) !== side(h) && cheb(o.x, o.y, h.x, h.y) <= 1);
+bus.on('walked', ({ t, from }) => {
+  if (!state.combat.active || !t || t.dead) return;
+  for (const h of state.tokens){
+    if (h === t || h.dead || h.floor !== t.floor || side(h) === side(t) || !anyMechs(h)) continue;
+    if (cheb(h.x, h.y, t.x, t.y) > 1 || cheb(h.x, h.y, from.x, from.y) <= 1 || foesBeside(h).length < 2) continue;
+    const r = reactNow(h, 'closed', { foe:t }); if (r) setTimeout(() => closedIn(r, h, t), 350);
+  }
+});
+export function closedIn(r, h, foe){
+  const d = r.does || {}, sq = Math.max(1, Math.floor((+d.feet || 10) / 5)), f = state.floors[h.floor];
+  if (h.dead || !f) return;
+  if (d.k === 'push' && foe && !foe.dead){
+    const dx = Math.sign(foe.x - h.x), dy = Math.sign(foe.y - h.y); let to = null;
+    for (let i = sq; i >= 1 && !to; i--){ const x = foe.x + dx * i, y = foe.y + dy * i, path = [];
+      for (let k = 1; k <= i; k++) path.push({ x:foe.x + dx * k, y:foe.y + dy * k });
+      if (path.every(p => f.grid[p.y * f.W + p.x] > 0 && !tokenAt(h.floor, p.x, p.y))) to = { x, y, path }; }
+    if (to) doMove(foe, to.x, to.y, { path:to.path, trusted:true });
+  } else if (d.k === 'move'){
+    const R = reach(h.floor, h.x, h.y, sq, h.id), foes = foesBeside(h); let best = null;
+    for (const [i] of R.par){ const x = i % f.W, y = (i / f.W) | 0; if (tokenAt(h.floor, x, y) && !(x === h.x && y === h.y)) continue;
+      const n = state.tokens.filter(o => !o.dead && o.floor === h.floor && side(o) !== side(h) && cheb(o.x, o.y, x, y) <= 1).length;
+      const far = foes.reduce((s, o) => s + cheb(o.x, o.y, x, y), 0);
+      if (!best || n < best.n || (n === best.n && far > best.far)) best = { x, y, i, n, far }; }
+    if (best && (best.x !== h.x || best.y !== h.y)){ const moved = h.moved || 0;
+      doMove(h, best.x, best.y, { path:pathTo(R.par, f.W, best.i), trusted:true, skip:state.tokens.filter(o => side(o) !== side(h)).map(o => o.id), then:() => { h.moved = moved; } }); }
+  }
+  bus.emit('react', { t:h, src:r.src, k:d.k, n:0 });
+  log(`⚙ ${h.name}: ${r.src}.`);
+}
 
 export { currentTurn };
 

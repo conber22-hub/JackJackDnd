@@ -11,7 +11,7 @@ import { besideProp } from '../engine/objects.js';
 import { isTraveller, arrivalSpots } from '../engine/maps.js';
 import { TRAP_KINDS } from '../data/rooms.js';
 import { CONDITIONS, WHISPERS } from '../data/dread.js';
-import { d, clamp, cheb, esc, pick, rollDice } from '../util/core.js';
+import { d, clamp, cheb, esc, pick, rollDice, bus } from '../util/core.js';
 import { controls, camera, tween, focusTile, focusFloor, wx, wz } from '../render/scene.js';
 import { buildFloor, applyFloorLook, animateDoor } from '../render/floors.js';
 import { syncTokens, tokenViews, faceStep } from '../render/minis.js';
@@ -107,6 +107,7 @@ export function doMove(t, x, y, opts = {}){
   if (!t || t.dead || pausedMover(t.id) || (tokenViews.get(t.id)?.anim && !opts.delay)) return false;   // one walk at a time
   const f = state.floors[t.floor];
   const way = resolvePath(t, x, y, opts.path, opts);
+  const start0 = { x:t.x, y:t.y };
   if (!way) return false;
   let path = way.path;
   if (way.dash && !opts.cont) takeDash(t, true);
@@ -129,6 +130,7 @@ export function doMove(t, x, y, opts = {}){
     if (t.kind === 'pc' && f.mistWall?.includes(t.y * f.W + t.x) && t.lastMove) turnedBack(t);
     if (trapHit) triggerTrap(t, trapHit);
     if (snare) springSnare(t, snare);
+    if (state.combat.active && start0) bus.emit('walked', { t, from:start0 });   // (a second foe closing in: game/combat.js)
     if (oa) offerOpportunity(t, oa.by, rest, [...(opts.skip || []), oa.by]);
     if (ui.selected === t.id && !oa) showReach(t);
     changed();
