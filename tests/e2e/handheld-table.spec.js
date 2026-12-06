@@ -1,3 +1,4 @@
+import { expectEndTurnInView, watchCombatDice, expectCombatDiceInView } from './combat-layout.js';
 import { test, expect, preparePage, arena, expectPositions } from './helpers.js';
 
 // 🕹 The handheld at the table (ui/tablehh.js): a player's phone, seated at the DM's table, is the pocket console by
@@ -94,11 +95,14 @@ test('a seated player plays from the handheld: steps, the sheet, the menu, a str
     const logLen = await dm.evaluate(() => window.DreadDelve.get().log.length);
     await expect(p.locator('#tbFight')).toContainText('1 strike left');
     await expect(p.locator('#tbFight .wd-weap')).toContainText('to hit');   // (what she'd strike with, on the bar)
+    await expectEndTurnInView(p, '#tbFight', '[data-tb="endturn"]');
+    await watchCombatDice(p, '#tableHud', 'Ada');
     await expect(p.locator('#tbPrompt')).toContainText('Attack Zombie');
     await hold('a');   // (A: the choice of blow, each attack with its bonus, damage and reach; A again strikes)
     await expect(p.locator('#tbMenu')).toContainText('to hit');
     await hold('a');
     await expect.poll(() => dm.evaluate(n => window.DreadDelve.get().log.slice(n).some(l => /Ada/.test(typeof l === 'string' ? l : JSON.stringify(l))), logLen), { timeout:20_000 }).toBe(true);
+    await expectCombatDiceInView(p);
     // the turn's action is spent: A, straight away, doesn't throw the turn away; a moment later it ends it
     await expect(p.locator('#tbFight')).toContainText('struck');
     await expect(p.locator('#tbPrompt')).toContainText('End your turn');

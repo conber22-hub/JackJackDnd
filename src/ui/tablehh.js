@@ -401,13 +401,14 @@ export function renderHud(){
     // ⏳ the turn order as faces (ui/orderstrip.js); a monster's health isn't for the players to see
     const order = orderStrip({ order:state.combat.order, cur:cur?.id, me:t.id, round:state.combat.round || 1, act:'osTb', seeHp:o => o.kind !== 'monster', onFace:() => renderHud() });
     const tg = target(), i = attackFor(t, tg);
-    const body = myTurn()
+    const ownTurn = myTurn();
+    const body = ownTurn
       ? `<div class="wd-fl wd-turn"><b>Your turn</b>${pipsHtml(economy(t))}</div>
         <div class="wd-fl${tg?.maxHp ? ' wd-tgt' : ''}">${tg ? tg.maxHp ? `<div class="wd-tc" id="tbTarget"></div>${i < 0 ? ' <span class="muted">(out of reach)</span>' : ''}` : `🎯 <b>${esc(tg.name)}</b>${i < 0 ? ' <span class="muted">(out of reach)</span>' : ''}` : 'Nobody in sight'}</div>
-        ${tg && i >= 0 && strikesLeft(t) ? `<div class="wd-fl wd-weap">⚔ <b>${esc(t.attacks[i].n)}</b> ${signed(t.attacks[i].b)} to hit · ${esc(t.attacks[i].d)} ${esc(t.attacks[i].t || '')} · <span class="near">${esc(reachWords(t, tg, t.attacks[i]))}</span></div>${(e => e.text ? `<div class="wd-fl wd-edge">${esc(e.mark)} ${esc(e.text)}</div>` : '')(edgeOf(t, tg, t.attacks[i]))}` : ''}
-        <div class="wd-acts"><button class="wd-act" data-tb="x"><b>X</b> Actions</button><button class="wd-act" data-tb="y"><b>Y</b> Next target</button><button class="wd-act" data-tb="endturn">End turn</button></div>`
+        ${tg && i >= 0 && strikesLeft(t) ? `<div class="wd-fl wd-weap">⚔ <b>${esc(t.attacks[i].n)}</b> ${signed(t.attacks[i].b)} to hit · ${esc(t.attacks[i].d)} ${esc(t.attacks[i].t || '')} · <span class="near">${esc(reachWords(t, tg, t.attacks[i]))}</span></div>${(e => e.text ? `<div class="wd-fl wd-edge">${esc(e.mark)} ${esc(e.text)}</div>` : '')(edgeOf(t, tg, t.attacks[i]))}` : ''}`
       : `<div class="wd-fl">${cur ? `<span><b>${esc(cur.name)}</b>'s turn…</span>` : '…'}</div>${tg ? `<div class="wd-fl">🎯 ${esc(tg.name)}</div>` : ''}`;
-    put('tbFight', `<div class="wd-order">${order}</div>${body}`);
+    const acts = ownTurn ? `<div class="wd-acts"><button class="wd-act" data-tb="x"><b>X</b> Actions</button><button class="wd-act" data-tb="y"><b>Y</b> Next target</button><button class="wd-act" data-tb="endturn">End turn</button></div>` : '';
+    put('tbFight', `<div class="wd-fightinfo"><div class="wd-order">${order}</div>${body}</div>${acts}`);
     if (myTurn() && tg?.maxHp) showTarget(document.getElementById('tbTarget'), tg);   // 🎯 (Muse's ui/targetcard.js; only when its health is known here)
   }
   show('tbMenu', menu.open);

@@ -23,7 +23,7 @@ import { plankBridges } from '../engine/bridges.js';
 import { woodsBloom, bloomedTree } from '../engine/bloom-woods.js';
 import { orchardTrees, orchardTree } from '../engine/orchard.js';
 import { planDressing } from '../engine/terrain-dress.js';
-import { buildProp, buildBuilding, inBuilding, treeGeometry, treeMaterial, deadTreeGeometry, tuftGeometry, pebbleGeometry, boulderGeometry, cropGeometry, snowCapGeometry } from './props.js';
+import { buildProp, buildBuilding, buildingLandmark, inBuilding, treeGeometry, treeMaterial, deadTreeGeometry, tuftGeometry, pebbleGeometry, boulderGeometry, cropGeometry, snowCapGeometry, lowWoodGeometry } from './props.js';
 import { propSize, propAt } from '../data/props.js';
 
 // Paint the floor's stone with its theme's textures (cheap: textures are cached per theme).
@@ -99,7 +99,7 @@ const TREE_SWAY = { from:.3, top:2.3, amp:.16 }, DEAD_SWAY = { from:.4, top:2.1,
 /* The woods aren't all pines (ChatGPT's Barovia terrain pack, assets/terrain): here and there a windworn fir, a crooked
    oak, a stand of birches, brambles, a stump or a fallen log, and once in a long while a witch tree. [model, its share
    of the trees, does it stand tall (the far woods take only those), how the wind takes it, its tint]. A square keeps its pine
-   until the model has come, and on Low quality (phones). */
+   until the model has come. Low substitutes two procedural silhouettes and needs no GLB requests. */
 const WOODS_MIX = [
   ['svalich_black_fir', .07, true, { from:.3, top:2.7, amp:.16 }, [.42, .62, .42], 'hunger_taken_fir'], ['windworn_fir', .04, true, { from:.3, top:2.3, amp:.2 }, [.45, .62, .45], 'hunger_taken_fir'],
   ['crooked_oak', .035, true, { from:.8, top:2.8, amp:.07 }, [.62, .56, .5]], ['pale_birch_thicket', .03, true, { from:.4, top:2.4, amp:.14 }, [.72, .76, .64]],
@@ -116,8 +116,13 @@ const BLOOM_LOOK = {
 /* The variety for a tree (r: its own number 0–1; bloom: the floor's, 0–1; rb: the tree's own bloom number 0–1):
    → { geometry, material, id, bloomed } | null (a pine). Where the Bloom is in the woods some of the firs and the
    broadleaves are their bloomed twins, a few of the pines are Hunger-taken and moss spires stand among the trees. */
+const lowWoods = {};
+function lowWoodsVariety(r){
+  const id = r < .16 ? 'leaningFir' : r < .28 ? 'broadleaf' : null;
+  return id ? (lowWoods[id] ||= { id, ...lowWoodGeometry(id), material:swaying(treeMaterial, TREE_SWAY) }) : null;
+}
 function woodsVariety(r, tallOnly = false, bloom = 0, rb = 1){
-  if (gfx.quality === 'low') return null;
+  if (gfx.quality === 'low') return lowWoodsVariety(r);
   let row = null;
   for (const e of WOODS_MIX){ if ((r -= e[1]) >= 0) continue; row = e; break; }
   let id = row ? bloomedTree(row[0], row[5], rb, bloom) : bloom && rb < bloom * .14 ? 'hunger_taken_fir' : bloom && rb > 1 - bloom * .03 ? 'hunger_moss_spires' : null;
@@ -167,7 +172,7 @@ const BRIDGES = {
   foot:{ wide:2.5, tint:[.32, .25, .19] }, marsh:{ wide:2.5, tint:[.22, .21, .15] }, rope:{ wide:2.5, tint:[.3, .24, .18] },
 };
 const bridgeModel = (kind = 'timber') => instancedLoose(`assets/roads/bridge_${BRIDGES[kind] ? kind : 'timber'}_ew.glb`, null, (BRIDGES[kind] || BRIDGES.timber).tint, bridgeOnly);
-function capWithSnow(tm){ const caps = new THREE.InstancedMesh(snowCapGeometry(), swaying(treeMaterial, TREE_SWAY), tm.count); caps.instanceMatrix.array.set(tm.instanceMatrix.array); caps.receiveShadow = tm.receiveShadow; return caps; }
+function capWithSnow(tm, geometry = snowCapGeometry()){ const caps = new THREE.InstancedMesh(geometry, swaying(treeMaterial, TREE_SWAY), tm.count); caps.instanceMatrix.array.set(tm.instanceMatrix.array); caps.receiveShadow = tm.receiveShadow; return caps; }
 function groundMat(fv, kind){
   fv.mats.ground ||= {};
   if (!fv.mats.ground[kind]) fv.mats.ground[kind] = shared(new THREE.MeshStandardMaterial({ ...groundMaps(GROUND[kind]?.tex || kind, 1), roughness:.95, metalness:0 }));
@@ -367,6 +372,21 @@ export function buildFloor(L, opt = {}){
   wl.forEach((i, n) => { mat4.makeTranslation(wx(i % f.W), WALL_H + .03, wz((i / f.W) | 0)); cm.setMatrixAt(n, mat4); cm.setColorAt(n, col.copy(capc).multiplyScalar(.85 + hr(i, 207) * .25)); });
   if (cm.instanceColor) cm.instanceColor.needsUpdate = true;
   fv.built.add(cm);
+  // The Village of Barovia's actual tavern and church are playable cutaway rooms, not solid houses.
+  // Dress one existing visible façade tile per room; leave roofs off the playing area and doors untouched.
+  if (outdoor && !opt.walls && f.name === 'Village of Barovia'){
+    const marks = [['The tavern', 'tavernWindow', -1], ['The church on the rise', 'churchSteeple', 1]];
+    for (const [name, kind, face] of marks){
+      const r = f.rooms.find(r => r.name === name && !r.outdoor);
+      if (!r) continue;
+      const y = face < 0 ? r.y - 1 : r.y + r.h;
+      const door = f.doors.find(d => (d.i / f.W | 0) === y && d.i % f.W >= r.x && d.i % f.W < r.x + r.w);
+      if (!door) continue;
+      const x = door.i % f.W + 1, i = y * f.W + x;
+      if (x >= r.x + r.w || !masonry.has(i) || !wl.includes(i)) continue;
+      fv.built.add(buildingLandmark(kind, wx(x), wz(y), WALL_H, shadows));
+    }
+  }
   if (slant.length){
     const sm = new THREE.InstancedMesh(wedgeGeometry(WALL_H), fv.mats.wall, slant.length), sc = new THREE.InstancedMesh(wedgeGeometry(.06, 1.02), fv.mats.cap, slant.length);
     slant.forEach((i, n) => {
@@ -397,7 +417,7 @@ export function buildFloor(L, opt = {}){
   if (dead.length){
     const wt = woodsTree(false, snow), dm = new THREE.InstancedMesh(wt.geo, wt.mat, dead.length), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     dead.forEach((i, n) => { const s = .9 + hr(i, 12) * .6; ps.set(wx(i % f.W) + (hr(i, 2) - .5) * .4, 0, wz((i / f.W) | 0) + (hr(i, 3) - .5) * .4); q.setFromAxisAngle(up, hr(i, 4) * 6.28); sc.set(s, s, s); mat4.compose(ps, q, sc); dm.setMatrixAt(n, mat4); dm.setColorAt(n, col.setRGB(1, 1, 1).multiplyScalar(.75 + hr(i, 6) * .4)); });
-    if (dm.instanceColor) dm.instanceColor.needsUpdate = true; dm.castShadow = shadows; fv.built.add(dm);
+    if (dm.instanceColor) dm.instanceColor.needsUpdate = true; dm.castShadow = shadows; dm.userData.woodSnags = 1; fv.built.add(dm);
   }
   if (dead.length){ const ds = new Set(dead); for (let k = trees.length - 1; k >= 0; k--) if (ds.has(trees[k])) trees.splice(k, 1); }
   const moss = [];
@@ -407,6 +427,7 @@ export function buildFloor(L, opt = {}){
       mat4.compose(ps, q, sc); vm.setMatrixAt(n, mat4); vm.setColorAt(n, col.setRGB(1, 1, 1).multiplyScalar(.8 + hr(i, 6) * .35).lerp(SNOW, snow * .35));
       if (v.bloomed && hr(i, 20) < .6) moss.push([ps.x, ps.z, .35 + hr(i, 21) * .25, hr(i, 22)]); });
     if (vm.instanceColor) vm.instanceColor.needsUpdate = true; vm.castShadow = vm.receiveShadow = shadows; vm.userData.variety = v.id; fv.built.add(vm);
+    if (snow >= .4 && v.caps) fv.built.add(capWithSnow(vm, v.caps));
   }
   const mossMesh = mossAt(moss, shadows); if (mossMesh) fv.built.add(mossMesh);
   if (trees.length){
@@ -505,14 +526,15 @@ export function buildFloor(L, opt = {}){
         const vm = new THREE.InstancedMesh(v.geometry, v.material, list.length);
         list.forEach(([x, z, s2, a, d], n) => { ps.set(x, 0, z); q.setFromAxisAngle(up, a * 6.28); sc.set(s2 * .85, s2 * .85, s2 * .85); mat4.compose(ps, q, sc); vm.setMatrixAt(n, mat4);
           vm.setColorAt(n, col.setRGB(1, 1, 1).multiplyScalar((.7 + a * .35) * (d > 8 ? .8 : 1)).lerp(SNOW, snow * .35)); });
-        if (vm.instanceColor) vm.instanceColor.needsUpdate = true; vm.receiveShadow = shadows; fv.rock.add(vm);
+        if (vm.instanceColor) vm.instanceColor.needsUpdate = true; vm.receiveShadow = shadows; vm.userData.variety = v.id; fv.rock.add(vm);
+        if (snow >= .4 && v.caps) fv.rock.add(capWithSnow(vm, v.caps));
       }
       for (const [list, wt] of [[live, woodsTree(true, snow)], [dead, woodsTree(false, snow)]]){
         if (!list.length) continue;
         const tm = new THREE.InstancedMesh(wt.geo, wt.mat, list.length);
         list.forEach(([x, z, s2, a, d], n) => { ps.set(x, 0, z); q.setFromAxisAngle(up, a * 6.28); sc.set(s2, s2 * (.9 + a * .4), s2); mat4.compose(ps, q, sc); tm.setMatrixAt(n, mat4);
           tm.setColorAt(n, col.setRGB(1, 1, 1).lerp(tint, .15).multiplyScalar((.62 + a * .4) * (d > 8 ? .8 : 1))); });
-        if (tm.instanceColor) tm.instanceColor.needsUpdate = true; tm.receiveShadow = shadows; fv.rock.add(tm);
+        if (tm.instanceColor) tm.instanceColor.needsUpdate = true; tm.receiveShadow = shadows; tm.userData[list === dead ? 'woodSnags' : 'trees'] = 1; fv.rock.add(tm);
         if (snow >= .4 && wt.caps) fv.rock.add(capWithSnow(tm));
       }
     }
