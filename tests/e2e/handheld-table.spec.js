@@ -102,7 +102,12 @@ test('a seated player plays from the handheld: steps, the sheet, the menu, a str
     await expect(p.locator('#tbMenu')).toContainText('to hit');
     await hold('a');
     await expect.poll(() => dm.evaluate(n => window.DreadDelve.get().log.slice(n).some(l => /Ada/.test(typeof l === 'string' ? l : JSON.stringify(l))), logLen), { timeout:20_000 }).toBe(true);
+    // (rolls wait in the DM's outbox, game/outbox.js: the DM sends this one, so her phone shows its dice)
+    await expect.poll(() => dm.evaluate(() => window.DreadDelve.outbox.some(o => o.cat === 'rolls' && o.msg.c?.die && /^Ada/.test(o.msg.c.title || '')))).toBe(true);
+    await dm.evaluate(() => { const D = window.DreadDelve, o = D.outbox.filter(o => o.cat === 'rolls' && o.msg.c?.die && /^Ada/.test(o.msg.c.title || '')).at(-1); D.sendHeld(o.id); });
     await expectCombatDiceInView(p);
+    await p.evaluate(() => document.querySelectorAll('#cardLayer .pop').forEach(el => el.click()));   // (the card holds until tapped)
+    await expect(p.locator('#cardLayer .pop')).toHaveCount(0);
     // the turn's action is spent: A, straight away, doesn't throw the turn away; a moment later it ends it
     await expect(p.locator('#tbFight')).toContainText('struck');
     await expect(p.locator('#tbPrompt')).toContainText('End your turn');

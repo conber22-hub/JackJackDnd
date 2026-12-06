@@ -49,7 +49,7 @@ export { ui, tokById, BEST, reach, shiftFloor, whimRoll, whimStep, rollInitiativ
 import * as srd from './data/srd.js';
 import * as library from './game/library.js';
 export { srd, library };
-export { outbox } from './game/outbox.js';
+export { outbox, sendHeld } from './game/outbox.js';
 export { addCond, defencesOf, defend, saveRoll, timingFor, currentTurn } from './game/rules.js';
 export { exhaust } from './game/combat.js';
 export { setHour, valley, travel, makeCamp, arrive } from './game/overworld.js';
