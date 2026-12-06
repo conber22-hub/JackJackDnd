@@ -531,6 +531,62 @@ export function snowCapGeometry(){
   snowCapGeo = merged([painted(new THREE.ConeGeometry(.5, .74, 7), '#e4e8ec', m(1.06)), painted(new THREE.ConeGeometry(.39, .62, 7), '#e8ecf0', m(1.5)), painted(new THREE.ConeGeometry(.25, .56, 7), '#eef1f4', m(1.9))]);
   return snowCapGeo;
 }
+// A candle in one shutter and a belfry on one wall square: no new lights, collision or covered room tiles.
+const landmarkGeos = {};
+export function buildingLandmark(kind, x, z, wallH, shadows){
+  const g = new THREE.Group();
+  g.userData.landmark = kind;
+  const at = (bx, by, bz) => new THREE.Matrix4().makeTranslation(bx, by, bz);
+  if (kind === 'tavernWindow'){
+    const frame = landmarkGeos[kind] ||= merged([
+      painted(new THREE.BoxGeometry(.74, .56, .06), '#30221d', at(0, 0, 0)),
+      painted(new THREE.BoxGeometry(.068, .47, .025), '#48322a', at(0, .02, -.054)),
+      painted(new THREE.BoxGeometry(.76, .065, .17), '#44312b', at(0, -.25, -.018)),
+    ]);
+    g.add(new THREE.Mesh(frame, treeMaterial));
+    // Two panes share one warm candle glow; keep the one lit window by day as well as at night.
+    const glass = landmarkGeos.glass ||= merged([-.145, .145].map(dx =>
+      painted(new THREE.BoxGeometry(.215, .35, .035), '#ffd787', at(dx, .02, -.042))));
+    g.add(new THREE.Mesh(glass, mat('#fbc173', { e:'#ff9a31', ei:1.2 })));
+    for (const part of g.children) part.position.z = -.53;
+    g.position.set(x, wallH * .67, z);
+  } else {
+    const geometry = landmarkGeos[kind] ||= merged([
+      painted(new THREE.BoxGeometry(.86, .78, .85), '#635d65', at(0, .39, 0)),
+      painted(new THREE.BoxGeometry(.25, .40, .028), '#201d24', at(0, .47, .425)),
+      painted(new THREE.BoxGeometry(.25, .40, .028), '#201d24', at(0, .47, -.425)),
+      painted(new THREE.ConeGeometry(.65, 1.35, 4, 1, false, Math.PI / 4), '#383542', at(0, 1.43, 0)),
+      painted(new THREE.BoxGeometry(.045, .26, .045), '#4c3f3b', at(0, 2.20, 0)),
+      painted(new THREE.BoxGeometry(.21, .045, .045), '#4c3f3b', at(0, 2.24, 0)),
+    ]);
+    const steeple = new THREE.Mesh(geometry, treeMaterial);
+    steeple.castShadow = steeple.receiveShadow = shadows;
+    g.add(steeple);
+    g.position.set(x, wallH + .05, z);
+  }
+  return g;
+}
+// Low keeps the same forest positions as the base pine mesh. A windward lean uses the same triangles,
+// and two faceted crowns plus a five-sided trunk are slightly cheaper than the basic pine.
+let leaningFir, broadleaf;
+export function lowWoodGeometry(kind){
+  if (kind === 'leaningFir'){
+    if (!leaningFir){
+      const shear = new THREE.Matrix4().makeShear(0, 0, .28, 0, 0, 0);
+      leaningFir = { geometry:treeGeometry().clone().applyMatrix4(shear), caps:snowCapGeometry().clone().applyMatrix4(shear) };
+    }
+    return leaningFir;
+  }
+  if (!broadleaf){
+    const pose = (x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z);
+    broadleaf = { geometry:merged([
+      painted(new THREE.CylinderGeometry(.055, .13, 1.37, 5), '#544333', pose(0, .685, 0)),
+      painted(new THREE.IcosahedronGeometry(.61, 0), '#3e4e2a', pose(-.21, 1.38, 0, 1.04, .7, .91)),
+      painted(new THREE.IcosahedronGeometry(.52, 0), '#536238', pose(.20, 1.72, .06, .96, .75, .9)),
+    ]), caps:null };
+  }
+  return broadleaf;
+}
 // A dead tree for the woods (grey trunk, bare branches), and small ground clutter: grass tufts and stones.
 function merged(parts){
   const out = new THREE.BufferGeometry();
