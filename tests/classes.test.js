@@ -92,3 +92,10 @@ test('every class feature has full text; shared names and repeated upgrades reta
   assert.match(FEATURES['Epic Boon'], /another feat of your choice/);
   assert.deepEqual(JSON.parse(JSON.stringify(FEATURES)), FEATURES);
 });
+
+test('the Relicborn: the shard hardens the skin a little less than a Draconic sorcerer (−1 AC, half the extra HP)', () => {
+  const mk = calling => { const h = newHero('Sorcerer'); Object.assign(h, { lvl:6, sub:'Draconic Sorcery', calling }); h.armor = 'None'; return heroStats(h); };
+  const plain = mk(undefined), relic = mk('relicborn');
+  assert.equal(relic.ac, plain.ac - 1);
+  assert.equal(relic.hp, plain.hp - 3);
+});

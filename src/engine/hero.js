@@ -70,7 +70,8 @@ export function heroStats(h){
   if (armorName === 'None'){
     if (h.cls === 'Barbarian') ac = 10 + M('Dex') + M('Con');
     if (h.cls === 'Monk' && !g.shield) ac = 10 + M('Dex') + M('Wis');
-    if (sub === 'Draconic Sorcery') ac = Math.max(ac, 10 + M('Dex') + M('Cha'));
+    // (the Relicborn's shard hardens the skin a little less than a dragon's blood: Dot's balance round 3)
+    if (sub === 'Draconic Sorcery') ac = Math.max(ac, 10 + M('Dex') + M('Cha') - (h.calling === 'relicborn' ? 1 : 0));
     if (h.cls === 'Warlock' && h.invoc === 'Armor of Shadows') ac = Math.max(ac, 13 + M('Dex'));
   }
   if (g.shield && h.cls !== 'Monk') ac += 2;
@@ -81,7 +82,7 @@ export function heroStats(h){
   // hit points: max at level 1, then the fixed average
   let hp = C.hd + M('Con') + (L - 1) * (C.hd / 2 + 1 + M('Con'));
   if (h.sp === 'Dwarf') hp += L;
-  if (sub === 'Draconic Sorcery') hp += L;
+  if (sub === 'Draconic Sorcery') hp += h.calling === 'relicborn' ? Math.floor(L / 2) : L;
   for (const p of picks) if (p.feat === 'Other' && +p.hp > 0) hp += Math.min(3, +p.hp) * L;   // a written-in feat with hit points (like one that makes you tough)
   hp = Math.max(1, Math.floor(hp));
   // speed
