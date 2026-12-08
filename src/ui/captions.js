@@ -102,7 +102,8 @@ function place(){
   const fight = document.getElementById('wdFight');
   if (fight && !fight.classList.contains('hidden')){
     const r = fight.getBoundingClientRect();
-    if (r.width > 0){ el.style.left = `${r.left + r.width / 2}px`; el.style.transform = 'translateX(-50%)';
+    if (r.width > 0){ el.style.left = `${r.left + r.width / 2}px`; el.style.transform = 'translateX(-50%)'; el.style.maxWidth = `${Math.round(r.width)}px`;   // (Claude: no wider than the bar, so on a phone it stays on the screen, clear of the party's cards)
+      if (!watched && typeof ResizeObserver !== 'undefined'){ watched = new ResizeObserver(() => place()); watched.observe(fight); }   // (and it follows the bar as it grows or shrinks)
       el.style.bottom = `${window.innerHeight - r.top + 10}px`; el.style.alignItems = 'center'; return; }
   }
   // (Claude) above whatever sits along the bottom on the left: the dock, or a player's hero sheet on a phone at the table
@@ -112,11 +113,13 @@ function place(){
     const r = n.getBoundingClientRect();
     if (r.width > 0 && r.left < 200 && r.bottom > window.innerHeight - 90 && r.top < window.innerHeight - 40) top = Math.min(top, r.top);
   }
+  el.style.maxWidth = '';
   if (top < Infinity){
     el.style.left = '12px'; el.style.transform = 'none'; el.style.bottom = `${window.innerHeight - top + 10}px`;
     el.style.alignItems = 'flex-start'; return; }
   el.style.left = '12px'; el.style.transform = 'none'; el.style.bottom = '16px'; el.style.alignItems = 'flex-start';
 }
+let watched = null;
 // one line: on screen at full strength at once, holding about three seconds, then out and gone. It used to
 // fade in from opacity 0 on a CSS transition — but on this box the transition never advances (a diagnostic
 // read every live line at opacity 0 for twenty seconds, class "in" and all, while the phone's faster
