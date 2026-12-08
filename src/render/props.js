@@ -253,8 +253,12 @@ const BUILD = {
     box(g, .06, .02, .55, LIGHT, -.62, .565, .25).rotation.y = .3; box(g, .26, .02, .24, LIGHT, -.7, .565, -.08).rotation.y = .3;   // the peel, laid by
   },
   /* 🪤 The Saboteur's tripline: two short stakes driven in, a pale cord taut between them at the ankle (slack once sprung) */
-  tripwire(g){ for (const x of [-.42, .42]){ const s = cyl(g, .025, .03, .24, '#5a4630', x, .1, 0); s.rotation.z = x > 0 ? -.2 : .2; }
-    const c = cyl(g, .008, .008, .82, '#d8d0bc', 0, .13, 0, { r:.6 }); c.rotation.z = Math.PI / 2; },
+  // 🪤 a Saboteur's tripline: two stakes driven in at a lean, a pale cord between them at shin height, and the red
+  // rag knots that mark it for friends (Snare Wire's "visible tripline")
+  tripwire(g){ for (const x of [-.44, .44]){ const s = cyl(g, .03, .04, .36, '#5a4630', x, .16, 0); s.rotation.z = x > 0 ? -.22 : .22;
+      const cap = cyl(g, .045, .03, .04, '#3e3022', x * 1.08, .33, 0); cap.rotation.z = s.rotation.z; }
+    const c = cyl(g, .016, .016, .86, '#e8dfc6', 0, .2, 0, { r:.5 }); c.rotation.z = Math.PI / 2;
+    for (const x of [-.2, .06, .26]){ const k = box(g, .05, .09, .02, '#a3332b', x, .15, 0); k.rotation.z = (x * 7) % .5 - .25; } },
   /* 🪨 Dutcher's cairn: field stones stacked by many hands, the top one flat, a loaf of bread left on it */
   cairn(g){
     const tones = ['#5e5b55', '#53514c', '#68645c', '#4a4844', '#5a5850', '#706a60'], MOSS = '#3d4a2c', R = { r:1 };
