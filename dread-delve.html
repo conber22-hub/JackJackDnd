@@ -878,6 +878,19 @@ body.hh .wd-prompt{bottom:6px}
 body.hh .wd-act{font-size:12px;padding:5px 11px;gap:5px}
 body.hh .wd-fight{width:calc(100% - 10px);bottom:5px;padding:5px 8px;border-radius:11px;gap:3px}
 body.hh:not(.hh-subon) .wd-fight .os-nm,body.hh:not(.hh-subon) .wd-fight .os-next{display:none}body.hh:not(.hh-subon) .wd-fight .wd-order{margin-bottom:-2px}
+/* a phone on its side, in a fight: the bar in two columns (the order, your turn and its buttons on the left; who you're
+   going for, with what, on the right), so it takes half the height and the picture above it shows the fight */
+@media (orientation:landscape){
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:center}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-order{grid-column:1;grid-row:1;margin:0}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-turn{grid-column:1;grid-row:2;flex-wrap:nowrap;min-width:0;overflow:hidden}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-turn > b{display:none}body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-pips .pip{white-space:nowrap}body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-pips{flex-wrap:nowrap}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-acts{grid-column:1;grid-row:3;flex-wrap:nowrap}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-acts .wd-act{white-space:nowrap;padding:3px 7px}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-tgt{grid-column:2;grid-row:1}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-weap{grid-column:2;grid-row:2;min-width:0;line-height:1.25}
+  body.hh:not(.hh-subon) .wd-fight:has(.wd-acts) .wd-edge{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 body.hh:not(.hh-subon) .wd-tc{height:32px}body.hh:not(.hh-subon) .wd-tc .tc-card{padding:2px 8px;gap:7px}body.hh:not(.hh-subon) .wd-tc .tc-face{width:26px;height:26px}
 body.hh:not(.hh-subon) #levelUp .lu-face{width:48px;height:48px;margin:2px auto 0;border-width:2px}body.hh:not(.hh-subon) #levelUp .lu-face.init{font-size:24px}body.hh:not(.hh-subon) #levelUp .lu-name{font-size:15px}body.hh:not(.hh-subon) #levelUp .lu-body{padding:4px 10px}
 #yourTurn{transition:none}body.hh #yourTurn{left:var(--hh-scr-x,0);right:auto;width:var(--hh-scr-w,100%);top:calc(var(--hh-scr-y,0px) + 18%)}
