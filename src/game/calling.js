@@ -32,6 +32,7 @@ export function applyCalling(t, sheet){
   for (const r of t.resources || []){
     if (r.use === 'mech' || r.slot) continue;
     if (r.id === 'heroic' && r.n === 'Heroic Inspiration'){ r.dd = r.n; r.n = OUR_WORDS['Heroic Inspiration']; continue; }   // (the d20's own luck, in our words)
+    if (r.id === 'hd' && /^Hit Di/.test(r.n)){ r.dd = r.n; r.n = r.n.replace(/^Hit Dice?/, 'Rest dice'); continue; }   // (what a short rest spends to heal)
     const v = featureView(C.id, r.dd || r.n);
     if (v?.n && v.n !== (r.dd || r.n)){ r.dd ||= r.n; r.n = v.n; if (v.text) r.text = v.text; }
   }

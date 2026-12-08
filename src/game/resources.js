@@ -82,6 +82,7 @@ export function useFeature(t, id, target = t){
   }
   else if (r.use === 'mech'){   // ⚙ a Calling's (engine/mech.js, game/mechfx.js)
     if (t.dead){ toast(`${t.name} is down.`); return false; }
+    if (r.mech?.k === 'snare' && state.combat.active){ toast(`${r.n}: out of a fight. It takes ten minutes to rig.`); return false; }
     const got = runMech(t, r.mech || {}, target, heal); if (!got) return false; lines.push(...got);
   }
   else if (r.text) lines.push(esc(r.text));
@@ -111,7 +112,7 @@ export function shortRest(list = party()){
     else if (r.rest === 'short1') t.res[r.id] = Math.min(r.max, left(t, r.id) + 1);
   }
   for (const t of list){ if (t.ward?.max > 0) t.ward = { ...t.ward, now:t.ward.max, hit:false }; restTemp(t); }   // ⛨ whole again; ⚙ a Calling's after-rest temporary hit points
-  showCard({ kind:'', title:'A short rest', sub:'An hour', flair:'Bandages, a pipe, a whetstone. Nobody quite sleeps.', lines:['Short-rest features are back (one charge of the one-a-rest ones). Spend Hit Dice from each hero\'s card to heal.'] });
+  showCard({ kind:'', title:'A short rest', sub:'An hour', flair:'Bandages, a pipe, a whetstone. Nobody quite sleeps.', lines:[`Short-rest features are back (one charge of the one-a-rest ones). Spend ${(list || []).some(t => t.calling) ? 'rest dice' : 'Hit Dice'} from each hero\'s card to heal.`] });
   log('The party takes a short rest.'); changed();
 }
 export function longRest(list = party(), quiet = false){
