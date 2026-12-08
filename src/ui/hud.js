@@ -201,7 +201,7 @@ export function renderSel(){
     // the stat block's own words in the tip, for the parts the app leaves to the DM
     const spent = s => s.mon && s.recharge && t.spent?.[s.n];
     if (t.casts?.length) acts += t.casts.map((s, i) => `<button class="btn small ${spent(s) || !canCast(t, s.l, s.sn || s.n, s.again) ? 'off' : ''}" data-act="cast" data-i="${i}" title="${s.k === 'heal' ? 'Heal' : s.d ? `${esc(s.d)} ${esc(s.ty || '')}` : esc(s.cond || s.k)}${s.sv ? ` · DC ${s.dc} ${s.sv.toUpperCase()}` : ''}${s.rad ? ` · ${s.rad * 5} ft.` : ''}${s.note ? ` — ${esc(s.note)}` : ''}">${s.mon ? '🐉' : '✨'} ${esc(s.n)}${s.l ? ` <span class="muted">L${s.l}</span>` : ''}${s.recharge ? ` <span class="muted">${spent(s) ? 'spent' : `⟳${s.recharge}–6`}</span>` : ''}</button>`).join('');
-    acts += (t.resources || []).filter(r => !r.slot).map(r => `<button class="btn small ${left(t, r.id) ? '' : 'off'}" data-act="feat" data-k="${r.id}" title="${esc(r.text || '')}">${r.use === 'hitdie' ? '🎲' : '✦'} ${esc(r.id === 'hd' ? 'Hit Die' : r.n)} <span class="muted">${left(t, r.id)}/${r.max}</span></button>`).join('');
+    acts += (t.resources || []).filter(r => !r.slot).map(r => `<button class="btn small ${left(t, r.id) ? '' : 'off'}" data-act="feat" data-k="${r.id}" title="${esc(r.text || '')}">${r.use === 'hitdie' ? '🎲' : '✦'} ${esc(r.id === 'hd' ? (t.calling ? 'Rest die' : 'Hit Die') : r.n)} <span class="muted">${left(t, r.id)}/${r.max}</span></button>`).join('');
   }
   if (dm){
     acts += `<span style="display:inline-flex;gap:4px;align-items:center"><input class="txt num" id="hpAmt" type="number" value="5" min="0"><button class="btn small danger" data-act="dmg">− HP</button><button class="btn small" data-act="heal">+ HP</button></span>`;
@@ -250,7 +250,7 @@ export function renderSel(){
 // Spell slots as pips (the DM can nudge any resource up or down).
 export function resChips(t, dm){
   const rs = (t.resources || []).filter(r => r.slot || dm); if (!rs.length) return '';
-  return `<div class="res">${rs.map(r => `<span class="chip" title="${esc(r.n)}">${esc(r.slot ? (r.id === 'pact' ? `Pact L${r.slot}` : `L${r.slot}`) : r.id === 'hd' ? 'HD' : r.n)} ${r.slot || r.max <= 6 ? `<span class="pip">${'●'.repeat(left(t, r.id))}${'○'.repeat(Math.max(0, r.max - left(t, r.id)))}</span>` : `${left(t, r.id)}/${r.max}`}${dm ? ` <b data-act="resAdj" data-k="${r.id}" data-n="-1">−</b> <b data-act="resAdj" data-k="${r.id}" data-n="1">+</b>` : ''}</span>`).join('')}</div>`;
+  return `<div class="res">${rs.map(r => `<span class="chip" title="${esc(r.n)}">${esc(r.slot ? (r.id === 'pact' ? `Pact L${r.slot}` : `L${r.slot}`) : r.id === 'hd' ? (t.calling ? 'Rest' : 'HD') : r.n)} ${r.slot || r.max <= 6 ? `<span class="pip">${'●'.repeat(left(t, r.id))}${'○'.repeat(Math.max(0, r.max - left(t, r.id)))}</span>` : `${left(t, r.id)}/${r.max}`}${dm ? ` <b data-act="resAdj" data-k="${r.id}" data-n="-1">−</b> <b data-act="resAdj" data-k="${r.id}" data-n="1">+</b>` : ''}</span>`).join('')}</div>`;
 }
 function renderDoorCard(el){
   const dr = selectedDoor(); if (!dr){ ui.selDoor = null; el.classList.remove('show'); return; }
