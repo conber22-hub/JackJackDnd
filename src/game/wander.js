@@ -13,6 +13,7 @@
      · travel and rest from the menu; it saves in its own slot (game/session.js), never over the DM's campaign
    The run lives in state.campaign.wander, so it saves and loads with everything else. */
 import { heroLook } from '../engine/look.js';
+import { tokenFaceSVG } from '../engine/token-face.js';
 import { startOffset } from '../engine/wander-cam.js';
 import { classLine, spellReading, rulesMode } from './calling.js';
 import { deathSaveOpen } from '../ui/deathsave.js';
@@ -396,7 +397,7 @@ export function levelUpHero(sheet = null){
   const t = applyCharacter(next, { place:false }); if (t) t.hp = t.maxHp;
   // ✦ the fanfare (Muse's ui/levelup.js): the new level, the hit points climbing, and what it brings
   const gains = levelGains(s, next);
-  if (typeof document !== 'undefined') openLevelUp({ name:t.name, face:(() => { try { return faceOf(t); } catch { return null; } })(), from, to:next.lvl, hp:{ before:hpWas, after:t.maxHp }, gains });
+  if (typeof document !== 'undefined') openLevelUp({ name:t.name, face:(() => { try { return faceOf(t); } catch { return null; } })(), art:tokenFaceSVG(t), from, to:next.lvl, hp:{ before:hpWas, after:t.maxHp }, gains });
   else showCard({ kind:'', title:`${t.name} is level ${next.lvl}`, sub:classLine(t), lines:[`${t.maxHp} HP`] }, false);
   achieve({ t:'level', n:+next.lvl });
   log(`🗡 ${t.name} reaches level ${next.lvl}.`); syncTokens(); changed(); saveNow(); return true;

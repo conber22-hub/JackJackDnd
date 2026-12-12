@@ -11,6 +11,7 @@ import { syncTokens, tokenViews, actOn } from '../render/minis.js';
 import { burst, showReach, clearReach, flashArea } from '../render/effects.js';
 import { showCard, toast, banner, sendWhisper } from '../ui/hud.js';
 import { showDeathSave } from '../ui/deathsave.js';
+import { tokenFaceSVG } from '../engine/token-face.js';
 import { chorusSpeaks } from './rot.js';
 import { faceOf } from './night.js';
 import { WHISPERS } from '../data/dread.js';
@@ -59,7 +60,7 @@ function dyingCard(t, r, title, extra = [], moment = null){
   // filling; the turn waits for it (game/wander.js deathSaveOpen); anything else (a drop, a hit while down) a card
   if (moment && typeof document !== 'undefined'){
     let face = null; try { face = faceOf(t); } catch {}
-    showDeathSave({ name:t.name, face, before:moment.before, after:moment.after, d20:moment.d20, outcome:r.outcome, words,
+    showDeathSave({ name:t.name, face, art:face ? '' : tokenFaceSVG(t), before:moment.before, after:moment.after, d20:moment.d20, outcome:r.outcome, words,
       mine:t.id === ui.myToken || (!!ui.wander && t.id === state.campaign?.wander?.heroTok) });
   } else showCard({ kind:r.outcome === 'dead' ? 'miss' : r.outcome === 'rise' ? 'crit' : 'seep', title, flair:words, lines:extra }, false);
   log(`💀 ${t.name}: ${title}${r.rolled ? ` (d20 ${r.rolled})` : ''}.`);

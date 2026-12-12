@@ -4,6 +4,8 @@
    it's on, then goes on. It takes plain data (the shape is ChatGPT's fight-summary); Claude wires it in from
    finishFight, and opens the level-up screen after this one closes. A lost fight gets none of this. */
 import { esc } from '../util/core.js';
+import { tokById } from '../engine/state.js';
+import { tokenFaceSVG, nameFaceSVG } from '../engine/token-face.js';
 import { emblemSvg } from './emblems.js';
 import { sfx } from '../audio/sound.js';
 
@@ -37,6 +39,7 @@ function ensureStyle(){
 .vc-cards{display:flex;flex-direction:column;gap:8px;text-align:left}
 .vc-card{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:rgba(255,236,206,.03)}
 .vc-face{flex:0 0 auto;width:44px;height:44px;border-radius:8px;border:1px solid var(--gold-line);object-fit:cover;background:#1a1512}
+.vc-face.art,.vc-mvp .vc-face.art{overflow:hidden;padding:0}.vc-face.art svg{width:100%;height:100%;display:block}
 .vc-face.init{display:flex;align-items:center;justify-content:center;font-family:var(--regal);font-size:22px;color:#0b0d0a}
 .vc-card .vc-nm{font-family:var(--regal);font-size:15px}
 .vc-nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:3px}
@@ -77,10 +80,14 @@ function place(){
     Object.assign(el.style, { left:'50%', top:'50%', width:'min(420px, 94vw)', height:'min(520px, 88vh)', transform:'translate(-50%,-50%)' });
 }
 
+// 🎨 a hero with no picture gets their painted cameo: from the token when this screen has it, else from the name.
+const artFor = (id, name) => { try { const t = tokById(id); return t ? tokenFaceSVG(t) : nameFaceSVG(name, id); } catch { return ''; } };
 const faceHtml = (id, cls = 'vc-face') => {
   const url = cur.faces?.[id], name = cur.names?.[id] || 'Hero', initial = (name.trim()[0] || '?').toUpperCase();
   const colour = '#8a7a5a';
-  return url ? `<img class="${cls}" src="${esc(url)}" alt="">` : `<div class="${cls} init" style="background:${colour}">${esc(initial)}</div>`;
+  if (url) return `<img class="${cls}" src="${esc(url)}" alt="">`;
+  const art = artFor(id, name);
+  return art ? `<div class="${cls} art">${art}</div>` : `<div class="${cls} init" style="background:${colour}">${esc(initial)}</div>`;
 };
 const beats = () => BEATS.filter(b =>
   (b !== 'mvp' || cur.summary.mvp) && (b !== 'awards' || (cur.summary.awards || []).length) &&
