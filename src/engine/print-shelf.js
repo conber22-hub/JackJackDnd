@@ -1,0 +1,43 @@
+// 🖨 Everything Dread Delve prints for a real table, in one place (the Maps tab's print shelf), grouped by when and
+// where it is used: before Session 0, behind the DM's screen, on the table, in the players' hands. Each entry names
+// the button's action (ui/events.js), what it makes, roughly how much paper and where the same button also lives,
+// so a DM getting ready for game night can work down the list. printShelfHTML() draws it. Pure: strings only.
+const esc = s => String(s ?? '').replace(/[<>&"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;' }[c]));
+
+export const PRINT_SHELF = [
+  { g:'Before Session 0', items:[
+    { act:'printPrimer', label:'Player primer', about:'A trifold for each player: the castle on the cover, the Gaze, the Bloom and salt, staying alive, lines for their name', paper:'1 sheet each, both sides', home:'Maps tab' },
+    { act:'printSheet', label:'Every hero sheet', about:'Each hero on one page: portrait, scores in shields, hit point boxes, slot and use bubbles, Session 0 answers', paper:'1 page a hero', home:'Tokens tab' },
+    { act:'printValley', k:'players', label:'Players\' valley map', about:'Only where they have been, with a question mark down roads to places they have heard of', paper:'1 page', home:'Valley tab' },
+    { act:'printAll', label:'The whole DM guide', about:'Every session with its painted title card and cut-out handouts', paper:'a few pages a session', home:'Story tab' },
+  ] },
+  { g:'Behind your screen', items:[
+    { act:'printScreen', label:'DM\'s screen', about:'Conditions, the Gaze 1 to 10, DCs, cover and actions on your side; the castle on theirs', paper:'2 pages to glue and fold', home:'Maps tab' },
+    { act:'printTrackers', label:'Gaze and clocks', about:'Ten painted eyes to slide a coin along and seven dials to pencil in', paper:'1 page', home:'Story tab' },
+    { act:'printTables', label:'Whim Die and Shift table', about:'Every row with its painting and what it does in plain words', paper:'2 pages', home:'Gaze tab' },
+    { act:'printTraps', label:'Trap cards', about:'The tell and the trap sprung, the DCs and the words to read', paper:'2 pages', home:'Maps tab' },
+    { act:'printCards', label:'Creature cards', about:'Everyone on this floor with stats, attacks and wound boxes', paper:'4 to a page', home:'Tokens tab' },
+    { act:'printFaces', label:'DM face cards', about:'All eighteen faces: wants, fears, voice, if they die', paper:'5 pages', home:'Story tab' },
+    { act:'printValley', label:'The valley map', about:'Every place in ink on parchment, one page and a four-page poster', paper:'5 pages', home:'Valley tab' },
+  ] },
+  { g:'On the table', items:[
+    { act:'printMap', k:'all', label:'Battle map', about:'This floor at an inch to a square across Letter pages, no secrets on it', paper:'depends on the floor', home:'Maps tab' },
+    { act:'printMap', k:'seen', label:'What they\'ve seen', about:'Only the ground the party has explored', paper:'depends on the floor', home:'Maps tab' },
+    { act:'printMinis', label:'Paper minis', about:'Fold-over standees for every hero and each creature on this floor', paper:'a few pages', home:'Tokens tab' },
+    { act:'printTokens', label:'Rings and tents', about:'Condition rings for the bases and initiative tents', paper:'a few pages', home:'Tokens tab' },
+    { act:'printRoadDeck', label:'Road deck', about:'Every road event as a playing card, with a page of backs', paper:'5 pages', home:'Valley tab' },
+    { act:'printFortune', label:'The fortune', about:'Five fold-over cards and slips with what each one said', paper:'2 pages', home:'Night tab' },
+  ] },
+  { g:'In the players\' hands', items:[
+    { act:'printSpells', label:'Spell cards', about:'Every spell a hero has, with their save DC and attack', paper:'4 to a page', home:'Tokens tab' },
+    { act:'printItems', label:'Treasure cards', about:'Every magic item the party carries, painted, with charge bubbles', paper:'4 to a page', home:'Tokens tab' },
+    { act:'printItems', k:'relics', label:'Relic cards', about:'The six arms against the Undertow, on velvet', paper:'2 pages', home:'Story tab' },
+  ] },
+];
+export const shelfCount = () => PRINT_SHELF.reduce((n, g) => n + g.items.length, 0);
+
+export function printShelfHTML(){
+  const groups = PRINT_SHELF.map(g => `<div class="shelf-g"><b>${esc(g.g)}</b>${g.items.map(it =>
+    `<div class="shelf-row"><button class="btn small" data-act="${it.act}"${it.k ? ` data-k="${esc(it.k)}"` : ''} title="${esc(it.about)}. Also on the ${esc(it.home)}">${esc(it.label)}</button><span class="muted">${esc(it.about)} · ${esc(it.paper)}</span></div>`).join('')}</div>`).join('');
+  return `<details class="shelf"><summary>Everything to print for game night (${shelfCount()})</summary>${groups}</details>`;
+}
