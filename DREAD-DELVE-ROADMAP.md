@@ -20,6 +20,7 @@ When you start a Claude Code session, say: *"Read DREAD-DELVE-ROADMAP.md, then h
 
 Dread Delve grows out of D&D into its own game, made in memory of Chance ("Dutcher", the Dutch Oven), who loved Halo and history. The story stays; the d20 core stays; what a hero is built from becomes our own. The design is in `docs/homebrew/callings.md`.
 
+- Turns and lids, painted: a start or end of turn card with a save shows that save's seal (kept or broken), and a monster's shows its plate; opening, forcing or smashing something open shows the hands on it even when nothing is inside.
 - Their map on the TV: the Night tab has "🗺 Show their map of this floor", which puts the party's own chart of the floor the DM is looking at (only what they have seen) full screen on the table screen, inked on parchment.
 - The map as you drew it: the first time the party goes down from a floor (outside a fight, not on the road), everyone gets a card with the chart someone kept of it on the way through: only the ground they saw, with corridors trailing off into the unknown where they never looked, and the stairs only if they found them. The floor remembers it was charted, so it comes once.
 - Imported maps, inked: the "Map imported" card shows the floor as an old cartographer's chart, with pale squared ground, cross-hatched rock, stairs marked, a compass rose and a cartouche with its name (engine/plan-art.js, packed into the card as four cells a hex character). The TV's introductions now sit on the gilt narration frame too.

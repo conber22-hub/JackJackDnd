@@ -295,8 +295,13 @@ export function nextTurn(){
 }
 // The saves and run-outs of a turn's start or end (rules.js condPhase), on one card.
 function turnCard(t, phase){
+  const rep = (t?.conds || []).find(c => c.rep?.phase === phase && !t.dead);   // the save it will roll, if any (for the emblem)
   const lines = condPhase(t, phase);
-  if (lines.length) showCard({ kind:'', title:`${phase === 'end' ? 'End' : 'Start'} of ${t.name}'s turn`, lines });
+  if (!lines.length) return;
+  const ab = rep && String(rep.rep.save || '').slice(0, 3), Ab = ab ? ab[0].toUpperCase() + ab.slice(1).toLowerCase() : '';
+  const art = Ab ? { check:{ id:`save:${Ab}`, ok:!(t.conds || []).some(c => c.n === rep.n) } }   // 🛡 the warded seal of the save, won or lost
+    : t.kind === 'monster' && BEST[t.bid] ? { creature:plateFor(BEST[t.bid], t) } : {};
+  showCard({ kind:'', ...art, title:`${phase === 'end' ? 'End' : 'Start'} of ${t.name}'s turn`, lines });
 }
 export function startTurn(){
   dismissSummons();   // ⚙ a summon's minute (game/mechfx.js)

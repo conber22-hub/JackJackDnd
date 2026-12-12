@@ -42,10 +42,11 @@ export function reveal(actor, p, how){
   if (p.searched || !(SEARCHABLE.has(p.k) || p.contents)) return;
   p.searched = true;
   const what = p.contents || rollLoot(p.k), name = propName(p);
+  const obj = { a:how.startsWith('smash') ? 'smash' : how.startsWith('force') ? 'force' : 'lid', m:p.m, ok:true };   // ✋ the hands on it, painted
   if (what.startsWith('DM:')){
-    showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:'Something about it is not right…' });
+    showCard({ kind:'', obj, title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:'Something about it is not right…' });
     showCard({ kind:'seep', title:`For you: the ${name}`, sub:'only you see this', lines:[esc(what.slice(3).trim())] }, false);
-  } else { p.found = what; const find = findKinds(what); showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:what, ...(find.length ? { find } : {}) }); }   // 💰 painted on the table
+  } else { p.found = what; const find = findKinds(what); showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:what, ...(find.length ? { find } : { obj }) }); }   // 💰 painted on the table
   log(`${actor?.name || 'Someone'} ${how} the ${name}: ${what}`, what.startsWith('DM:'));
 }
 function revealStash(actor, p, how){
