@@ -29,6 +29,8 @@ import { bondRows } from '../engine/bonds.js';
 import { priceBoardPage, PRICE_CSS } from '../engine/price-board.js';
 import { ledgerDoc, LEDGER_CSS } from '../engine/session-ledger.js';
 import { slipsPage, slipLines, SLIP_CSS } from '../engine/whisper-slips.js';
+import { dinnerPages, DINNER_CSS } from '../engine/dinner-print.js';
+import { dinnerCourses } from '../engine/bonds.js';
 import { improvPages, npcTables, IMPROV_CSS } from '../engine/improv-print.js';
 import * as NPC_STARTER from '../data/npc-starter.js';
 import { TRAP_KINDS } from '../data/rooms.js';
@@ -236,4 +238,14 @@ export function printSlips(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the slips.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Whispers and omens</title><style>${SLIP_CSS}</style></head><body>${slipsPage(slipLines(NIGHT, state.campaign?.clocks || {}))}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 700);
+}
+
+// The Count's table for session 11 (engine/dinner-print.js): a place card for each hero, Ireena and the empty chair,
+// and a silver cover for each hero with their smell of home under it.
+export function printDinner(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the dinner cards.'); return; }
+  const pcs = (state.tokens || []).filter(t => t.kind === 'pc').map(t => t.name);
+  const body = dinnerPages({ heroes:pcs, courses:dinnerCourses(pcs, state.campaign?.bonds || {}) });
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Count's table</title><style>${DINNER_CSS}</style></head><body>${body}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
 }

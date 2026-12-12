@@ -611,7 +611,8 @@ function bondsDesk(C, n){
     const courses = dinnerCourses(pcs, B);
     return `<div class="card"><div class="hd"><span class="nm">🍷 Under the silver covers</span></div>${courses.length
       ? courses.map(c => `<div class="trait"><b>${esc(c.name)}.</b> ${esc(c.home)}</div>`).join('')
-      : '<div class="muted">No smells of home written down. Ask each player now, quietly, before the first cover comes up.</div>'}</div>`;
+      : '<div class="muted">No smells of home written down. Ask each player now, quietly, before the first cover comes up.</div>'}
+      <div class="row"><button class="btn small" data-act="printDinner" title="Place cards to fold into tents for each hero, Ireena and the empty chair, and a silver cover for each hero's plate with their smell of home on the back">🖨 Place cards and covers</button></div></div>`;
   }
   if (n !== 0 && !wrote) return '';
   if (!rows.length) return `<div class="muted">🤝 Bonds: put the heroes on the table and their rows appear here to fill in.</div>`;

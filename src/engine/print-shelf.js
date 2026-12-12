@@ -25,6 +25,7 @@ export const PRINT_SHELF = [
     { act:'printValley', label:'The valley map', about:'Every place in ink on parchment, one page and a four-page poster', paper:'5 pages', home:'Valley tab' },
   ] },
   { g:'On the table', items:[
+    { act:'printDinner', label:'The Count\'s table', about:'For session 11: place cards to fold for each hero, Ireena and the empty chair, and silver covers with each smell of home underneath', paper:'2 or 3 pages', home:'Story tab, session 11' },
     { act:'printMap', k:'all', label:'Battle map', about:'This floor at an inch to a square across Letter pages, no secrets on it', paper:'depends on the floor', home:'Maps tab' },
     { act:'printMap', k:'seen', label:'What they\'ve seen', about:'Only the ground the party has explored', paper:'depends on the floor', home:'Maps tab' },
     { act:'printMinis', label:'Paper minis', about:'Fold-over standees for every hero and each creature on this floor', paper:'a few pages', home:'Tokens tab' },
