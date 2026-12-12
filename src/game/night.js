@@ -10,6 +10,7 @@ import { tonightMessage } from '../engine/tonight-art.js';
 import { crierMessage } from '../engine/crier-print.js';
 import { dinnerMessage } from '../engine/dinner-tv.js';
 import { beaconMessage } from '../engine/beacon-art.js';
+import { lakeMessage } from '../engine/lake-art.js';
 import { dinnerCourses } from '../engine/bonds.js';
 import { crierInputs } from './standees.js';
 import { SESSIONS } from '../data/campaign.js';
@@ -110,6 +111,8 @@ export function showDinner(name = ''){
 }
 // 🔥 Argynvostholt's beacon on the TV (session 16): dark on its ridge, burning, or seen from the lake (engine/beacon-art.js)
 export function showBeacon(view = 'dark'){ over(beaconMessage(view, state.dread || 1)); if (view === 'lit') log('🔥 The beacon of Argynvostholt is lit.', true); }
+// 🌊 Lake Zarovich on the TV (sessions 18 and 19): still, breathing in, or turning over (engine/lake-art.js)
+export function showLake(view = 'still'){ over(lakeMessage(view, state.dread || 1)); if (view === 'turns') log('🌊 The water of Lake Zarovich turns over.', true); }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
 export function showJoin(){ if (!net.code){ toast('Open the table first (Table tab).'); return; } over({ t:'joinCard', code:net.code, url:inviteLink() }); }

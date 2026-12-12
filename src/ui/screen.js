@@ -34,6 +34,7 @@ import { tonightSVG } from '../engine/tonight-art.js';
 import { crierTVSVG } from '../engine/crier-print.js';
 import { dinnerSVG } from '../engine/dinner-tv.js';
 import { beaconSVG } from '../engine/beacon-art.js';
+import { lakeSVG } from '../engine/lake-art.js';
 import { valleyPosterSVG, roadSub } from '../engine/valley-print.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
@@ -191,6 +192,9 @@ export function screenMsg(m){
       show(`<div class="sc-chart">${tonightSVG(s, m, { w:1600 })}</div>`);
       return true;
     }
+    case 'lake':   // 🌊 Lake Zarovich, still, breathing in, or turning over (game/night.js showLake)
+      show(`<div class="sc-chart">${lakeSVG(m, { w:1600 })}</div>`);
+      return true;
     case 'beacon':   // 🔥 Argynvostholt's beacon, dark, burning, or seen from the lake (game/night.js showBeacon)
       show(`<div class="sc-chart">${beaconSVG(m, { w:1600 })}</div>`);
       return true;

@@ -591,7 +591,7 @@ function storyTab(){
     <div class="trait"><b>Clocks (suggested).</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'} ${Object.keys(s.tick || {}).length ? `<button class="btn small" data-act="sessTicks" data-k="${s.n}">Apply</button>` : ''}</div>
     <div class="trait"><b>End on.</b> ${esc(s.ending)} <button class="btn small" data-act="readEnd" data-k="${s.n}">📜 Read</button></div>
     <div class="trait"><b>Level.</b> ${esc(s.levelUp)}</div>
-    ${bondsDesk(C, s.n)}${beaconDesk(s.n)}${safetyDesk(C, s.n)}
+    ${bondsDesk(C, s.n)}${beaconDesk(s.n)}${lakeDesk(s.n)}${safetyDesk(C, s.n)}
     <textarea class="txt" placeholder="Session notes — what changed, who saw them, what the Count now knows…" data-edit="sessNotes" data-k="${s.n}">${esc(C.notes[s.n] || '')}</textarea>
     <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button><button class="btn small" data-act="printLedger" data-id="${s.n}" title="One page to fill in by hand while this session is played: who came, where the Gaze began and ended, the clocks to pencil in, faces met, places gone, and a line of last time for next week">🖨 Night's ledger</button></div>
     ${handoutsFor(s.n).length ? `<div class="row"><button class="btn small" data-act="printHandouts" data-id="${s.n}" title="This session's handouts alone, one to a landscape page with nothing of yours on it, to pass across the table">🖨 Handouts for the players</button><button class="btn small" data-act="printHandouts" data-k="sofar" data-id="${s.n}" title="Every handout from Session 0 up to this one">🖨 Every handout so far</button></div>` : ''}
@@ -640,6 +640,13 @@ function beaconDesk(n){
   if (n !== 16) return '';
   return `<div class="card"><div class="hd"><span class="nm">🔥 The beacon</span></div><div class="muted">On the TV when the moment comes: the cage dark on its ridge, the fire that burns wet, and the whole valley seeing it from the lake.</div>
     <div class="row"><button class="btn small" data-act="ntBeacon" data-k="dark" title="The burned hall on its ridge in falling snow, the iron cage at the top of the tower empty and black">📺 The beacon is dark</button><button class="btn small" data-act="ntBeacon" data-k="lit" title="The cage blazing white-gold and blue, the snow turning to sparks in the light, a beam thrown out over the valley. Logged">📺 The beacon burns</button><button class="btn small" data-act="ntBeacon" data-k="afar" title="From the lake shore: the beacon a star on the far ridge, its light laid across the water, the castle far off (its eye open from Gaze 6)">📺 Seen across the valley</button></div></div>`;
+}
+
+// Sessions 18 and 19's lake, for the TV: the night the water turns over (engine/lake-art.js)
+function lakeDesk(n){
+  if (n !== 18 && n !== 19) return '';
+  return `<div class="card"><div class="hd"><span class="nm">🌊 The lake</span></div><div class="muted">Lake Zarovich on the TV: so still it holds the sky, then something breathing in far out, then the water turning over.</div>
+    <div class="row"><button class="btn small" data-act="ntLake" data-k="still" title="The lake holding the whole sky: stars, the castle on its pillar, Vallaki's lights, all again upside down in the water">📺 The lake holds the sky</button><button class="btn small" data-act="ntLake" data-k="breath" title="Far out, the reflected stars go out in a ring and come back crooked, as if something very large has breathed in">📺 Something breathes in</button><button class="btn small" data-act="ntLake" data-k="turns" title="A great slow spiral opening in the middle of the lake, mist off its lip, a cold green light from very far down. Logged">📺 The water turns over</button></div></div>`;
 }
 
 function bondsDesk(C, n){
