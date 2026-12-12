@@ -59,6 +59,7 @@ import { downtimeSVG, DOWNTIME_KINDS } from '../engine/downtime-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
 import { sigilSVG } from '../engine/spell-sigil.js';
+import { talkSVG, TALK_WAYS } from '../engine/talk-art.js';
 import { SESSIONS, CLOCKS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -119,6 +120,7 @@ export function cardPoster(c, w = 960){
     : c.wagon && typeof c.wagon === 'object' ? wagonSVG(c.wagon.p || {}, { dmg:+c.wagon.d || 0, event:String(c.wagon.e || ''), seed:7 }, { w })   // 🛞 the wagon, and trouble on the road
     : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : ''), mode:['long', 'short'].includes(c.rest.m) ? c.rest.m : 'night' }, { w })   // 🌙 the night's rest
     : c.puzzle && typeof c.puzzle === 'object' && c.puzzle.kind ? puzzleArtSVG(c.puzzle, { w, tap:false })   // 🧩 a puzzle, as it stood when it gave
+    : c.talk && typeof c.talk === 'object' && TALK_WAYS.includes(c.talk.a) ? talkSVG({ a:c.talk.a, ok:!!c.talk.ok, folk:c.talk.f && typeof c.talk.f === 'object' ? c.talk.f : null, now:String(c.talk.now || '') }, { w })   // 🗣 a word with one of the folk
     : typeof c.roadev === 'string' && ROAD_EVENT_ART.includes(c.roadev) ? roadEventSVG(c.roadev, { w })   // 🧭 what the road shows
     : typeof c.site === 'string' && TRAIL_SITE_ART.includes(c.site) ? trailSiteSVG(c.site, { w })   // 🍂 a side road's place
     : c.horror && typeof c.horror === 'object' && HORROR_ART_IDS.includes(c.horror.id) ? horrorSVG(c.horror.id, c.horror.b, { w })   // 🕯 a roadside horror: the approach, the reveal

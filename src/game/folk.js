@@ -163,6 +163,7 @@ setInterval(() => {
 const today = () => state.campaign?.valley?.day ?? 1;
 const speaker = () => { const sel = ui.selected && state.tokens.find(t => t.id === ui.selected && t.kind === 'pc'); return sel || state.tokens.find(t => t.kind === 'pc' && t.floor === ui.floor && !t.dead); };
 const APPROACH = { persuade:'🗣 Persuade', deceive:'🎭 Deceive', intimidate:'😠 Intimidate', bribe:'🪙 Bribe (5 gp)', perform:'🎻 Perform', insight:'🔍 Read them' };
+const faceOf = p => ({ r:p.role, n:p.name || '', s:p.id });   // what their painted face is drawn from (engine/folk-face.js)
 const FEEL = { friendly:'friendly 🙂', indifferent:'indifferent 😐', hostile:'hostile 😠', terrified:'terrified 😨' };
 function talkRow(p){
   p.day = today(); const feel = attitudeOf(p, { gaze:state.dread || 1 }), mem = recall(p).slice(-2);
@@ -174,13 +175,13 @@ export function influenceFolk(L, id, approach){
   const hero = who.charId ? state.characters?.[who.charId] : null;
   p.day = today();
   const offer = approach === 'bribe' ? 5 : 0;
-  if (offer && hero){ const paid = spendCoins(hero.coins || {}, offer); if (!paid){ showCard({ kind:'miss', title:`${who.name} can't pay`, sub:'5 gp' }, false); return; } hero.coins = paid; }
+  if (offer && hero){ const paid = spendCoins(hero.coins || {}, offer); if (!paid){ showCard({ kind:'miss', title:`${who.name} can't pay`, sub:'5 gp', talk:{ a:'broke', f:faceOf(p) } }, false); return; } hero.coins = paid; }
   const out = influence(p, { approach, hero:hero || { mods:{ cha:2, wis:1 } }, offer, rng:Math.random, gaze:state.dread || 1 });
   Object.assign(p, { memories:out.person.memories });
   if (out.cost?.witness) witnessed(L, { kind:'intimidation', x:p.x, y:p.y });
   const feel = attitudeOf(p, { gaze:state.dread || 1 });
   const lines = [out.roll ? `${who.name}: ${out.roll.raw} + ${out.roll.bonus} = <b>${out.roll.total}</b> against DC ${out.dc}` : '', esc(out.text), `Now: ${FEEL[feel] || feel}`].filter(Boolean);
-  showCard({ kind:out.ok ? 'good' : 'miss', title:`${APPROACH[approach]} · ${p.name || p.role}`, sub:who.name, lines, cat:'rolls' });
+  showCard({ kind:out.ok ? 'good' : 'miss', title:`${APPROACH[approach]} · ${p.name || p.role}`, sub:who.name, lines, cat:'rolls', talk:{ a:approach, ok:!!out.ok, f:faceOf(p), now:feel } });
   log(`🗣 ${who.name} tries to ${approach} ${p.name || p.role}: ${out.ok ? 'it works' : 'no good'} (now ${feel}).`);
 }
 
