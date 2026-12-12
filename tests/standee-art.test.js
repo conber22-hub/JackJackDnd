@@ -53,5 +53,5 @@ test('the Tokens tab has the button and it prints', () => {
   assert.match(panels, /data-act="printMinis"[^>]*>🖨 Print paper minis</);
   const events = fs.readFileSync(new URL('../src/ui/events.js', import.meta.url), 'utf8');
   assert.match(events, /case 'printMinis': printStandees\(\); break;/);
-  assert.match(events, /import \{ printStandees \} from '\.\.\/game\/standees\.js';/);
+  assert.match(events, /import \{ printStandees[^}]*\} from '\.\.\/game\/standees\.js';/);
 });
