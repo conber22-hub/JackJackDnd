@@ -2,6 +2,7 @@
 import { walk } from '../engine/tiles.js';
 import { blowKind } from '../engine/blow-art.js';
 import { seepSeed } from '../engine/seep-art.js';
+import { plateFor } from '../engine/monster-moment.js';
 import { buildFloor } from '../render/floors.js';
 import { state, ui, tokById, tokenAt, side, makeMonster, log, dreadLevel, isDM } from '../engine/state.js';
 import { freeTilesNear, randomRoomTile, updateVision, spotFor, seenNow, reach, pathTo } from '../engine/grid.js';
@@ -509,7 +510,7 @@ export function applyDamage(t, n, type = '', by = null, defended = false){
   if (t.hp > 0 && !t.flags.bloodied && t.hp <= t.maxHp / 2){
     t.flags.bloodied = true; crossed = true;
     const hooks = BEST[t.bid]?.hooks?.onBloodied;
-    if (hooks){ showCard({ kind:'seep', title:`${t.name} is bloodied`, flair:'Something changes in the way it holds itself.' }); for (const fx of hooks) runFx(t, fx); }
+    if (hooks){ showCard({ kind:'seep', creature:plateFor(BEST[t.bid], t), cm:'bloodied', title:`${t.name} is bloodied`, flair:'Something changes in the way it holds itself.' }); for (const fx of hooks) runFx(t, fx); }
   }
   // ⚙ a Calling's: held at 1 hit point (the Hollowed's packed wound), once a rest — not against a blow that kills outright
   if (t.hp <= 0 && t.kind !== 'monster' && n - before < (t.maxHp || 1)){ const r = autoLeft(t, 'holdAtOne');
@@ -852,14 +853,14 @@ export function payLegend(t, i){
 }
 export function useLegendary(t, i){
   const act = legendOf(t)?.legendary?.acts[i]; if (!act || act.atk != null || !payLegend(t, i)) return;
-  showCard({ kind:'', title:`${t.name}: ${act.n}`, sub:`Legendary action${act.cost > 1 ? ` (costs ${act.cost})` : ''} · ${t.legend} left`, flair:act.f || '' });
+  showCard({ kind:'', creature:plateFor(BEST[t.bid], t), cm:'legend', title:`${t.name}: ${act.n}`, sub:`Legendary action${act.cost > 1 ? ` (costs ${act.cost})` : ''} · ${t.legend} left`, flair:act.f || '' });
   if (act.fx && act.fx !== 'note') runFx(t, act.fx);
   log(`${t.name} — legendary: ${act.n}.`); changed();
 }
 export function useResistance(t){
   if (resistLeft(t) <= 0){ toast(`${t.name} has no Legendary Resistance left today.`); return; }
   t.lres = resistLeft(t) - 1;
-  showCard({ kind:'', title:`${t.name} refuses to fail`, sub:`Legendary Resistance · ${t.lres} left today`, flair:'The spell takes hold — and then simply doesn\'t.' });
+  showCard({ kind:'', creature:plateFor(BEST[t.bid], t), cm:'resist', title:`${t.name} refuses to fail`, sub:`Legendary Resistance · ${t.lres} left today`, flair:'The spell takes hold — and then simply doesn\'t.' });
   log(`${t.name} uses Legendary Resistance.`); changed();
 }
 // The creature whose lair this is, if it is in the current fight and its lair hasn't acted this round.
@@ -871,14 +872,14 @@ export function lairAction(){
   const t = lairCreature(); if (!t) return;
   const list = legendOf(t).lair, opts = list.filter(a => a.n !== state.combat.lairLast), act = pick(opts.length ? opts : list);
   state.combat.lairRound = state.combat.round; state.combat.lairLast = act.n;
-  showCard({ kind:'seep', title:`Initiative 20 — ${act.n}`, sub:`${t.name}'s lair`, flair:act.f || '' });
+  showCard({ kind:'seep', creature:plateFor(BEST[t.bid], t), cm:'lair', title:`Initiative 20 — ${act.n}`, sub:`${t.name}'s lair`, flair:act.f || '' });
   if (act.fx && act.fx !== 'note') runFx({ ...t, name:`${t.name}'s lair` }, act.fx);
   log(`🏰 Lair action: ${act.n}.`); changed();
 }
 
 export function useSpecial(t, s){
   if (/toll|bell/i.test(s.n) || s.fx === 'dread+1') sfx('toll');
-  if (s.f) showCard({ kind:'seep', title:`${t.name}: ${s.n}`, flair:s.f });
+  if (s.f) showCard({ kind:'seep', ...(t.kind === 'monster' ? { creature:plateFor(BEST[t.bid], t), cm:'special' } : {}), title:`${t.name}: ${s.n}`, flair:s.f });   // 👹 its plate, stirred
   runFx(t, s.fx); changed();
 }
 export function infest(t, why, as = 'husk'){

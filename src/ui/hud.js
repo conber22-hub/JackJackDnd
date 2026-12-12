@@ -38,6 +38,7 @@ import { puzzleArtSVG } from '../engine/puzzle-art.js';
 import { questScrollSVG } from '../engine/quest-art.js';
 import { journeySVG, JOURNEY_KINDS } from '../engine/journey-art.js';
 import { objectActSVG, OBJECT_ACTS } from '../engine/object-art.js';
+import { creatureMomentSVG, MONSTER_MOMENTS } from '../engine/monster-moment.js';
 import { checkEmblemSVG } from '../engine/check-emblem.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
@@ -102,6 +103,7 @@ export function cardPoster(c, w = 960){
   if (!c || typeof c !== 'object') return '';
   return Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w, h:Math.round(w * 9 / 16) })
     : c.place ? placePoster(placeById(String(c.place)), { w, h:Math.round(w * 9 / 16), mood:String(c.mood || '') })
+    : c.creature && MONSTER_MOMENTS.includes(c.cm) ? creatureMomentSVG(c.creature, c.cm, { w })   // 👑 its great moment: legendary, resisting, its lair, bloodied, a special
     : c.creature ? creatureSVG(c.creature, { w })
     : c.find?.length ? findSVG(c.find, { w })
     : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w })
