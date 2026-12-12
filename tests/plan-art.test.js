@@ -39,3 +39,33 @@ test('the imported map card carries its chart, and the TV intro sits on the narr
   const sc = readFileSync('src/ui/screen.js', 'utf8');
   assert.match(sc, /sc-frame">\$\{narrFrameSVG\(\{ gaze:state\?\.dread \|\| 1, seed:String\(m\.name/);
 });
+
+test('the party\'s own chart shows only what they saw, and stairs only if seen', async () => {
+  const { drawnPlan } = await import('../src/engine/plan-art.js');
+  const n = 10, grid = Array(n * n).fill(1), f = { W:n, H:n, grid, name:'Below', up:{ x:1, y:1 }, down:{ x:8, y:8 } };
+  const seen = new Set(Array.from({ length:30 }, (_, i) => i));   // the first three rows
+  const p = drawnPlan(f, seen);
+  assert.equal(p.cells, 30); assert.deepEqual(p.u, [1, 1]); assert.equal(p.d, null);
+  const open = planOpen(p.b, n);
+  assert.equal(open[25], 1); assert.equal(open[55], 0);
+  assert.equal(drawnPlan(f, new Set([1, 2, 3])), null);   // almost nothing seen: no chart
+  assert.equal(drawnPlan({ ...f, W:10, H:12 }, seen), null);
+});
+
+test('going down the first time hands the party the chart of the floor they left', () => {
+  const src = readFileSync('src/game/actions.js', 'utf8');
+  assert.match(src, /if \(dir === 'down'\) chartLeft\(from, t\)/);
+  assert.match(src, /f\.charted = true/);
+  assert.match(src, /\['journey', 'trail'\]\.includes\(state\.meta\.template\)/);
+});
+
+test('a drawn chart leaves the edge onto unseen ground unwalled, and the sanitizer keeps its known rock', async () => {
+  const { drawnPlan } = await import('../src/engine/plan-art.js');
+  const n = 10, grid = Array.from({ length:n * n }, (_, i) => (i % n) === 0 ? 0 : 1), f = { W:n, H:n, grid, name:'Edge' };
+  const p = drawnPlan(f, new Set(Array.from({ length:30 }, (_, i) => i)));
+  assert.match(p.k, /^[0-9a-f]+$/);
+  const full = planSVG({ n, b:p.b }), drawn = planSVG({ n, b:p.b, k:p.k });
+  assert.ok(drawn.length < full.length);   // fewer walls and less hatching than the same ground fully known
+  assert.equal(artFields({ plan:{ n, b:p.b, k:p.k } }).plan.k, p.k);
+  assert.equal(artFields({ plan:{ n, b:p.b, k:'nope' } }).plan.k, undefined);
+});

@@ -29,6 +29,9 @@ export function planSVG(p = {}, { w = 640 } = {}){
   const c = Array.isArray(p.c) ? p.c : [], ink = '#2a1a10', trim = hex(c[2], '#8a5a2a');
   const id = `pl${++uid}`, M = 330, cell = M / n, X0 = 30, Y0 = 15;   // the plan: a square on the left
   const at = (x, y) => x >= 0 && y >= 0 && x < n && y < n && open[y * n + x];
+  // k: the rock they saw (a drawn chart); without it, all the rock is known. An edge onto unknown dark is left unwalled.
+  const known = typeof p.k === 'string' && /^[0-9a-f]+$/.test(p.k) ? planOpen(p.k, n) : null;
+  const rockKnown = (x, y) => !known || (x >= 0 && y >= 0 && x < n && y < n && known[y * n + x]);
   const near = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (at(x + dx, y + dy)) return true; return false; };
   // the open ground, as one path of row runs; the rock that touches it, as another (the hatching goes there)
   let floor = '', rock = '';
@@ -36,17 +39,17 @@ export function planSVG(p = {}, { w = 640 } = {}){
     let x = 0;
     while (x < n){
       if (at(x, y)){ let e = x; while (e < n && at(e, y)) e++; floor += `M${f(X0 + x * cell)} ${f(Y0 + y * cell)}h${f((e - x) * cell)}v${f(cell)}h${f(-(e - x) * cell)}Z`; x = e; }
-      else if (near(x, y)){ let e = x; while (e < n && !at(e, y) && near(e, y)) e++; rock += `M${f(X0 + x * cell)} ${f(Y0 + y * cell)}h${f((e - x) * cell)}v${f(cell)}h${f(-(e - x) * cell)}Z`; x = e; }
+      else if (near(x, y) && rockKnown(x, y)){ let e = x; while (e < n && !at(e, y) && near(e, y) && rockKnown(e, y)) e++; rock += `M${f(X0 + x * cell)} ${f(Y0 + y * cell)}h${f((e - x) * cell)}v${f(cell)}h${f(-(e - x) * cell)}Z`; x = e; }
       else x++;
     }
   }
   // the walls: an edge wherever open ground meets rock
   let walls = '';
   const runs = (len, edge, draw) => { for (let a = 0; a < n; a++){ let b = 0; while (b < n){ if (!edge(a, b)){ b++; continue; } let e = b; while (e < n && edge(a, e)) e++; walls += draw(a, b, e - b); b = e; } } };
-  runs(n, (y, x) => at(x, y) && !at(x, y - 1), (y, x, k) => `M${f(X0 + x * cell)} ${f(Y0 + y * cell)}h${f(k * cell)}`);   // tops
-  runs(n, (y, x) => at(x, y) && !at(x, y + 1), (y, x, k) => `M${f(X0 + x * cell)} ${f(Y0 + (y + 1) * cell)}h${f(k * cell)}`);   // bottoms
-  runs(n, (x, y) => at(x, y) && !at(x - 1, y), (x, y, k) => `M${f(X0 + x * cell)} ${f(Y0 + y * cell)}v${f(k * cell)}`);   // west sides
-  runs(n, (x, y) => at(x, y) && !at(x + 1, y), (x, y, k) => `M${f(X0 + (x + 1) * cell)} ${f(Y0 + y * cell)}v${f(k * cell)}`);   // east sides
+  runs(n, (y, x) => at(x, y) && !at(x, y - 1) && rockKnown(x, y - 1), (y, x, k) => `M${f(X0 + x * cell)} ${f(Y0 + y * cell)}h${f(k * cell)}`);   // tops
+  runs(n, (y, x) => at(x, y) && !at(x, y + 1) && rockKnown(x, y + 1), (y, x, k) => `M${f(X0 + x * cell)} ${f(Y0 + (y + 1) * cell)}h${f(k * cell)}`);   // bottoms
+  runs(n, (x, y) => at(x, y) && !at(x - 1, y) && rockKnown(x - 1, y), (x, y, k) => `M${f(X0 + x * cell)} ${f(Y0 + y * cell)}v${f(k * cell)}`);   // west sides
+  runs(n, (x, y) => at(x, y) && !at(x + 1, y) && rockKnown(x + 1, y), (x, y, k) => `M${f(X0 + (x + 1) * cell)} ${f(Y0 + y * cell)}v${f(k * cell)}`);   // east sides
   const pt = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) ? [Math.max(0, Math.min(n - 1, v[0] | 0)), Math.max(0, Math.min(n - 1, v[1] | 0))] : null;
   const stair = (v, down) => { const q = pt(v); if (!q) return ''; const cx = X0 + (q[0] + .5) * cell, cy = Y0 + (q[1] + .5) * cell, s = Math.max(7, cell * 1.4);
     return `<g transform="translate(${f(cx)} ${f(cy)})"><circle r="${f(s)}" fill="#f1e3c0" stroke="${ink}" stroke-width="1.4"/>${[0, 1, 2].map(i => `<path d="M${f(-s * .55)} ${f(-s * .45 + i * s * .38)} h${f(s * 1.1)}" stroke="${ink}" stroke-width="1.3"/>`).join('')}<path d="M0 ${f(down ? s * .9 : -s * .9)} l-3 ${down ? -4 : 4} h6 Z" fill="${down ? '#8a1a1a' : ink}"/></g>`; };
@@ -74,4 +77,16 @@ ${rose(510, 120, 52)}
 ${[[392, 322, 'a'], [600, 322, 'b']].map(([x, y]) => `<path d="M${x - 20} ${y} q10 -6 20 0 t20 0" stroke="${ink}" stroke-width=".8" fill="none" opacity=".4"/>`).join('')}
 <rect x="6" y="4" width="628" height="352" rx="6" fill="url(#${id}v)"/>
 </svg>`;
+}
+
+/* The floor as the party drew it: only the ground they have seen, and the stairs only if they saw them.
+   → { n, b, u, d, name, cells } or null when the floor is not square or they saw almost nothing. */
+export function drawnPlan(f, seen, min = 24){
+  if (!f?.grid || f.W !== f.H || f.W > 96) return null;
+  const n = f.W, has = i => seen && (seen.has ? seen.has(i) : seen.includes?.(i));
+  const g = new Array(n * n), k = new Array(n * n); let cells = 0;
+  for (let i = 0; i < n * n; i++){ const s = has(i); g[i] = f.grid[i] > 0 && s ? 1 : 0; k[i] = !(f.grid[i] > 0) && s ? 1 : 0; cells += g[i]; }
+  if (cells < min) return null;
+  const st = v => v && Number.isInteger(v.x) && has(v.y * n + v.x) ? [v.x, v.y] : null;
+  return { n, b:planBits(g, n), k:planBits(k, n), u:st(f.up), d:st(f.down), name:String(f.name || '').slice(0, 28), cells };
 }

@@ -38,7 +38,7 @@ export function artFields(c){
   if (Number.isFinite(c.prep) && c.prep > 0) out.prep = Math.min(6, Math.round(c.prep));
   if (c.plan && typeof c.plan === 'object' && Number.isInteger(c.plan.n) && c.plan.n >= 4 && c.plan.n <= 96 && typeof c.plan.b === 'string' && /^[0-9a-f]+$/.test(c.plan.b) && c.plan.b.length <= Math.ceil(c.plan.n * c.plan.n / 4)){   // 🗺 a whole floor, inked as a chart
     const xy = v => Array.isArray(v) && v.length === 2 && v.every(k => Number.isInteger(k) && k >= 0 && k < c.plan.n) ? [v[0], v[1]] : null;
-    out.plan = { n:c.plan.n, b:c.plan.b, c:(Array.isArray(c.plan.c) ? c.plan.c : []).slice(0, 3).map(v => /^#[0-9a-f]{6}$/i.test(v) ? v : ''), u:xy(c.plan.u), d:xy(c.plan.d), name:String(c.plan.name || '').replace(/[<>&"]/g, '').slice(0, 28) };
+    out.plan = { n:c.plan.n, b:c.plan.b, c:(Array.isArray(c.plan.c) ? c.plan.c : []).slice(0, 3).map(v => /^#[0-9a-f]{6}$/i.test(v) ? v : ''), ...(typeof c.plan.k === 'string' && /^[0-9a-f]+$/.test(c.plan.k) && c.plan.k.length <= Math.ceil(c.plan.n * c.plan.n / 4) ? { k:c.plan.k } : {}), u:xy(c.plan.u), d:xy(c.plan.d), name:String(c.plan.name || '').replace(/[<>&"]/g, '').slice(0, 28) };
   }   // 🕯 the DM setting the scene: how many heroes wait
   if (c.feat && typeof c.feat === 'object' && isId(c.feat.id)) out.feat = { id:c.feat.id, left:Math.max(0, Math.min(20, c.feat.left | 0)), max:Math.max(0, Math.min(20, c.feat.max | 0)) };   // 🛡 a class feature spent
   if (c.shove && typeof c.shove === 'object' && ['pushed', 'prone', 'resisted', 'stuck'].includes(c.shove.o)) out.shove = { o:c.shove.o };   // 🤚 a shove and how it went

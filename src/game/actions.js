@@ -17,6 +17,8 @@ import { buildFloor, applyFloorLook, animateDoor } from '../render/floors.js';
 import { syncTokens, tokenViews, faceStep } from '../render/minis.js';
 import { showReach, clearReach, refreshSelectionRing, spawnPing, burst, clearMovePath } from '../render/effects.js';
 import { showCard, toast, sendWhisper, renderTop, renderSel } from '../ui/hud.js';
+import { drawnPlan } from '../engine/plan-art.js';
+import { THEMES } from '../data/themes.js';
 import { renderPanel } from '../ui/panels.js';
 import { canAct, moveAllowance, addCond, saveBonus, turnKey, defend, defNote, immuneTo, saveRoll, saveTxt } from './rules.js';
 import { checkPath, fits, provokers } from '../engine/movement.js';
@@ -231,7 +233,18 @@ export function takeStairs(t){
   }
   updateVision(); rebuildFog();
   if (ui.selected === t.id) goFloor(t.floor);
+  if (dir === 'down') chartLeft(from, t);
   changed(); if (ui.selected === t.id) showReach(t);
+}
+/* 🗺 The first time the party goes down from a floor, the chart someone kept of it on the way through: only the
+   ground they saw, inked on parchment. (Not on the road, not in a fight.) */
+function chartLeft(L, t){
+  const f = state.floors[L];
+  if (!f || f.charted || state.combat.active || !isTraveller(t) || ['journey', 'trail'].includes(state.meta.template)) return;
+  const p = drawnPlan(f, state.explored[L]); if (!p) return;
+  f.charted = true;
+  const th = THEMES[f.theme] || {}, { cells, ...plan } = p;
+  showCard({ kind:'', plan:{ ...plan, c:[th.floor, th.wall, th.trim] }, title:`The map of ${f.name || 'the floor above'}`, sub:'As you drew it', flair:'Someone kept a rough chart on the way through, by candle and by guess. It goes into the pack.' });
 }
 export function nearestOpen(L, x, y){
   const f = state.floors[L];
