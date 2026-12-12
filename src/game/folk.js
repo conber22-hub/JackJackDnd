@@ -115,12 +115,12 @@ export function witnessed(L, event){
    sees whether the rumour is true and whom a spy serves. A player who taps one asks the DM, like any action. */
 export function talkTo(p, { by = null } = {}){
   if (!p) return;
-  if (ui.role !== 'dm'){ sendHost({ t:'talk', L:ui.floor, id:p.id }); showCard({ kind:'', title:p.name || roleName(p), sub:p.name ? roleName(p) : '', flair:'You go over to them. (The DM tells you what they say.)' }, false); return; }
+  if (ui.role !== 'dm'){ sendHost({ t:'talk', L:ui.floor, id:p.id }); showCard({ kind:'', folk:{ r:p.role, n:p.name || '', s:p.id }, title:p.name || roleName(p), sub:p.name ? roleName(p) : '', flair:'You go over to them. (The DM tells you what they say.)' }, false); return; }
   const r = rng(), said = greet(p, { gaze:state.dread || 1, night:night() }, r), heard = p.role === 'dog' ? null : rumourFor(p, court(), { gaze:state.dread || 1 }, r);
   const rumour = heard && heard.text !== said ? heard : null;
   const trouble = openTroubleBy(p.id), life = state.floors[ui.floor]?.lives?.[p.id];
   const first = life && !p.met; if (first) p.met = true;   // (the first time: who they are, in a line or two)
-  showCard({ kind:'', title:p.name || roleName(p), sub:`${p.name ? roleName(p) : ''}${by ? `${p.name ? ' · ' : ''}${by} talks to them` : ''}`, flair:trouble ? trouble.text : first ? introduce(life, { night:night() }) : said, lines:rumour && !trouble ? [`“${rumour.text}”`] : [], cat:'world' });
+  showCard({ kind:'', folk:{ r:p.role, n:p.name || '', s:p.id }, title:p.name || roleName(p), sub:`${p.name ? roleName(p) : ''}${by ? `${p.name ? ' · ' : ''}${by} talks to them` : ''}`, flair:trouble ? trouble.text : first ? introduce(life, { night:night() }) : said, lines:rumour && !trouble ? [`“${rumour.text}”`] : [], cat:'world' });
   const m = p.spy && court().members.find(x => x.id === p.spy.for), about = rumour?.about && court().members.find(x => x.id === rumour.about);
   const notes = [
     ...(m ? [`👁 One of the Count's eyes: reports to ${m.name} ${m.epithet}${p.seen?.length ? ` (has seen: ${p.seen.map(s => s.kind).join(', ')})` : ''}`] : []),

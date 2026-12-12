@@ -15,6 +15,7 @@ import { renderPanel } from './panels.js';
 import { roleName } from '../game/folk.js';
 import { sendEstate } from './estate.js';
 import { estateSceneSVG, hashName } from '../engine/estate-art.js';
+import { folkBadgeSVG } from '../engine/folk-face.js';
 
 const GROUPS = { 'Walls and ways':['palisade', 'stone-wall', 'gate', 'watchtower', 'ditch', 'salt-line'], 'Shelter':['bedroll-ring', 'tent', 'cottage', 'hall', 'bunkhouse', 'stable', 'wagon-shed', 'storehouse'],
   'Inside a building':['kitchen', 'cellar', 'forge', 'carpenter', 'alchemist', 'library'], 'Grounds':['shrine', 'garden', 'well'] };
@@ -52,7 +53,7 @@ export function holdingsHTML(){
       <div class="muted">The work also goes on by itself as days pass (travel, a long rest): the hired hands keep at it.</div>` : '<div class="muted">Nothing being built.</div>'}
     ${h.modules.some(p => p.built && p.hp < MOD[p.module].hp) ? `<div class="muted">Damaged: ${h.modules.filter(p => p.built && p.hp < MOD[p.module].hp && !h.projects.some(x => x.target === p.id)).map(p => `<button class="btn small" data-hd="repair" data-id="${p.id}">🔧 ${esc(MOD[p.module].n)} (${p.hp}/${MOD[p.module].hp})</button>`).join(' ')}</div>` : ''}
     <h4>Crew</h4>
-    ${hands(h).map(w => `<div class="packRow"><span class="packN">${w.devoted ? '⭐ ' : ''}${w.exposed ? '👁 ' : ''}${esc(w.name)} <span class="muted">${esc(roleName(w))} · ${esc(w.skill)} · ${w.wage} gp a day</span>${w.exposed ? `<div class="muted" style="color:var(--blood)">The Count's eyes: ${esc(w.exposed.tell)}</div>` : ''}${w.turned ? '<div class="muted">Turned: once his eyes, theirs now.</div>' : ''}</span>
+    ${hands(h).map(w => `<div class="packRow"><span class="packN"><span class="folk-badge small">${folkBadgeSVG({ r:w.role, n:w.name, s:w.id })}</span> ${w.devoted ? '⭐ ' : ''}${w.exposed ? '👁 ' : ''}${esc(w.name)} <span class="muted">${esc(roleName(w))} · ${esc(w.skill)} · ${w.wage} gp a day</span>${w.exposed ? `<div class="muted" style="color:var(--blood)">The Count's eyes: ${esc(w.exposed.tell)}</div>` : ''}${w.turned ? '<div class="muted">Turned: once his eyes, theirs now.</div>' : ''}</span>
       <span class="muted" title="Loyalty (0–20): 18 or more is devoted">♥ ${w.loyalty}</span><span class="packB"><button class="btn small" data-hd="dismiss" data-id="${esc(w.id)}" title="Let them go">✕</button></span></div>`).join('') || '<div class="muted">No hired hands.</div>'}
     ${(h.hired || []).length ? `<div class="muted">Wages come from the stores each day; the unpaid lose heart and may leave. Guards defend in a raid, the devoted twice over. ${defendersAt(h)} defender${defendersAt(h) === 1 ? '' : 's'} here now.</div>` : ''}
     ${folkHere.length ? `<div class="row"><select class="txt" style="width:auto" id="holdHire">${folkHere.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(roleName(p))})</option>`).join('')}</select><button class="btn small" data-hd="hire">Hire</button></div>` : '<div class="muted">The folk of this map can be hired when there are any (a village, a camp).</div>'}
