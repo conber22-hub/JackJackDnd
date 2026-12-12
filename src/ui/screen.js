@@ -37,6 +37,7 @@ import { beaconSVG } from '../engine/beacon-art.js';
 import { lakeSVG } from '../engine/lake-art.js';
 import { yesterSVG } from '../engine/yester-art.js';
 import { krezkSVG } from '../engine/krezk-art.js';
+import { winerySVG } from '../engine/winery-art.js';
 import { valleyPosterSVG, roadSub } from '../engine/valley-print.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
@@ -194,6 +195,9 @@ export function screenMsg(m){
       show(`<div class="sc-chart">${tonightSVG(s, m, { w:1600 })}</div>`);
       return true;
     }
+    case 'winery':  // 🍇 the vineyard, the vats, the saved vintage (game/night.js showWinery)
+      show(`<div class="sc-chart">${winerySVG(m, { w:1600 })}</div>`);
+      break;
     case 'krezk':   // ⛪ Krezk's gate, its pool, its abbey (game/night.js showKrezk)
       show(`<div class="sc-chart">${krezkSVG(m, { w:1600 })}</div>`);
       return true;
