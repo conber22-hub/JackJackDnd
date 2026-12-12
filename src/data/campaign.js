@@ -1,4 +1,4 @@
-/* CURSE OF STRAHD — FLOOD EDITION · sessions 0 to 10
+/* CURSE OF STRAHD — FLOOD EDITION · sessions 0 to 11 (Arc I is 0–10; Arc II opens at 11)
    A Flood-style overlay for a Barovia you already own the book for. Nothing here reprints the module:
    run the locations from your book, and use this for what is different, the beats, the read-alouds, the
    encounters (one tap puts them on the map) and the dungeons (one tap builds them).
@@ -16,7 +16,7 @@ export const CAMPAIGN = {
   id:'cos-flood',
   name:'Curse of Strahd — Flood Edition',
   tagline:'The Count is the weather. The Bloom is the insult.',
-  levels:'Level 1 → 6 across sessions 0–10 (milestone)',
+  levels:'Level 1 → 6 across sessions 0–10 (milestone); Arc II opens at session 11',
   pillars:[
     'Gothic dread first, body horror second. The Bloom is loud; Barovia is quiet. Let them take turns.',
     'Strahd is a host, not a hunter, until he is offended. The Bloom offends him. Use that — he will help, for a price he names later.',
@@ -462,4 +462,45 @@ export const SESSIONS = [
     tick:{ bloom:2, patience:2, salt:1 },
     ending:'The carriage door opens by itself. Inside, a single place card, with a player\'s name already written on it, and under it: "Bring the girl."',
     levelUp:'Level 6.' },
+
+  // Arc II opens: the Count and the party at one table, the Undertow between them
+  { n:11, title:'The Count\'s Table — Dinner at Castle Ravenloft', level:'6', gaze:5, length:'3–4 hours',
+    hook:'A black carriage with no driver, a place card with one of their names on it, and three words: "Bring the girl."',
+    premise:'The first night of Arc II. The Count invites the party to dinner to talk about the thing under Saint Andral\'s, and he means it. They are guests, not raiders: nobody rolls initiative unless a guest draws steel, and if one does it is a fight about leaving, not winning. Underneath the courtesy he wants two things: the Undertow out of his valley, and to watch Ireena choose whether to sit at his table.',
+    book:'Run Castle Ravenloft\'s rooms, halls and servants from your book; the app\'s Castle Ravenloft template builds the approach, the great halls, the upper keep and the dungeons. Do not run the castle as a dungeon tonight. Keep his book tactics for a night when he is offended.',
+    flood:'The Seep has found his water. The cistern under the castle drains, by old cracks, toward the font beneath Saint Andral\'s, and this month his own dead have started to hum along with the Chorus. A guest in his crypt that he did not invite is the one insult he cannot answer alone. So he offers the party what he has: the way down to the font\'s lowest water from his side, and the valley\'s salt, which has been in his cellars since the night the salt carriage went over. He names his price later. He always does.',
+    open:'The carriage takes the hill road without slowing, and nothing on the road looks up as it passes. There is no driver. The reins move on their own, gently, the way a man\'s hands would if he were bored. The drawbridge is already down when you reach it, and every window in the great hall is lit, as if the castle has been expecting you for a very long time and is too polite to say so.',
+    scenes:[
+      { t:'The carriage', beats:[
+        'The carriage waits outside wherever the party slept. If they will not get in, it waits all night, and at dawn there is a second place card on the seat with a second name on it.',
+        'Let Ireena choose. If she will not go, the Count\'s patience ticks +1 and he asks after her all evening. If she goes, she sits very straight and says nothing until the bridge.',
+        'Roll a Road event as they climb. The carriage does not stop for it: whatever is on the road stands aside and watches them pass, which is worse.',
+        'Set the Gaze to 5 at the drawbridge. He is watching closely, and he is pleased.' ] },
+      { t:'The gate and the courtyard', delve:{ template:'ravenloft', floors:4, note:'Builds the approach and the courtyard (floor 1), the great halls (floor 2), the upper keep (floor 3) and the dungeons with the cistern (floor 4). Start the party by the carriage on floor 1; the halls are for walking through, not clearing.' }, beats:[
+        'The stranger from the Snug in Session 0 meets them at the door, in the same beautiful coat. He remembers what each hero drank that night. He is not the Count. He works for him.',
+        'He asks for nothing. "Keep your steel. It flatters him." Anyone who leaves a weapon at the door finds it cleaned and oiled when they leave.',
+        'The courtyard statues have no faces. A hero who looks back at them from the steps counts one more than there were.' ] },
+      { t:'The Count\'s table', beats:[
+        'Floor 2, the dining hall. He seats them himself. Roll two Dinner beats now and one with dessert.',
+        'Serve the courses from Session 0\'s bonds: each hero\'s smell of home arrives under a silver cover, exactly right. He watches their faces, not the food. This is the payoff of a note you made months ago; let it land in silence.',
+        'He speaks of the Undertow as a host speaks of a guest who will not leave. He will not say "please". He will say what he offers: the cistern stair down to the font\'s lowest water, three nights with no wolves on the roads, and the valley\'s salt from his cellars. Write down exactly what they agree to.',
+        'If anyone mentions the Dutch Oven, he is quiet a moment. "The baker. The only man in this valley who never asked me for anything." He will not say more, and the Whim Die does not grow for anything said about Dutcher tonight.',
+        'His price comes later, named as a favour. If they press, give them one word of it, a name, and make it someone at the table.' ] },
+      { t:'If steel comes out', enc:{ label:'The wolves under the table', group:[['count-s-wolf', 3], ['dinner-guest', 2]], where:'party' }, beats:[
+        'The wolves under the table stand first. The guests set down their glasses. He does not rise.',
+        'Raise the Gaze to 8. From now his voice charms a hero each round. The fight is about reaching the doors, which are exactly where they were.',
+        'If they get out, the carriage is waiting in the courtyard with its door open. He sends it. He is not angry. He is disappointed, which they will learn is worse.' ] },
+      { t:'The cistern', enc:{ label:'In his water', group:[['husk', 2], ['seepling', 4]], where:'random' }, beats:[
+        'If they take his bargain, he walks them down himself, to floor 4. The black water of the cistern has a grey skin on it, and under the skin, singing.',
+        'The Seep has been in his water long enough to stand up. He stays on the stair and lets them fight it. If a hero is brave where he can see it, he claps once, and the Whim Die grows.',
+        'Under the water the stair keeps going down. He gives them the key to it. "When you are ready. Not before. I would not like to lose my guests."' ] },
+      { t:'Dawn', beats:[
+        'He never says goodnight. The carriage takes them back to Vallaki\'s gate at first light, and the salt, if they bargained for it, is already in the luggage box, sack after sack.',
+        'Ask each player what their hero promised, out loud or not. Write it under the session notes. The Count has.' ] },
+    ],
+    npcs:['count', 'ireena', 'stranger'],
+    loot:['Their place cards. Torn, each is one free success on a social roll in the castle (he writes another)', 'The key to the cistern stair: the way down to the font\'s lowest water', 'The valley\'s salt, if they took his bargain (and his price, later)'],
+    tick:{ patience:1, bloom:1 },
+    ending:'At Vallaki\'s gate the driver\'s seat is still empty. On it lies one more invitation in the same fine hand, sealed and addressed in silver ink: "To the Guest Beneath." He means to have it to dinner too.',
+    levelUp:'Stay at 6.' },
 ];
