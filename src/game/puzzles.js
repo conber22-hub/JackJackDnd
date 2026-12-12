@@ -65,8 +65,8 @@ export function resetPuzzle(L, id){
 export function puzzleHint(L, id, level){
   const p = puzzleById(L, id); if (!p) return;
   const text = hint(p.state, level);
-  toPlayers({ t:'card', c:{ kind:'', title:`🧩 ${p.name}`, sub:'A hint', lines:[text] } }, 'dm');
-  showCard({ kind:'', title:`🧩 ${p.name}`, sub:`Hint ${level}, sent to the table`, lines:[text] }, false);   // (already sent: once is enough)
+  toPlayers({ t:'card', c:{ kind:'', puzzle:view(p.state), title:`🧩 ${p.name}`, sub:'A hint', lines:[text] } }, 'dm');   // (the puzzle as it stands, painted)
+  showCard({ kind:'', puzzle:view(p.state), title:`🧩 ${p.name}`, sub:`Hint ${level}, sent to the table`, lines:[text] }, false);   // (already sent: once is enough)
 }
 
 /* A move on a puzzle: by the DM, or from a player's phone (net/table.js checks the hero is in the room first).
@@ -79,7 +79,7 @@ export function playPuzzle(L, id, action, who = null){
   const r = roomById(f, p.room), name = who ? tokById(who)?.name : null;
   if (out.event === 'trap'){
     p.trap = out.state.lastTrap || 'darts';
-    showCard({ kind:'bad', title:`🧩 ${p.name}: a trap`, sub:`${name || 'Someone'} got it wrong in ${r?.name || 'the room'}`, lines:[`It sets off: <b>${p.trap}</b>. Resolve it as the room's trap (a save, the damage) — or let it pass.`] }, false);
+    showCard({ kind:'bad', puzzle:view(p.state), title:`🧩 ${p.name}: a trap`, sub:`${name || 'Someone'} got it wrong in ${r?.name || 'the room'}`, lines:[`It sets off: <b>${p.trap}</b>. Resolve it as the room's trap (a save, the damage) — or let it pass.`] }, false);
     log(`🧩 ${name || 'The party'} set off the ${p.name}'s trap (${p.trap}).`, true);
   }
   if (out.event === 'solved'){

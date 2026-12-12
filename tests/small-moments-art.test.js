@@ -21,3 +21,12 @@ test('the small moments carry pictures: the Mist Wall, the tripline, a locked do
   assert.equal((wander.match(/\.\.\.evArt\(e?v?\)/g) || []).length, 2);
   assert.match(ways, /obj:\{ a:'force', m:'wood', ok:false \}, title:b\.name \|\| 'The house'/);
 });
+
+test('more bare cards carry pictures: puzzle hints and traps, an eye among the hands, the Wanderer\'s level and fleeing foes', () => {
+  const puzzles = read('puzzles.js'), holdings = read('holdings.js'), wander = read('wander.js');
+  assert.equal((puzzles.match(/puzzle:view\(p\.state\), title:`🧩 \$\{p\.name\}`/g) || []).length, 2);
+  assert.match(puzzles, /puzzle:view\(p\.state\), title:`🧩 \$\{p\.name\}: a trap`/);
+  assert.match(holdings, /folk:\{ r:w\.role, n:w\.name \|\| '', s:w\.id \}, title:`👁 \$\{w\.name\} is one of the Count's eyes`/);
+  assert.match(wander, /journey:'level', seed:next\.lvl, title:`\$\{t\.name\} is level/);
+  assert.match(wander, /creature:plateFor\(BEST\[left\[0\]\.bid\], left\[0\]\), title:'They slip away'/);
+});

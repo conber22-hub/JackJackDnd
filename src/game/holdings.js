@@ -247,7 +247,7 @@ function holdingsDay(){
       const w = h.hired.find(x => x.id === f.id), m = court()?.members.find(x => x.id === f.member);
       if (!w || w.exposed) continue;
       w.exposed = { member:f.member, tell:f.tell };
-      showCard({ kind:'', title:`👁 ${w.name} is one of the Count's eyes`, lines:[f.tell, `They watch for ${m ? `${m.name} ${m.epithet}` : 'his court'}.`, 'Dismiss them, or keep them and feed them lies (the 🏰 crew list).'] }, false);
+      showCard({ kind:'', folk:{ r:w.role, n:w.name || '', s:w.id }, title:`👁 ${w.name} is one of the Count's eyes`, lines:[f.tell, `They watch for ${m ? `${m.name} ${m.epithet}` : 'his court'}.`, 'Dismiss them, or keep them and feed them lies (the 🏰 crew list).'] }, false);
       log(`👁 ${w.name} at ${h.name} is found out: ${f.tell}`, true);
     }
     if ((day() - (h.founded || 0)) % 7 === 6){

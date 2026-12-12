@@ -29,6 +29,7 @@ import { migrateSheet, itemInfo, canEquip } from '../engine/inventory.js';
 import { mirrorGear } from '../engine/gear.js';
 import { TEMPLATES } from '../data/themes.js';
 import { BEST } from '../data/bestiary.js';
+import { plateFor } from '../engine/monster-moment.js';
 import { newHero, heroStats, SP } from '../engine/hero.js';
 import { hitOdds, expectedDamage, pct, edgeWords } from '../engine/odds.js';
 import { greet, rumourFor } from '../engine/folk.js';
@@ -402,7 +403,7 @@ export function levelUpHero(sheet = null){
   // ✦ the fanfare (Muse's ui/levelup.js): the new level, the hit points climbing, and what it brings
   const gains = levelGains(s, next);
   if (typeof document !== 'undefined') openLevelUp({ name:t.name, face:(() => { try { return faceOf(t); } catch { return null; } })(), art:tokenFaceSVG(t), from, to:next.lvl, hp:{ before:hpWas, after:t.maxHp }, gains });
-  else showCard({ kind:'', title:`${t.name} is level ${next.lvl}`, sub:classLine(t), lines:[`${t.maxHp} HP`] }, false);
+  else showCard({ kind:'', journey:'level', seed:next.lvl, title:`${t.name} is level ${next.lvl}`, sub:classLine(t), lines:[`${t.maxHp} HP`] }, false);
   achieve({ t:'level', n:+next.lvl });
   log(`🗡 ${t.name} reaches level ${next.lvl}.`); syncTokens(); changed(); saveNow(); return true;
 }
@@ -706,7 +707,7 @@ export function fightTick(now = performance.now()){
     rt.unseen = rt.hpWas === hp ? (rt.unseen || 0) + 1 : 0; rt.hpWas = hp;
     const left = all.filter(o => o.kind === 'monster' && !o.dead && o.hp > 0 && !o.flags?.gone);
     if (rt.unseen >= 3 && left.length){ for (const o of left) o.flags.gone = true; rt.unseen = 0; syncTokens();
-      showCard({ kind:'', title:'They slip away', flair:`${left.map(o => o.name).join(', ')} ${left.length === 1 ? 'is' : 'are'} gone into the trees. For now.` }, false); } }
+      showCard({ kind:'', creature:plateFor(BEST[left[0].bid], left[0]), title:'They slip away', flair:`${left.map(o => o.name).join(', ')} ${left.length === 1 ? 'is' : 'are'} gone into the trees. For now.` }, false); } }
   const lost = partyDown(members()), won = c.won || !c.order.some(id => { const o = tokById(id); return o?.kind === 'monster' && !o.dead && o.hp > 0 && !o.flags?.gone; });
   if (won || lost){ if (!rt.endAt) rt.endAt = now + 2300;   // (the last blow runs slow: render/punch.js)
     else if (now >= rt.endAt) finishFight(!lost); return; }
