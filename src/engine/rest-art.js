@@ -49,8 +49,22 @@ const watcher = (x, y, c, k) => `<ellipse cx="${f(x)}" cy="${f(y + 2)}" rx="16" 
   ${k % 2 ? `<path d="M${f(x + 16)} ${f(y + 2)} L${f(x + 16)} ${f(y - 84)}" stroke="#4a3a2a" stroke-width="3"/><path d="M${f(x + 12)} ${f(y - 84)} L${f(x + 16)} ${f(y - 96)} L${f(x + 20)} ${f(y - 84)} Z" fill="#a8a8b0"/>`
     : `<path d="M${f(x + 10)} ${f(y - 34)} L${f(x + 18)} ${f(y - 30)}" stroke="#2a1e1a" stroke-width="3"/><rect x="${f(x + 14)}" y="${f(y - 30)}" width="9" height="12" rx="2" fill="#ffc860" stroke="#2a1a0e" stroke-width="1.5"/><circle cx="${f(x + 18)}" cy="${f(y - 24)}" r="16" fill="#ffd070" opacity=".2"/>`}`;
 
+// a hero on a short rest: sitting by the light, knees up; one binds a wound, one smokes a pipe, one hones a blade
+const sitter = (x, y, c, k, r) => { const hair = ['#3a2a1e', '#8a6a3a', '#c8a868', '#1a1414', '#6a3a1e'][Math.floor(r() * 5)], face = x < 320 ? 1 : -1;
+  const job = k % 3 === 0 ? `<path d="M${f(x + face * 4)} ${f(y - 22)} q${f(face * 10)} -4 ${f(face * 16)} 2" stroke="#e8e0c8" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M${f(x + face * 18)} ${f(y - 20)} q${f(face * 6)} 6 ${f(face * 2)} 12" stroke="#e8e0c8" stroke-width="3" fill="none"/>`
+    : k % 3 === 1 ? `<path d="M${f(x + face * 6)} ${f(y - 46)} l${f(face * 12)} 2" stroke="#4a3020" stroke-width="3"/><circle cx="${f(x + face * 19)}" cy="${f(y - 46)}" r="3" fill="#ff8a30"/>${[0, 1, 2].map(i => `<path d="M${f(x + face * 19)} ${f(y - 52 - i * 12)} q${f(6 - i * 2)} -5 0 -10" stroke="#c8c0d8" stroke-width="2" fill="none" opacity="${f(.5 - i * .14)}"/>`).join('')}`
+    : `<path d="M${f(x - face * 2)} ${f(y - 14)} L${f(x + face * 34)} ${f(y - 30)}" stroke="#c8ccd8" stroke-width="3"/><rect x="${f(x + face * 8 - 6)}" y="${f(y - 26)}" width="12" height="5" rx="1" fill="#6a6a70" transform="rotate(${-face * 24} ${f(x + face * 8)} ${f(y - 24)})"/>`;
+  return `<ellipse cx="${f(x)}" cy="${f(y + 2)}" rx="24" ry="5" fill="#000" opacity=".4"/>
+  <path d="M${f(x - 16)} ${f(y)} Q${f(x - 14)} ${f(y - 34)} ${f(x)} ${f(y - 36)} Q${f(x + 14)} ${f(y - 34)} ${f(x + 16)} ${f(y)} Z" fill="${c}" stroke="#0c0806" stroke-width="2"/>
+  <path d="M${f(x - 4)} ${f(y - 4)} L${f(x + face * 20)} ${f(y - 16)} L${f(x + face * 24)} ${f(y)}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/><path d="M${f(x - 4)} ${f(y - 4)} L${f(x + face * 20)} ${f(y - 16)} L${f(x + face * 24)} ${f(y)}" fill="none" stroke="#0c0806" stroke-width="1.5" opacity=".5"/>
+  <circle cx="${f(x + face * 2)}" cy="${f(y - 44)}" r="9" fill="#d8a888" stroke="#0c0806" stroke-width="2"/><path d="M${f(x + face * 2 - 10)} ${f(y - 46)} Q${f(x + face * 2)} ${f(y - 60)} ${f(x + face * 2 + 10)} ${f(y - 46)} Z" fill="${hair}"/>${job}`; };
+
 let n = 0;
-export function restSceneSVG({ kind = 'camp', sleep = 0, watch = 0, comfort = '', colours = [], seed = 1 } = {}, { w = 640 } = {}){
+/* mode: 'night' (game/rest.js: some asleep, some on watch), 'long' (the plain long rest: everyone asleep, no warning
+   about the watch, since this rest doesn't count one), 'short' (an hour by the light: everyone sits, nobody sleeps). */
+export const REST_MODES = ['night', 'long', 'short'];
+export function restSceneSVG({ kind = 'camp', sleep = 0, watch = 0, comfort = '', colours = [], seed = 1, mode = 'night' } = {}, { w = 640 } = {}){
+  if (mode === 'short') return shortRestSVG({ kind, sit:(sleep | 0) + (watch | 0), colours, seed }, { w });
   const k = SET[kind] ? kind : 'camp', S = SET[k], P = `rs${n++}_`, r = rng(seed);
   const ns = Math.max(0, Math.min(8, sleep | 0)), nw = Math.max(0, Math.min(6, watch | 0)), [lx, ly] = S.light;
   const beds = Array.from({ length:ns }, (_, i) => { const row = i % 2, col = Math.floor(i / 2), x = 70 + col * 128 + row * 56 + (k === 'camp' && col >= 2 ? 40 : 0), y = S.floor + 22 + row * 34;
@@ -61,6 +75,19 @@ export function restSceneSVG({ kind = 'camp', sleep = 0, watch = 0, comfort = ''
     <defs><radialGradient id="${P}l"><stop offset="0" stop-color="#ffb050" stop-opacity="${warm}"/><stop offset="1" stop-color="#ffb050" stop-opacity="0"/></radialGradient>
     <radialGradient id="${P}v" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
     ${S.bg(P, r)}<circle cx="${lx}" cy="${ly}" r="230" fill="url(#${P}l)"/>${beds}${watchers}
-    <rect width="640" height="300" fill="url(#${P}v)"/>${nw === 0 && ns ? `<text x="620" y="28" text-anchor="end" font-family="Georgia,serif" font-size="14" font-style="italic" fill="#c87a6a">No one keeps watch</text>` : ''}
+    <rect width="640" height="300" fill="url(#${P}v)"/>${nw === 0 && ns && mode !== 'long' ? `<text x="620" y="28" text-anchor="end" font-family="Georgia,serif" font-size="14" font-style="italic" fill="#c87a6a">No one keeps watch</text>` : ''}
+    <rect x="3" y="3" width="634" height="294" fill="none" stroke="#b8904a" stroke-width="2" opacity=".6"/></svg>`;
+}
+
+// The short rest: an hour by the light, everyone sitting in a ring around it (up to eight), bandages, a pipe, a whetstone.
+function shortRestSVG({ kind, sit, colours, seed }, { w }){
+  const k = SET[kind] ? kind : 'camp', S = SET[k], P = `rs${n++}_`, r = rng(seed), [lx] = S.light, ns = Math.max(0, Math.min(8, sit | 0));
+  const xs = Array.from({ length:24 }, (_, i) => lx + (i % 2 ? 1 : -1) * (56 + Math.floor(i / 2) * 58)).filter(x => x >= 40 && x <= 600).slice(0, ns);   // a ring round the light, kept inside the frame
+  const ring = xs.map((x, i) => ({ x, i })).sort((a, b) => Math.abs(b.x - lx) - Math.abs(a.x - lx)).map(({ x, i }) => sitter(x, S.floor + 10 + (Math.abs(x - lx) < 120 ? 6 : 0), colours[i] || COLS[i % COLS.length], i, r)).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="${w}" height="${Math.round(w * 300 / 640)}" role="img" aria-label="${esc(`A short rest: ${ns} by the light`)}">
+    <defs><radialGradient id="${P}l"><stop offset="0" stop-color="#ffb050" stop-opacity=".45"/><stop offset="1" stop-color="#ffb050" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${P}v" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
+    ${S.bg(P, r)}<circle cx="${lx}" cy="${S.light[1]}" r="230" fill="url(#${P}l)"/>${ring}
+    <rect width="640" height="300" fill="url(#${P}v)"/><text x="620" y="28" text-anchor="end" font-family="Georgia,serif" font-size="14" font-style="italic" fill="#d8c8a0" opacity=".85">An hour</text>
     <rect x="3" y="3" width="634" height="294" fill="none" stroke="#b8904a" stroke-width="2" opacity=".6"/></svg>`;
 }

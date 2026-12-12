@@ -111,7 +111,7 @@ export function cardPoster(c, w = 960){
     : c.downtime && DOWNTIME_KINDS.includes(c.downtime.a) ? downtimeSVG(c.downtime.a, { col:String(c.downtime.col || ''), seed:c.downtime.seed >>> 0 }, { w })   // 🌙 days off
     : c.trap && TRAP_ART.includes(c.trap.k) ? trapSVG(c.trap.k, { sprung:!!c.trap.s, seed:c.trap.seed >>> 0 }, { w })   // 🪤 a trap, found or sprung; a secret door
     : c.wagon && typeof c.wagon === 'object' ? wagonSVG(c.wagon.p || {}, { dmg:+c.wagon.d || 0, event:String(c.wagon.e || ''), seed:7 }, { w })   // 🛞 the wagon, and trouble on the road
-    : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') }, { w })   // 🌙 the night's rest
+    : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : ''), mode:['long', 'short'].includes(c.rest.m) ? c.rest.m : 'night' }, { w })   // 🌙 the night's rest
     : c.puzzle && typeof c.puzzle === 'object' && c.puzzle.kind ? puzzleArtSVG(c.puzzle, { w, tap:false })   // 🧩 a puzzle, as it stood when it gave
     : c.quest && typeof c.quest === 'object' && typeof c.quest.id === 'string' ? questScrollSVG(c.quest, { w })   // 📜 a quest's scroll: its picture, its steps, its seal
     : c.seep && SEEP_KINDS.includes(c.seep.k) ? seepSVG(c.seep.k, { w, seed:c.seep.s >>> 0 })   // 🌿 the Seep shows itself: seeded, twitching, rising, bursting, taking the body
