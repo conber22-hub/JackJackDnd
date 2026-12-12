@@ -59,7 +59,7 @@ export function endTrailLeg(){
   } else {
     V.trail = { ...V.trail, at:r.at, leg:null };
     const name = nodeName(r.at);
-    showCard({ kind:'', title:name, sub:clockText(), flair:siteBlurb(name), lines:['The trail goes on from here, or back.'] });
+    showCard({ kind:'', title:name, sub:clockText(), flair:siteBlurb(name), site:name, lines:['The trail goes on from here, or back.'] });
     log(`🍂 The party reaches ${name} (${clockText()}).`);
   }
   changed(); renderPanel();

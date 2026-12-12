@@ -40,6 +40,7 @@ import { estateSceneSVG } from '../engine/estate-art.js';
 import { refugeSVG } from '../engine/refuge-art.js';
 import { signpostSVG } from '../engine/signpost-art.js';
 import { horrorSVG, HORROR_ART_IDS } from '../engine/horror-art.js';
+import { trailSiteSVG, TRAIL_SITE_ART } from '../engine/trail-site-art.js';
 import { journeySVG, JOURNEY_KINDS } from '../engine/journey-art.js';
 import { objectActSVG, OBJECT_ACTS } from '../engine/object-art.js';
 import { creatureMomentSVG, MONSTER_MOMENTS } from '../engine/monster-moment.js';
@@ -117,6 +118,7 @@ export function cardPoster(c, w = 960){
     : c.wagon && typeof c.wagon === 'object' ? wagonSVG(c.wagon.p || {}, { dmg:+c.wagon.d || 0, event:String(c.wagon.e || ''), seed:7 }, { w })   // 🛞 the wagon, and trouble on the road
     : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : ''), mode:['long', 'short'].includes(c.rest.m) ? c.rest.m : 'night' }, { w })   // 🌙 the night's rest
     : c.puzzle && typeof c.puzzle === 'object' && c.puzzle.kind ? puzzleArtSVG(c.puzzle, { w, tap:false })   // 🧩 a puzzle, as it stood when it gave
+    : typeof c.site === 'string' && TRAIL_SITE_ART.includes(c.site) ? trailSiteSVG(c.site, { w })   // 🍂 a side road's place
     : c.horror && typeof c.horror === 'object' && HORROR_ART_IDS.includes(c.horror.id) ? horrorSVG(c.horror.id, c.horror.b, { w })   // 🕯 a roadside horror: the approach, the reveal
     : c.sign && typeof c.sign === 'object' ? signpostSVG({ ways:(Array.isArray(c.sign.w) ? c.sign.w : []).map(a => ({ to:String(a?.[0] ?? ''), dir:String(a?.[1] ?? '') })), scraped:!!c.sign.x }, { w })   // 🪧 a signpost and its roads
     : c.refuge && typeof c.refuge === 'object' && typeof c.refuge.k === 'string' ? refugeSVG(c.refuge.k, c.refuge.s, { w })   // 🕳 a hidden refuge: the spot, found, inside

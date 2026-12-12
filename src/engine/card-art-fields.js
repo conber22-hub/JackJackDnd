@@ -1,17 +1,17 @@
 /* The few small fields a card's picture is drawn from (a session number, a place id and its mood, a creature,
-   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding, a hidden refuge, a signpost, a roadside horror).
+   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding, a hidden refuge, a signpost, a roadside horror, a side road's place).
    The Chronicle keeps these with each card it records, so the record is illustrated, and each device paints the
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate', 'refuge', 'sign', 'horror'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate', 'refuge', 'sign', 'horror', 'site'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
   if (Number.isInteger(c.poster) && c.poster >= 0 && c.poster < 100) out.poster = c.poster;
   if (Number.isInteger(c.gaze) && c.gaze >= 1 && c.gaze <= 10) out.gaze = c.gaze;
   if (Number.isFinite(c.seed)) out.seed = c.seed >>> 0;
-  for (const k of ['place', 'mood', 'relic', 'night', 'clock', 'face', 'journey', 'cm']) if (isId(c[k])) out[k] = c[k];
+  for (const k of ['place', 'mood', 'relic', 'night', 'clock', 'face', 'journey', 'cm', 'site']) if (isId(c[k])) out[k] = c[k];
   if (c.creature && (isId(c.creature) || (typeof c.creature === 'object' && tiny(c.creature)))) out.creature = c.creature;
   for (const k of ['find', 'fortune']) if (Array.isArray(c[k]) && c[k].length && tiny(c[k])) out[k] = c[k];
   for (const k of ['downtime', 'wagon', 'trap', 'rest', 'sigil', 'blow', 'seep', 'puzzle']) if (c[k] && typeof c[k] === 'object' && tiny(c[k])) out[k] = c[k];
