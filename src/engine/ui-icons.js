@@ -43,6 +43,41 @@ export const ICONS = {
   fill: W('M4 4h16v16H4z') + P('M4 4h16v16H4z') + P('M4 9.5h16M4 15h16M10 4v5.5M15 9.5V15M8 15v5'),
   rough: P('M3 8c2-1.5 4-1.5 6 0s4 1.5 6 0s4-1.5 6 0') + P('M3 13c2-1.5 4-1.5 6 0s4 1.5 6 0s4-1.5 6 0') + P('M3 18c2-1.5 4-1.5 6 0s4 1.5 6 0s4-1.5 6 0') + DOT(7, 10.5, .9) + DOT(17, 15.5, .9),
   mist: W('M4 9c1-3 5-4 7-1c2-3 7-2 8 1c2 0 3 2 1.5 3H5c-2 0-2.5-2.5-1-3z') + P('M4 9c1-3 5-4 7-1c2-3 7-2 8 1c2 0 3 2 1.5 3H5c-2 0-2.5-2.5-1-3z') + P('M3 15.5h14M7 19h13', ' stroke-opacity=".6"'),
+  // ── the panels' buttons and headings (inkLead swaps their leading emoji for these)
+  scroll: W('M6 4h12v14H6z') + P('M6 6.5V18M18 4v14') + P('M4.5 3h13a1.5 1.5 0 010 3h-13a1.5 1.5 0 010-3zM6.5 18h13a1.5 1.5 0 010 3h-13a1.5 1.5 0 010-3z') + P('M9 9.5h6M9 12.5h6M9 15.5h4'),
+  die: W('M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z') + P('M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z') + P('M12 2.5L7.5 14h9zM3.5 7.4L7.5 14M20.5 7.4L16.5 14M12 21.5L7.5 14M12 21.5l4.5-7.5M3.5 16.6l4-2.6M20.5 16.6l-4-2.6'),
+  swords: P('M4 4l11 11M20 4L9 15') + P('M4 4h3.5M4 4v3.5M20 4h-3.5M20 4v3.5', '') + P('M13 13l4 4M11 13l-4 4M17 15l2 2M7 15l-2 2') + C(20, 20, 1.5) + C(4, 20, 1.5),
+  pin: W('M12 21s6-6.2 6-11a6 6 0 00-12 0c0 4.8 6 11 6 11z') + P('M12 21s6-6.2 6-11a6 6 0 00-12 0c0 4.8 6 11 6 11z') + C(12, 10, 2.3),
+  moon: W('M15.5 3.5A8.5 8.5 0 1020.5 15a7 7 0 01-5-11.5z') + P('M15.5 3.5A8.5 8.5 0 1020.5 15a7 7 0 01-5-11.5z') + DOT(18, 6, .8) + DOT(20.5, 9.5, .7),
+  speech: W('M4 5h16v10H10l-4 4v-4H4z') + P('M4 5h16v10H10l-4 4v-4H4z') + P('M8 9h8M8 12h5'),
+  pit: W('M3 13c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5z') + P('M3 13c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5z') + P('M7 13c0-1.4 2.2-2.4 5-2.4s5 1 5 2.4', ' stroke-opacity=".6"') + P('M3 13v3M21 13v3'),
+  camera: W('M3 8h4l2-3h6l2 3h4v11H3z') + P('M3 8h4l2-3h6l2 3h4v11H3z') + C(12, 13, 3.6) + DOT(18, 10.5, .8),
+  castle: W('M4 21V9h3v2h2V9h2v2h2V9h2v2h2V9h3v12z') + P('M4 21V9h3v2h2V9h2v2h2V9h2v2h2V9h3v12') + P('M10 21v-4a2 2 0 014 0v4') + P('M12 9V3l3 1.3-3 1.3') + P('M2.5 21h19'),
+  masks: W('M3 5c2.5 1 5.5 1 8 0v6c0 3-1.8 5-4 5s-4-2-4-5z') + P('M3 5c2.5 1 5.5 1 8 0v6c0 3-1.8 5-4 5s-4-2-4-5z') + P('M13 8c2.5 1 5.5 1 8 0v6c0 3-1.8 5-4 5s-4-2-4-5z') + P('M5 9h1.5M7.8 9h1.5M5.5 12.5c1 1 2 1 3 0M15 12h1.5M17.8 12h1.5M15.5 16.5c1-1 2-1 3 0'),
+  compass: C(12, 12, 9) + W('M12 5l2.2 7H9.8z') + P('M12 5l2.2 7L12 19l-2.2-7z') + DOT(12, 12, 1),
+  hush: W('M3 6h18v12H3z') + P('M3 6h18v12H3z') + P('M3 6l9 7 9-7') + C(12, 14.5, 2.3, ' fill="currentColor" fill-opacity=".55"'),
+  print: W('M6 9h12v-5H6z') + P('M6 9V4h12v5') + P('M4 9h16v8h-2M6 17H4V9') + P('M7 14h10v7H7z') + P('M9 17h6M9 19h4'),
+  tv: W('M3 6h18v12H3z') + P('M3 6h18v12H3z') + P('M8 21h8M12 18v3') + P('M8 2.5l4 3.5 4-3.5'),
+  lens: C(10.5, 10.5, 6, ' fill="currentColor" fill-opacity=".14"') + P('M15 15l6 6', ' stroke-width="2.2"'),
+  cup: W('M5 8h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5z') + P('M5 8h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5z') + P('M16 10h1.5a2.5 2.5 0 010 5H16') + P('M9 2.5c-1 1.2 1 2 0 3.5M12.5 2.5c-1 1.2 1 2 0 3.5') + P('M4 21h13'),
+  pouch: W('M7 9h10l1.5 8a3 3 0 01-3 3.5h-7a3 3 0 01-3-3.5z') + P('M7 9h10l1.5 8a3 3 0 01-3 3.5h-7a3 3 0 01-3-3.5z') + P('M8 9L6.5 5h11L16 9') + P('M9 7h6') + P('M12 13v4M10.5 14c0-1 3-1 3 0s-3 1-3 2 3 1 3 0'),
+  key: C(7, 12, 3.8) + W('M3.2 12a3.8 3.8 0 117.6 0a3.8 3.8 0 11-7.6 0z') + P('M10.8 12H21M17 12v3M20 12v2.5'),
+  bow: P('M6 3c7 2 11 6 13 13') + P('M6 3l13 13', ' stroke-opacity=".6"') + P('M4 20L15 9') + P('M15 9l2.5-.7-.7 2.5M3.5 18l1.6 2.5L7.6 22'),
+  walker: C(13, 4, 2) + P('M13 7l-2 6 3 3v5M11 13l-3 3v4M12.3 8.5L8 10.5l-1 3M13 9l3 3h3'),
+  crown: W('M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z') + P('M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z') + P('M5 21h14') + DOT(12, 14, 1),
+  books: W('M4 4h4v16H4zM9 6h4v14H9z') + P('M4 4h4v16H4zM9 6h4v14H9z') + P('M14.5 7.2l3.8-1 3.6 13.6-3.8 1z') + P('M4 8h4M9 10h4M4 16h4M9 16h4'),
+  flame: W('M12 21.5c-4 0-6.5-2.8-6.5-6.3 0-4.2 3.6-6 4.3-11.2 3.3 2.2 4 5 3.7 7.3 1-.6 1.7-1.7 2-3 1.7 1.8 3 4.3 3 6.9 0 3.5-2.5 6.3-6.5 6.3z') + P('M12 21.5c-4 0-6.5-2.8-6.5-6.3 0-4.2 3.6-6 4.3-11.2 3.3 2.2 4 5 3.7 7.3 1-.6 1.7-1.7 2-3 1.7 1.8 3 4.3 3 6.9 0 3.5-2.5 6.3-6.5 6.3z') + P('M12 21.5c-1.8 0-2.8-1.2-2.8-2.8 0-1.8 1.4-2.7 2.3-4.5 1.6 1.4 3.3 2.6 3.3 4.5 0 1.6-1 2.8-2.8 2.8z', ' fill="currentColor" fill-opacity=".45"'),
+  bell: W('M6 16V11a6 6 0 0112 0v5l1.5 2h-15z') + P('M6 16V11a6 6 0 0112 0v5l1.5 2h-15z') + P('M10 20.5a2 2 0 004 0') + P('M12 3v2'),
+  sparkle: W('M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5-7.5-2 7.5-2z') + P('M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5-7.5-2 7.5-2z') + DOT(19, 4.5, 1) + DOT(5, 19, .9),
+  hand: W('M8 12V5a1.5 1.5 0 013 0v6V3.5a1.5 1.5 0 013 0V11V5a1.5 1.5 0 013 0v8c0 4.5-2.5 8-6.5 8C8 21 6 19 4.5 16L3 13a1.5 1.5 0 012.5-1.5L8 14') + P('M8 14V5a1.5 1.5 0 013 0v6M11 11V3.5a1.5 1.5 0 013 0V11M14 11V5a1.5 1.5 0 013 0v8c0 4.5-2.5 8-6.5 8C8 21 6 19 4.5 16L3 13a1.5 1.5 0 012.5-1.5L8 14'),
+  lantern: W('M7 8h10l-1 11H8z') + P('M7 8h10l-1 11H8z') + P('M9 5h6l2 3H7zM6.5 19h11') + P('M12 2v3') + P('M12 10.5c1.2 1.4 1.2 2.6 0 4c-1.2-1.4-1.2-2.6 0-4z', ' fill="currentColor" fill-opacity=".55"'),
+  people: C(8.5, 7.5, 2.6) + C(16, 8.5, 2.2) + W('M3 19c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6z') + P('M3 19c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6M14.5 13.4c3.4-.6 6.5 1.6 6.5 5.6h-5'),
+  leaf: W('M5 19C4 10 10 4 20 4c0 10-6 16-15 15z') + P('M5 19C4 10 10 4 20 4c0 10-6 16-15 15z') + P('M5 19L15 9M9.5 14.5h-3M12 12V8.5M14 10h3'),
+  hourglass: W('M7 3h10c0 5-5 6-5 9 0-3-5-4-5-9z') + P('M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9') + W('M8.5 20c0-2 3.5-3 3.5-5 0 2 3.5 3 3.5 5z'),
+  burst: W('M12 2l2 6 6-2.5-3.5 5.5 5.5 3-6.5.5.5 6.5-4-5-4 5 .5-6.5-6.5-.5 5.5-3L4 5.5 10 8z') + P('M12 2l2 6 6-2.5-3.5 5.5 5.5 3-6.5.5.5 6.5-4-5-4 5 .5-6.5-6.5-.5 5.5-3L4 5.5 10 8z'),
+  vote: W('M4 12h16v9H4z') + P('M4 12h16v9H4z') + P('M9 12V4h6v8') + P('M10.5 8l1.5 1.5 3-3') + P('M9 15.5h6'),
+  send: W('M3 11l18-8-7 18-3-7z') + P('M3 11l18-8-7 18-3-7z') + P('M11 14L21 3'),
+  run: C(15, 4, 2) + P('M14 7.5l-3 4 3 3-1 6.5M11 11.5L7 13M14 8l3.5 3H21M11 14.5l-3 2.5H4'),
 };
 export const ICON_IDS = Object.keys(ICONS);
 
@@ -50,4 +85,20 @@ export function iconSVG(id, { size = 18, title = '' } = {}){
   const g = ICONS[id]; if (!g) return '';
   const s = Math.max(8, Math.min(96, Math.round(+size) || 18));
   return `<svg class="ink-ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${title ? `<title>${String(title).replace(/[<>&"]/g, '')}</title>` : ''}${g}</svg>`;
+}
+
+// The panels' leading emoji, and the inked icon each becomes. Only an emoji at the very start of a button, a heading or
+// a summary is swapped (inkLead), so text, titles, inputs and textareas keep theirs.
+export const EMOJI_INK = {
+  '📜':'scroll', '🎲':'die', '⚔':'swords', '📍':'pin', '🌙':'moon', '🗺':'map', '🗣':'speech', '🕳':'pit', '📸':'camera', '🏰':'castle',
+  '🎭':'masks', '🪑':'prop', '🧭':'compass', '🤫':'hush', '🖨':'print', '📺':'tv', '👁':'gaze', '🛡':'hero', '🛠':'build', '🔨':'build',
+  '🔍':'lens', '📖':'story', '📋':'log', '👹':'bestiary', '🕯':'night', '🦇':'whim', '🚪':'door', '☕':'cup', '💰':'pouch', '🗝':'key',
+  '📣':'noise', '📢':'noise', '🏹':'bow', '🚶':'walker', '👑':'crown', '📚':'books', '🔥':'flame', '🔔':'bell', '✨':'sparkle', '🤚':'hand',
+  '🏮':'lantern', '👥':'people', '🍂':'leaf', '⏳':'hourglass', '💥':'burst', '🗳':'vote', '📤':'send', '🏃':'run', '🪤':'trap', '🌫':'mist',
+  '🏠':'house', '⛏':'dig', '✎':'build', '🧍':'tokens', '🗡':'swords', '☾':'moon',
+};
+const LEAD = new RegExp(`(<(?:button|h3|h4|summary)\\b[^>]*>)(\\s*)(${Object.keys(EMOJI_INK).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\uFE0F?(?=\\s)`, 'gu');
+export function inkLead(html, size = 15){
+  if (typeof html !== 'string' || !html) return '';
+  return html.replace(LEAD, (m, tag, sp, e) => `${tag}${sp}${iconSVG(EMOJI_INK[e], { size })}`);
 }

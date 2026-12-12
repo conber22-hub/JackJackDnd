@@ -71,7 +71,7 @@ import { voiceTableHTML } from './voiceworkshop.js';
 import { yardTableHTML, yardPillHTML } from './yard.js';
 import { suggestHero, expectedTable } from '../net/passport.js';
 import { DECAY_STAGES, DECAY_NAMES } from '../engine/decay.js';
-import { iconSVG } from '../engine/ui-icons.js';
+import { iconSVG, inkLead } from '../engine/ui-icons.js';
 
 const art = (key, label) => {
   const a = state.art[key];
@@ -629,7 +629,7 @@ export function renderPanel(){
   const tabs = { story:storyTab, valley:valleyTab, tokens:tokensTab, bestiary:bestiaryTab, dungeon:dungeonTab, build:buildTab, gaze:gazeTab, table:tableTab, night:nightTab, hero:heroTab,
     map:playerMapTab,
     log:() => `<h3>What has happened</h3><div class="log" style="max-height:none">${logList()}</div>` };
-  body.innerHTML = (tabs[ui.tab] || tokensTab)();
+  body.innerHTML = inkLead((tabs[ui.tab] || tokensTab)());   // the leading emoji on its buttons and headings, inked
   body.scrollTop = scroll;
 }
 export { CONDITIONS, BEST };

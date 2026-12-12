@@ -20,6 +20,7 @@ When you start a Claude Code session, say: *"Read DREAD-DELVE-ROADMAP.md, then h
 
 Dread Delve grows out of D&D into its own game, made in memory of Chance ("Dutcher", the Dutch Oven), who loved Halo and history. The story stays; the d20 core stays; what a hero is built from becomes our own. The design is in `docs/homebrew/callings.md`.
 
+- The panels, inked: every DM panel button, heading and fold that opened with an emoji now opens with a line drawing in its own colour (a d20 to roll, a pin to place, a moon for the long rest, a crown for the Court, a scroll to read aloud, 56 emoji in all); text, titles and typed notes keep theirs. Preview: docs/screens/inked-panel-buttons.jpg.
 - Tabs and tools, inked: the DM's tab bar, a player's tabs, the tool dock and the Build tab's tool grid show small line drawings (a book, a valley, a skull, an eye, a candle, a door, stairs, a pickaxe...) instead of emoji, inked in the button's own colour so the open one glows gold (engine/ui-icons.js). Preview: docs/screens/inked-tabs-and-tools.jpg.
 - Turns and lids, painted: a start or end of turn card with a save shows that save's seal (kept or broken), and a monster's shows its plate; opening, forcing or smashing something open shows the hands on it even when nothing is inside.
 - Their map on the TV: the Night tab has "🗺 Show their map of this floor", which puts the party's own chart of the floor the DM is looking at (only what they have seen) full screen on the table screen, inked on parchment.

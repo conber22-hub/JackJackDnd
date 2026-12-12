@@ -35,3 +35,17 @@ test('the tab bar, the dock and the Build grid use the icons, not emoji', () => 
   const panels = fs.readFileSync(new URL('../src/ui/panels.js', import.meta.url), 'utf8');
   assert.match(panels, /toolgrid">\$\{BUILD_TOOLS\.map\(\(\[k, , l\]\) => `[^`]*iconSVG\(k/);
 });
+
+test('inkLead swaps only an emoji that opens a button, heading or summary', async () => {
+  const { inkLead, EMOJI_INK } = await import('../src/engine/ui-icons.js');
+  for (const id of Object.values(EMOJI_INK)) assert.ok(ICONS[id], id);
+  const out = inkLead('<button class="btn small" data-act="x">🎲 Roll</button><h3>👁 Strahd\'s Gaze</h3><summary>🤫 Notes</summary><textarea>🎲 keep</textarea><span>📜 keep</span><button title="🎲 keep">✕</button><h4>🎲️ Ask</h4>');
+  assert.equal((out.match(/<svg/g) || []).length, 4);
+  assert.match(out, /<textarea>🎲 keep<\/textarea>/);
+  assert.match(out, /<span>📜 keep<\/span>/);
+  assert.match(out, /title="🎲 keep">✕/);
+  assert.equal(inkLead('<button>🎲</button>'), '<button>🎲</button>', 'an emoji alone (no label after it) stays');
+  assert.equal(inkLead(null), '');
+  const panels = fs.readFileSync(new URL('../src/ui/panels.js', import.meta.url), 'utf8');
+  assert.match(panels, /body\.innerHTML = inkLead\(/);
+});
