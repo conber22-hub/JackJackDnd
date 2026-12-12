@@ -199,10 +199,10 @@ function announceFound(fd){
   const f = state.floors[fd.floor];
   if (fd.what === 'trap'){
     const k = TRAP_KINDS[fd.obj.kind];
-    showCard({ kind:'', title:`${fd.who.name} spots a trap`, sub:`${k?.n || 'Trap'} · passive Perception ${fd.who.passive}`, flair:'Something about that flagstone is wrong.' });
+    showCard({ kind:'', title:`${fd.who.name} spots a trap`, sub:`${k?.n || 'Trap'} · passive Perception ${fd.who.passive}`, flair:'Something about that flagstone is wrong.', trap:{ k:k ? fd.obj.kind : 'pit', seed:(fd.obj.i || 0) >>> 0 } });
     log(`${fd.who.name} spots a ${k?.n || 'trap'} on ${f.name}.`);
   } else {
-    showCard({ kind:'', title:`${fd.who.name} finds a secret door`, sub:`passive Perception ${fd.who.passive}`, flair:'A seam in the stone that is a little too straight.' });
+    showCard({ kind:'', title:`${fd.who.name} finds a secret door`, sub:`passive Perception ${fd.who.passive}`, flair:'A seam in the stone that is a little too straight.', trap:{ k:'secret', s:1 } });
     log(`${fd.who.name} finds a secret door on ${f.name}.`);
   }
   buildFloor(fd.floor);
@@ -284,7 +284,7 @@ export function triggerTrap(t, tr){
     if (dmg) applyDamage(o, dmg, k.type, null, true);
     if (!ok && k.fx?.includes('pit') && !o.dead) fallers.push(o);
   }
-  showCard({ kind:'crit', title:`${k.icon} ${k.n}!`, sub:`${t.name} sets it off`, flair:k.f, lines });
+  showCard({ kind:'crit', title:`${k.icon} ${k.n}!`, sub:`${t.name} sets it off`, flair:k.f, lines, trap:{ k:TRAP_KINDS[tr.kind] ? tr.kind : 'pit', s:1, seed:tr.i >>> 0 } });
   makeNoise(t.floor, x, y, tr.kind === 'bell' ? 2 : 1, `${k.n} goes off`);
   log(`${t.name} triggers a ${k.n} on ${f.name}.`);
   buildFloor(t.floor);
