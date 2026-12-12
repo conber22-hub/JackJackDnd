@@ -570,6 +570,7 @@ function storyTab(){
       <div class="stat">Level <b>${esc(s.level)}</b> · ${esc(s.length)} · start at Gaze <b>${s.gaze}</b> <button class="btn small" data-act="sessGaze" data-k="${s.n}">Set Gaze ${s.gaze}</button></div>
       ${placesForSession(s.n).length ? `<div class="trait"><b>Where.</b> ${placesForSession(s.n).map(p => `<span class="chip" data-act="valleyGo" data-k="${p.id}">🧭 ${esc(p.name)}</span>`).join('')} <span class="muted">— plan the road in the Valley tab</span></div>` : ''}
       <div class="trait"><b>Hook.</b> ${esc(s.hook)}</div>
+      ${SESSIONS.some(x => x.n > s.n) ? `<div class="row"><button class="btn small" data-act="ntNext" data-k="${s.n}" title="For the end of the night: the next session's title card in a gilt frame on the TV, its hook as a teaser, and when you meet again">📺 Next time…</button></div>` : ''}
       <div class="trait">${esc(s.premise)}</div>
       <div class="trait"><b>From your book.</b> ${esc(s.book)}</div>
       <div class="trait fam-seep"><b>Flood Edition.</b> ${esc(s.flood)}</div>

@@ -4,6 +4,8 @@
    and the app takes the number (combat.doAttack's d20 option, the request queue, the die prompt). */
 import { safetyMessage, safetyTally } from '../engine/safety-tools.js';
 import { breakMessage } from '../engine/break-art.js';
+import { nextTimeMessage } from '../engine/next-time.js';
+import { SESSIONS } from '../data/campaign.js';
 import { BEST } from '../data/bestiary.js';
 import { state, ui, tokById, log } from '../engine/state.js';
 import { placeById } from '../engine/overland.js';
@@ -69,6 +71,12 @@ export function showCompany(){
 export function showSafety(){ over(safetyMessage(safetyTally(state.campaign?.safety))); }
 // ☕ a short rest on the TV: one tall candle burning down, and the time to be back (engine/break-art.js)
 export function showBreak(mins){ over(breakMessage(mins, state.dread || 1)); log(`☕ A ${mins}-minute break.`, true); }
+// 🎬 "Next time…": the session after this one, its title card and its hook, and when the table meets again (engine/next-time.js)
+export function showNextTime(cur, when = ''){
+  const m = nextTimeMessage(SESSIONS, cur, when, state.dread || 1);
+  if (!m){ toast('This is the last session in the book.'); return; }
+  over(m);
+}
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
 export function showJoin(){ if (!net.code){ toast('Open the table first (Table tab).'); return; } over({ t:'joinCard', code:net.code, url:inviteLink() }); }

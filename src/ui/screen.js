@@ -29,6 +29,7 @@ import { moonNightSVG } from '../engine/moon-night.js';
 import { companySVG } from '../engine/company-art.js';
 import { safetySVG } from '../engine/safety-tools.js';
 import { breakSVG } from '../engine/break-art.js';
+import { nextTimeSVG } from '../engine/next-time.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
 import { BEST } from '../data/bestiary.js';
@@ -168,6 +169,11 @@ export function screenMsg(m){
     case 'break': {   // ☕ a short rest: the candle burns down as the minutes go; counted from this screen's own clock (game/night.js showBreak)
       S.brk = { until:Date.now() + (+m.secs || 600) * 1000, secs:+m.secs || 600, gaze:+m.gaze || 1, drawn:0 };
       show(`<div class="sc-chart" id="scBreak">${breakNow()}</div>`); S.brk.drawn = Date.now();
+      return true;
+    }
+    case 'nextTime': {   // 🎬 the next session's title card and its hook, at the end of a night (game/night.js showNextTime)
+      const s = SESSIONS.find(x => x.n === +m.n); if (!s){ over.classList.add('hidden'); return true; }
+      show(`<div class="sc-chart">${nextTimeSVG(s, m, { w:1600 })}</div>`);
       return true;
     }
     case 'safety':   // 🤚 the table's lines struck through and veils behind a drape (game/night.js showSafety)
