@@ -39,6 +39,18 @@ export function moonSVG(p, { r = 10 } = {}){
   const s = r * 2 + 4, c = s / 2;
   return `<svg class="moon" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="#2a2838" stroke="#6a6070" stroke-width=".8"/>${litMoon(c, c, r, p)}</svg>`;
 }
+// How much of the moon is lit that night, 0 (new) to 1 (full).
+export const moonLit = day => (1 - Math.cos(2 * Math.PI * moonPhase(day))) / 2;
+const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const blend = (a, b, t) => '#' + hx(a).map((v, i) => Math.round(v + (hx(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+/* The moon's light on an outdoor map by night (main.js): k scales the night's light (dim at the new moon, bright and
+   silver at the full), color is the light's colour; from Gaze 6 a moon with any face to it bleeds red. */
+export function moonlight(day, gaze = 1){
+  const lit = moonLit(day), g = Math.max(1, Math.min(10, +gaze || 1));
+  let color = blend('#6f7cb0', '#a8b4dc', lit);
+  if (g >= 6) color = blend(color, '#b8585a', Math.min(.7, (g - 5) * .14) * lit);
+  return { k:.55 + .7 * lit, color };
+}
 // A line for the night's moon: "Waxing gibbous, the Wolf Moon".
 export const moonLine = day => `${phaseName(moonPhase(day))}, ${moonOf(day).name}`;
 

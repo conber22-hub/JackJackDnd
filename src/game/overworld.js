@@ -3,6 +3,7 @@
    place's own map. Kept in state.campaign.valley, so it travels with the campaign from delve to delve. */
 import { achieve } from './record.js';
 import { state, ui, makeMonster, log } from '../engine/state.js';
+import { moonLine } from '../engine/valley-calendar.js';
 import { placeMood } from '../engine/place-mood.js';
 import { freeTilesNear } from '../engine/grid.js';
 import { walk } from '../engine/tiles.js';
@@ -94,6 +95,7 @@ export const placeMaps = p => (p.maps || (p.map ? [p.map] : [])).map(id => ({ id
 export const hourHooks = [];   // run after the valley clock moves (ui/ledger.js: supply runs arrive)
 export function passTime(h){ const V = valley(), d0 = V.day; V.hour += h; while (V.hour >= 24){ V.hour -= 24; V.day++; } state.campaign.day = `Day ${V.day}, ${timeOfDay(V.hour)}`;
   if (V.day > d0) courtDay(`Day ${V.day}`);   // a new day: the Count's court moves
+  if (V.day > d0 && (V.day - 1) % 28 === 14) log(`🌕 Day ${V.day}: ${moonLine(V.day)}. Tonight the moon is full${state.dread >= 6 ? ', and red as blood' : ''}.`);
   applyWeather({ newDay:V.day > d0 }); for (const f of hourHooks) try { f(); } catch (e){ console.warn(e); } }      // and the sky with the hours (game/weather.js)
 // The DM sets the hour (dawn, midday, dusk, midnight, or an hour on): always forward, so a new day comes round
 // properly (and the Count's court moves with it). The sky, the light, the windows and the folk follow (engine/daylight.js).

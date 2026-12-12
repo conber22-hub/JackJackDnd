@@ -45,3 +45,20 @@ test('both calendars are on the print shelf', () => {
   const all = PRINT_SHELF.flatMap(g => g.items).filter(i => i.act === 'printCalendar');
   assert.deepEqual(all.map(i => i.k || ''), ['', 'players']);
 });
+
+test('the moon lights an outdoor night: dim when new, bright when full, red from Gaze 6', async () => {
+  const { moonlight, moonLit } = await import('../src/engine/valley-calendar.js');
+  assert.equal(moonLit(1), 0); assert.equal(moonLit(15), 1);
+  const nw = moonlight(1), full = moonlight(15), red = moonlight(15, 9), redNew = moonlight(1, 9);
+  assert.ok(nw.k < 1 && full.k > 1);
+  assert.equal(nw.color, redNew.color);   // no moon, no blood on it
+  const R = c => parseInt(c.slice(1, 3), 16), B = c => parseInt(c.slice(5, 7), 16);
+  assert.ok(R(red.color) - B(red.color) > R(full.color) - B(full.color));
+});
+
+test('players are sent the valley\'s day for their moon', async () => {
+  const { redactForPlayers } = await import('../src/engine/redact.js');
+  const s = { meta:{ seed:'x' }, floors:[], tokens:[], campaign:{ valley:{ day:15, hour:23 } } };
+  const out = redactForPlayers(s);
+  assert.equal(out.day, 15); assert.equal(out.hour, 23);
+});

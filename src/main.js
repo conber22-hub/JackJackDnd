@@ -5,6 +5,7 @@ import { THEMES } from './data/themes.js';
 import { WHISPERS } from './data/dread.js';
 import { pick, $ } from './util/core.js';
 import { bus } from './util/core.js';
+import { moonlight } from './engine/valley-calendar.js';
 import { scene, camera, controls, renderer, ambient, hemi, moon, rim, runTweens, fx } from './render/scene.js';
 import { renderFrame, applyResolution } from './render/post.js';
 import { onPropModels } from './render/propmodels.js';
@@ -120,7 +121,9 @@ function frame(){
     const lit = (th.light || 1) * (DL ? DL.lightK : 1);
     const k2 = Math.min(1, ease * .6);
     ambient.color.lerp(DL ? dlCol.set(DL.amb) : AMB0, k2); hemi.color.lerp(DL ? dlCol.set(DL.amb).lerp(HEMI0, .35) : HEMI0, k2);
-    moon.color.lerp(DL ? dlCol.set(DL.sun > 0 ? (DL.warm > .3 ? '#e0a27a' : '#d6d2cc') : '#7f8cc0') : MOON0, k2);
+    // by night the moon's own light (engine/valley-calendar.js): dim at the new moon, bright and silver at the full, red from Gaze 6
+    const vday = state.campaign?.valley?.day ?? state.day, ML = DL && vday ? moonlight(vday, state.dread) : null;
+    moon.color.lerp(DL ? dlCol.set(DL.sun > 0 ? (DL.warm > .3 ? '#e0a27a' : '#d6d2cc') : ML ? ML.color : '#7f8cc0') : MOON0, k2);
     sunDir.lerp(DL ? dlPos.set(DL.dir.x, DL.dir.y, DL.dir.z) : MOONP0, k2);   // (where the light comes from; sunShadow() stands it over the view)
     windowGlow(DL ? DL.windows : 1);
     if (t - (frame.ambAt || 0) > 1){ frame.ambAt = t;   // the room's own sound
@@ -130,7 +133,7 @@ function frame(){
       if (frame.gw !== undefined && frame.gw !== gw) state.floors.forEach((f, L) => { const t2 = THEMES[f.theme]; if (t2 && (t2.walls === 'trees' || t2.walls === 'mixed')) buildFloor(L); });
       frame.gw = gw; }
     ambient.intensity += (D.amb * 1.5 * lit * (ui.role === 'dm' && !ui.tableView ? 1.35 : 1) - ambient.intensity) * ease;
-    const k = ambient.intensity / .93; hemi.intensity = .45 * k * (DL ? DL.fill : 1); moon.intensity = 1.1 * k * (DL ? DL.sunK : 1);
+    const k = ambient.intensity / .93; hemi.intensity = .45 * k * (DL ? DL.fill : 1); moon.intensity = 1.1 * k * (DL ? DL.sunK : 1) * (ML ? 1 + (ML.k - 1) * DL.night : 1);
     sunShadow(DL);
     const hue = new THREE.Color(D.hue);
     // 💥 the hit-stop (render/punch.js): at a blow's impact the figures' swings and clips hold still, then (a killing
