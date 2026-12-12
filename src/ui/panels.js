@@ -71,6 +71,7 @@ import { voiceTableHTML } from './voiceworkshop.js';
 import { yardTableHTML, yardPillHTML } from './yard.js';
 import { suggestHero, expectedTable } from '../net/passport.js';
 import { DECAY_STAGES, DECAY_NAMES } from '../engine/decay.js';
+import { iconSVG } from '../engine/ui-icons.js';
 
 const art = (key, label) => {
   const a = state.art[key];
@@ -253,7 +254,7 @@ function buildTab(){
   const tool = BUILD_TOOLS.find(t => t[0] === ui.mode);
   let h = `<h3>Build this floor</h3>
     <div class="muted">${tool ? `<b style="color:var(--candle)">${tool[2]}:</b> ${esc(tool[3])}.` : 'Pick a tool from the dock (bottom left) or here. Every change can be undone (Ctrl+Z).'} While a tool is on, right-drag (or two fingers) moves the camera. Top view (2) is easiest.</div>
-    <div class="toolgrid">${BUILD_TOOLS.map(([k, i, l]) => `<button class="btn small ${ui.mode === k ? 'on' : ''}" data-act="mode:${k}">${i} ${l}</button>`).join('')}<button class="btn small" data-act="undo">↶ Undo${undoCount() ? ` (${undoCount()})` : ''}</button></div>`;
+    <div class="toolgrid">${BUILD_TOOLS.map(([k, , l]) => `<button class="btn small ${ui.mode === k ? 'on' : ''}" data-act="mode:${k}">${iconSVG(k, { size:14 })} ${l}</button>`).join('')}<button class="btn small" data-act="undo">${iconSVG('undo', { size:14 })} Undo${undoCount() ? ` (${undoCount()})` : ''}</button></div>`;
   h += holdingsHTML();   // 🏰 a place of the party's own (ui/holdings.js)
   if (ui.mode === 'door') h += `<h4>Door to place</h4><div>${Object.entries(DOOR_STATES).map(([k, v]) => `<span class="chip ${ui.doorState === k ? 'on' : ''}" data-act="doorKind" data-k="${k}">${v.label}</span>`).join('')}</div>`;
   if (ui.mode === 'trap') h += `<h4>Trap to hide</h4><div>${Object.entries(TRAP_KINDS).map(([k, v]) => `<span class="chip ${ui.trapKind === k ? 'on' : ''}" data-act="trapKindSel" data-k="${k}">${v.icon} ${v.n}</span>`).join('')}</div><div class="look">${esc(TRAP_KINDS[ui.trapKind].f)}</div>`;

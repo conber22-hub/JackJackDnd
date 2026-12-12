@@ -39,6 +39,7 @@ import { questScrollSVG } from '../engine/quest-art.js';
 import { estateSceneSVG } from '../engine/estate-art.js';
 import { refugeSVG } from '../engine/refuge-art.js';
 import { signpostSVG } from '../engine/signpost-art.js';
+import { iconSVG } from '../engine/ui-icons.js';
 import { horrorSVG, HORROR_ART_IDS } from '../engine/horror-art.js';
 import { trailSiteSVG, TRAIL_SITE_ART } from '../engine/trail-site-art.js';
 import { roadEventSVG, ROAD_EVENT_ART } from '../engine/road-event-art.js';
@@ -209,30 +210,31 @@ export function renderTabs(){
     : [['story', 'Story'], ['valley', 'Valley'], ['tokens', 'Tokens'], ['bestiary', 'Beasts'], ['dungeon', 'Maps'], ['build', 'Build'], ['gaze', 'Gaze'], ['table', 'Table'], ['night', 'Night']];
   if (!tabs.some(t => t[0] === ui.tab)) ui.tab = tabs[0][0];
   const bar = $('#tabs');
-  bar.innerHTML = tabs.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${ui.tab === k ? 'on' : ''}">${l}</button>`).join('');
+  bar.innerHTML = tabs.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${ui.tab === k ? 'on' : ''}">${iconSVG(k, { size:15 })}${l}</button>`).join('');   // 🖋 inked, not emoji
   const on = bar.querySelector('.on');   // on a phone the tabs are a strip that swipes: keep the open one in view
   if (on && bar.scrollWidth > bar.clientWidth){ const l = on.offsetLeft - 16, r = on.offsetLeft + on.offsetWidth + 16 - bar.clientWidth; if (bar.scrollLeft > l) bar.scrollLeft = l; else if (bar.scrollLeft < r) bar.scrollLeft = r; }
 }
 export const BUILD_TOOLS = [
-  ['room', '▭', 'Room', 'Drag a room to move it · drag a corner to resize · drag on bare rock to draw a new room · tap a room to select it'],
-  ['corridor', '⌇', 'Hall', 'Trace a corridor with your finger or mouse'],
-  ['door', '⊓', 'Door', 'Tap a square to place a door (tap again to cycle or remove)'],
-  ['trap', '✷', 'Trap', 'Tap a square to hide a trap (tap again to remove)'],
-  ['stairs', '⇅', 'Stairs', 'Tap where the stairs down should be — the floor below follows'],
-  ['prop', '🪑', 'Props', 'Tap a square to place the chosen prop · tap a prop to turn it · Erase removes it'],
-  ['house', '🏠', 'Houses', 'Tap bare rock to put up a house (it fills squares to the right and down) · tap a house to turn its door · Erase takes it down'],
-  ['erase', '⌫', 'Erase', 'Tap a prop, door, trap, hand-drawn corridor or dug square to remove it'],
-  ['dig', '⛏', 'Dig', 'Tap or drag across rock to dig'],
-  ['fill', '▦', 'Fill', 'Tap or drag across floor to fill it with stone'],
-  ['rough', '≋', 'Rough', 'Tap or drag to make difficult terrain (mud, rubble, deep water: 2 squares to cross) · start on rough ground to clear it'],
-  ['mist', '🌫', 'Mist', 'Tap or drag to lay deep mist (it hides what is in it and beyond it) · start on mist to clear it'],
+  ['room', iconSVG('room', { size:20 }), 'Room', 'Drag a room to move it · drag a corner to resize · drag on bare rock to draw a new room · tap a room to select it'],
+  ['corridor', iconSVG('corridor', { size:20 }), 'Hall', 'Trace a corridor with your finger or mouse'],
+  ['door', iconSVG('door', { size:20 }), 'Door', 'Tap a square to place a door (tap again to cycle or remove)'],
+  ['trap', iconSVG('trap', { size:20 }), 'Trap', 'Tap a square to hide a trap (tap again to remove)'],
+  ['stairs', iconSVG('stairs', { size:20 }), 'Stairs', 'Tap where the stairs down should be — the floor below follows'],
+  ['prop', iconSVG('prop', { size:20 }), 'Props', 'Tap a square to place the chosen prop · tap a prop to turn it · Erase removes it'],
+  ['house', iconSVG('house', { size:20 }), 'Houses', 'Tap bare rock to put up a house (it fills squares to the right and down) · tap a house to turn its door · Erase takes it down'],
+  ['erase', iconSVG('erase', { size:20 }), 'Erase', 'Tap a prop, door, trap, hand-drawn corridor or dug square to remove it'],
+  ['dig', iconSVG('dig', { size:20 }), 'Dig', 'Tap or drag across rock to dig'],
+  ['fill', iconSVG('fill', { size:20 }), 'Fill', 'Tap or drag across floor to fill it with stone'],
+  ['rough', iconSVG('rough', { size:20 }), 'Rough', 'Tap or drag to make difficult terrain (mud, rubble, deep water: 2 squares to cross) · start on rough ground to clear it'],
+  ['mist', iconSVG('mist', { size:20 }), 'Mist', 'Tap or drag to lay deep mist (it hides what is in it and beyond it) · start on mist to clear it'],
 ];
 export function renderDock(){
   const dm = isDM();
   const b = (act, icon, label, on, extra = '') => `<button data-act="${act}" class="${on ? 'on' : ''}" title="${esc(label)}" ${extra}><span>${icon}</span>${label}</button>`;
-  let h = b('mode:select', '✥', 'Select', ui.mode === 'select') + b('mode:ping', '◎', 'Ping', ui.mode === 'ping') + b('focus', '⌖', 'Focus');
-  if (dm && ui.tab === 'build') h += BUILD_TOOLS.map(([k, i, l, hint]) => b(`mode:${k}`, i, l, ui.mode === k, `data-hint="${esc(hint)}"`)).join('') + b('undo', '↶', `Undo${undoCount() ? ` ${undoCount()}` : ''}`);
-  else if (dm) h += b('mode:noise', '📢', 'Noise', ui.mode === 'noise') + b('shiftNow', '⟲', 'Shift') + b('whimRoll', '🦇', `Whim d${state?.grasp.die ?? 4}`);
+  const I = k => iconSVG(k, { size:20 });   // the dock's tools, inked (engine/ui-icons.js)
+  let h = b('mode:select', I('select'), 'Select', ui.mode === 'select') + b('mode:ping', I('ping'), 'Ping', ui.mode === 'ping') + b('focus', I('focus'), 'Focus');
+  if (dm && ui.tab === 'build') h += BUILD_TOOLS.map(([k, i, l, hint]) => b(`mode:${k}`, i, l, ui.mode === k, `data-hint="${esc(hint)}"`)).join('') + b('undo', I('undo'), `Undo${undoCount() ? ` ${undoCount()}` : ''}`);
+  else if (dm) h += b('mode:noise', I('noise'), 'Noise', ui.mode === 'noise') + b('shiftNow', I('shift'), 'Shift') + b('whimRoll', I('whim'), `Whim d${state?.grasp.die ?? 4}`);
   $('#dock').innerHTML = h;
   $('#dock').classList.toggle('wide', !ui.panelOpen);
   $('#dock').classList.toggle('twocol', dm && ui.tab === 'build');
