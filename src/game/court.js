@@ -68,7 +68,7 @@ export function nemesisDamage(t, n, type){
 export function nemesisHolds(t){
   const m = t.nem && member(t.nem); if (!m || !m.strengths.includes('relentless') || t.flags.relentUsed) return false;
   t.flags.relentUsed = true; t.hp = 1;
-  showCard({ kind:'seep', title:`${m.name} will not fall`, flair:'It should be dead. It looks at whoever did it, and it smiles.', lines:['Relentless: it stays up at 1 HP (once a fight).'] });
+  showCard({ kind:'seep', nem:courtFields(m), title:`${m.name} will not fall`, flair:'It should be dead. It looks at whoever did it, and it smiles.', lines:['Relentless: it stays up at 1 HP (once a fight).'] });
   return true;
 }
 export const nemesisRegen = t => { const m = t.nem && member(t.nem); return m ? statsFor(m, BEST[KINDS[m.kind].base] || {}).regen : 0; };
@@ -76,7 +76,7 @@ export const nemesisRegen = t => { const m = t.nem && member(t.nem); return m ? 
 export function nemesisFalls(t, type, by){
   const m = t.nem && member(t.nem); if (!m) return;
   const r = recordFight(court(), m.id, { outcome:'died', by:by?.kind === 'pc' ? by.name : null, type, place:placeName(), day:today() });
-  showCard({ kind:r.stays ? 'crit' : 'seep', title:r.stays ? `${m.name} is finished` : `${m.name} falls…`, flair:r.text,
+  showCard({ kind:r.stays ? 'crit' : 'seep', nem:courtFields(m), title:r.stays ? `${m.name} is finished` : `${m.name} falls…`, flair:r.text,
     lines:[r.stays ? 'It will not be back.' : `The mist takes the body. Unless it was killed by ${WEAKNESSES[m.weaknesses[0]].n.toLowerCase()}, Barovia gives it back.`] });
   log(`👑 ${r.text}`, !r.stays); changed();
 }

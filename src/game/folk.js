@@ -9,6 +9,7 @@
        on the road (engine/nemesis.js pickAmbushers)
      · tapping one: what they say, and the rumour they pass on (to the players through the outbox, as any card);
        whether it's true, and who a spy reports to, on the DM's screen alone */
+import { courtFields } from '../engine/court-portrait.js';
 import { state, ui } from '../engine/state.js';
 import { populate, stepFolk, witnesses, tellTheCourt, greet, rumourFor } from '../engine/folk.js';
 import { TEMPLATES } from '../data/themes.js';
@@ -106,7 +107,8 @@ export function witnessed(L, event){
   const told = news.filter(n => n.who);
   if (told.length){
     const names = told.map(n => court().members.find(m => m.id === n.who)).filter(Boolean).map(m => `${m.name} ${m.epithet}`);
-    showCard({ kind:'seep', title:'👁 The Count\'s eyes saw that', sub:`Word goes to ${names.join(' and ')}`, lines:told.map(n => n.text) }, false);
+    const first = court().members.find(m => m.id === told[0].who);
+    showCard({ kind:'seep', ...(first ? { nem:courtFields(first) } : {}), title:'👁 The Count\'s eyes saw that', sub:`Word goes to ${names.join(' and ')}`, lines:told.map(n => n.text) }, false);
   }
   return news;
 }
