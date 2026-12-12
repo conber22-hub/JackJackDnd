@@ -7,6 +7,7 @@ import { PLACE_STATES } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
 import { route, planJourney, placeById, roadBetween } from '../engine/overland.js';
 import { valley, onJourney, placeMaps, clockText } from '../game/overworld.js';
+import { moonSVG, moonPhase, moonLine } from '../engine/valley-calendar.js';
 import { BEST } from '../data/bestiary.js';
 import { mapStatus } from '../game/maps.js';
 import { trailChoices, trailPlaceName } from '../game/trails.js';
@@ -112,6 +113,7 @@ export function valleyTab(){
   let h = `<h3>The Valley of Barovia <button class="btn small" style="float:right" data-act="valleyMap">⤢ Enlarge</button>${can3d() ? `<button class="btn small ${ui.atlas3d ? 'on' : ''}" style="float:right" data-act="valleyAtlas">🗺 3D</button>` : ''}</h3>
     <div class="muted">${V.journey ? `On the road to <b>${esc(placeById(V.journey.to).name)}</b>.` : `The party is at <b>${esc(here.name)}</b>.`} ${V.visited.length} of ${VALLEY_PLACES.length} places seen · ${V.journeys} journey${V.journeys === 1 ? '' : 's'}.</div>
     <div class="trait">🕯 <b>${esc(clockText())}</b>${V.weather ? ` · ${esc(V.weather)}` : ''}</div>
+    ${V.day ? `<div class="trait" title="The valley's calendar: thirteen moons of 28 days, new on the first, full on the fifteenth">${moonSVG(moonPhase(V.day), { r:7 })} ${esc(moonLine(V.day))}</div>` : ''}
     ${ui.atlas3d ? '<div id="atlasBox"></div>' : mapSVG(V, sel, onRoute)}
     <div class="row"><button class="btn small" data-act="printValley" title="The valley as an ink map on old parchment, every place, on one page and then across four pages to tape up as a poster">🖨 Print the map</button><button class="btn small" data-act="printValley" data-k="players" title="The players' copy: only where they have been, a question mark where a road leads somewhere they have only heard of">🖨 Players' map</button><button class="btn small" data-act="printCalendar" title="This moon as a calendar page: each day with its moon, its sky painted, where the party arrived and lines to pencil in, today ringed, and the next three days' likely weather faded">🖨 Calendar</button><button class="btn small" data-act="printCalendar" data-k="players" title="The players' calendar: the days so far and where they were, with no weather to come">🖨 Their calendar</button><button class="btn small" data-act="printRoadDeck" title="Every road event as a playing card with its picture, nine to a page, and a page of backs. Shuffle the ones the Gaze allows and turn one over when they take to the road">🖨 Road deck</button><button class="btn small" data-act="printPrices" title="For the players: the smith's, the peddler's and the priest's goods painted on their tables with a price list under each, priced at the Count's Gaze as it stands">🖨 Prices</button></div>
     <div class="card sel"><div class="poster-thumb" data-act="placeTv" data-k="${p.id}" title="Show this place on the TV">${placePoster(p, { w:640, h:360, mood:placeMood(p, state.campaign) })}</div><div class="hd"><span class="nm">${GLYPH[p.kind] || ''} ${esc(p.name)}</span>${V.visited.includes(p.id) ? '' : '<span class="muted">not yet seen</span>'}</div>

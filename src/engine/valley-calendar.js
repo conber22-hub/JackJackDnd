@@ -7,10 +7,9 @@
    left blank with only the moon, to fill in as they come. The full moon is marked.
    Pure: strings only, no DOM. */
 import { weatherFor } from './weather.js';
-import { skySVG } from './sky-art.js';
+import { skySVG, litMoon } from './sky-art.js';
 
 const esc = s => String(s ?? '').replace(/[<>&"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;' }[c]));
-const f = n => Math.round(n * 100) / 100;
 
 export const MOON_DAYS = 28;
 export const YEAR_DAYS = 364;
@@ -37,12 +36,11 @@ export function phaseName(p){
 
 // The moon's face: a dark disc and its lit part (lit on the right as it waxes, on the left as it wanes).
 export function moonSVG(p, { r = 10 } = {}){
-  const s = r * 2 + 4, c = s / 2, k = Math.cos(2 * Math.PI * p), rx = f(Math.abs(k) * r), waning = p > .5;
-  const lit = Math.abs(p - .5) < 1e-9 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="#f0e8c8"/>`
-    : p < 1e-9 ? ''
-    : `<path d="M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx} ${r} 0 0 ${k > 0 ? 0 : 1} ${c} ${c - r}Z" fill="#f0e8c8"${waning ? ` transform="translate(${s} 0) scale(-1 1)"` : ''}/>`;
-  return `<svg class="moon" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="#2a2838" stroke="#6a6070" stroke-width=".8"/>${lit}</svg>`;
+  const s = r * 2 + 4, c = s / 2;
+  return `<svg class="moon" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="#2a2838" stroke="#6a6070" stroke-width=".8"/>${litMoon(c, c, r, p)}</svg>`;
 }
+// A line for the night's moon: "Waxing gibbous, the Wolf Moon".
+export const moonLine = day => `${phaseName(moonPhase(day))}, ${moonOf(day).name}`;
 
 /* The days of the moon that holds `day`: [{ day, phase, today, past, wx (or null), likely, place }].
    where: { [day]: place name } (where the party arrived that day); here: today's place. players: no forecast. */

@@ -16,6 +16,16 @@ const DARK = { overcast:.25, drizzle:.35, rain:.45, downpour:.6, storm:.7, sleet
 const RAIN = { drizzle:16, rain:34, downpour:70, storm:70, sleet:18 }, SNOW = { sleet:14, snow:30, blizzard:80 };
 export const SKY_KINDS = Object.keys(CLOUDS);
 
+/* The moon's lit part at (cx, cy), radius r, for its age p (0 new, .5 full, up to 1): lit on the right as it waxes,
+   on the left as it wanes. An SVG path (or a circle at full, nothing at new). The calendar's moon uses it too. */
+export function litMoon(cx, cy, r, p, fill = '#f0e8c8', extra = ''){
+  const q = ((+p % 1) + 1) % 1, k = Math.cos(2 * Math.PI * q), rx = f(Math.abs(k) * r);
+  if (q < .02 || q > .98) return '';
+  if (Math.abs(q - .5) < .02) return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${r}" fill="${fill}"${extra}/>`;
+  const d = `M${f(cx)} ${f(cy - r)}A${r} ${r} 0 0 1 ${f(cx)} ${f(cy + r)}A${rx} ${r} 0 0 ${k > 0 ? 0 : 1} ${f(cx)} ${f(cy - r)}Z`;
+  return `<path d="${d}" fill="${fill}"${q > .5 ? ` transform="translate(${f(cx * 2)} 0) scale(-1 1)"` : ''}${extra}/>`;
+}
+
 function skyCols(hour){
   const h = ((+hour % 24) + 24) % 24;
   if (h < 5 || h >= 21) return ['#05070e', '#141a2c', 'night'];
@@ -36,7 +46,13 @@ export function skySVG(wx = {}, { w = 200, h, frame = true } = {}){
   if (part === 'night') for (let i = 0; i < (CLOUDS[kind] < 4 ? 26 : 8); i++) s += `<circle cx="${f(r() * 200)}" cy="${f(r() * 55)}" r="${f(.4 + r() * .7)}" fill="#e8ecff" opacity="${f(.3 + r() * .6)}"/>`;
   // the sun or the moon, where the cloud lets it through
   const thin = CLOUDS[kind] <= 7, cx = 40 + (hour % 12) * 10;
-  if (part === 'night') s += `<circle cx="${f(cx)}" cy="24" r="11" fill="#f0ecd8" opacity="${thin ? .95 : .35}"/><circle cx="${f(cx + 5)}" cy="21" r="10" fill="${top}" opacity="${thin ? 1 : .5}"/>`;
+  // (wx.moon: the moon's age from the valley's calendar, engine/valley-calendar.js; from Gaze 6 it rises the colour of blood)
+  if (part === 'night' && Number.isFinite(+wx.moon) && wx.moon !== null && wx.moon !== ''){
+    const p = ((+wx.moon % 1) + 1) % 1, mc = mix('#f0ecd8', '#c83828', gaze >= 6 ? Math.min(.75, (gaze - 5) * .15) : 0), full = Math.abs(p - .5) < .07;
+    if (full && thin) s += `<circle cx="${f(cx)}" cy="24" r="22" fill="${mc}" opacity=".12"/>`;
+    s += `<circle cx="${f(cx)}" cy="24" r="11" fill="${mix(top, '#ffffff', .1)}" opacity="${thin ? .5 : .2}"/>${litMoon(cx, 24, 11, p, mc, ` opacity="${thin ? .95 : .35}"`)}`;
+  }
+  else if (part === 'night') s += `<circle cx="${f(cx)}" cy="24" r="11" fill="#f0ecd8" opacity="${thin ? .95 : .35}"/><circle cx="${f(cx + 5)}" cy="21" r="10" fill="${top}" opacity="${thin ? 1 : .5}"/>`;
   else s += `<circle cx="${f(cx)}" cy="${part === 'day' ? 22 : 62}" r="${part === 'day' ? 12 : 14}" fill="${part === 'day' ? '#fff8e0' : '#ffb070'}" opacity="${thin ? .9 : .3}"/>`;
   // far hills and pines
   s += `<path d="M0 78 Q30 64 60 72 T120 66 T200 72 V100 H0Z" fill="${mix(low, '#101418', .65)}"/>`;

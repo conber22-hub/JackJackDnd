@@ -22,6 +22,7 @@ import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
 import { gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeals } from '../engine/cond-seals.js';
 import { skySVG } from '../engine/sky-art.js';
+import { moonPhase } from '../engine/valley-calendar.js';
 import { narrFrameSVG } from '../engine/narr-art.js';
 import { planSVG } from '../engine/plan-art.js';
 import { noteSVG } from '../engine/note-art.js';
@@ -53,7 +54,8 @@ export function leaveScreen(){
 const visible = t => { const W = state.floors[t.floor]?.W, s = t.size || 1; if (!W) return false; for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) if (seenNow[t.floor]?.has((t.y + dy) * W + t.x + dx)) return true; return false; };
 // the valley's sky, painted, beside the weather line (what the TV was sent: the weather's kind and wind, the valley's hour)
 const skyNowSVG = () => { const wx = state.campaign?.wx || state.wx; if (!wx?.kind) return '';
-  return `<span class="sc-sky">${skySVG({ ...wx, hour:state.campaign?.valley?.hour ?? state.valley?.hour ?? 12, gaze:state.dread }, { w:64 })}</span>`; };
+  const day = state.campaign?.valley?.day ?? state.valley?.day;   // (the moon's face that night, from the valley's calendar)
+  return `<span class="sc-sky">${skySVG({ ...wx, hour:state.campaign?.valley?.hour ?? state.valley?.hour ?? 12, gaze:state.dread, moon:day ? moonPhase(day) : null }, { w:64 })}</span>`; };
 const face = (t, big) => {
   const img = state.art?.[t.id] || state.art?.[t.bid];
   const col = t.kind === 'monster' ? '#c0303a' : t.color || '#e9a54a';
