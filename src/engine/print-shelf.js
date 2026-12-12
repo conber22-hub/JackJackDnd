@@ -18,6 +18,7 @@ export const PRINT_SHELF = [
     { act:'printTables', label:'Whim Die and Shift table', about:'Every row with its painting and what it does in plain words', paper:'2 pages', home:'Gaze tab' },
     { act:'printTraps', label:'Trap cards', about:'The tell and the trap sprung, the DCs and the words to read', paper:'2 pages', home:'Maps tab' },
     { act:'printCards', label:'Creature cards', about:'Everyone on this floor with stats, attacks and wound boxes', paper:'4 to a page', home:'Tokens tab' },
+    { act:'printImprov', label:'Improv sheets', about:'Names for the folk and the Vistani, then trades, habits, voices, looks, wants and fears, all d30 tables to roll a stranger', paper:'3 pages, sideways', home:'Tokens tab' },
     { act:'printFaces', label:'DM face cards', about:'All eighteen faces: wants, fears, voice, if they die', paper:'5 pages', home:'Story tab' },
     { act:'printValley', label:'The valley map', about:'Every place in ink on parchment, one page and a four-page poster', paper:'5 pages', home:'Valley tab' },
   ] },

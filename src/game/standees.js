@@ -26,6 +26,8 @@ import { handoutPick, handoutPackPage, HANDOUT_PACK_CSS } from '../engine/handou
 import { bondCardsPage, BONDCARD_CSS } from '../engine/bond-cards.js';
 import { cribCardsPage, CRIB_CSS } from '../engine/crib-cards.js';
 import { bondRows } from '../engine/bonds.js';
+import { improvPages, npcTables, IMPROV_CSS } from '../engine/improv-print.js';
+import * as NPC_STARTER from '../data/npc-starter.js';
 import { TRAP_KINDS } from '../data/rooms.js';
 import { THEMES } from '../data/themes.js';
 import { ROAD_EVENTS } from '../data/barovia-map.js';
@@ -197,5 +199,13 @@ export function printBondCards(filled = false){
 export function printCribCards(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the crib cards.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Crib cards</title><style>${CRIB_CSS}</style></head><body>${cribCardsPage()}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The DM's improv sheets (engine/improv-print.js): names, trades, habits, voices, looks, wants and fears as d30
+// tables on three landscape pages, the same people the Tokens tab's Roll an NPC draws from.
+export function printImprov(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the improv sheets.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Names in the mist</title><style>${IMPROV_CSS}</style></head><body>${improvPages(npcTables(NPC_STARTER))}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

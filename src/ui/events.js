@@ -91,7 +91,7 @@ import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, 
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
 import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, showFortune, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
-import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards } from '../game/standees.js';
+import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards, printImprov } from '../game/standees.js';
 import { CAST } from '../data/campaign.js';
 import { faceRecipe } from '../engine/portrait.js';
 
@@ -348,6 +348,7 @@ document.addEventListener('click', e => {
     case 'printTraps': printTrapCards(); break;
     case 'printBonds': printBondCards(k === 'filled'); break;
     case 'printCrib': printCribCards(); break;
+    case 'printImprov': printImprov(); break;
     case 'printHandouts': printHandoutPack(id != null && id !== '' ? +id : undefined, k === 'sofar' ? 'sofar' : 'session'); break;
     case 'printFortune': printFortune(); break;
     case 'printValley': printValleyMap(k === 'players'); break;
