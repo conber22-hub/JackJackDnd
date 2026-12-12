@@ -91,7 +91,7 @@ import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, 
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
 import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, showFortune, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
-import { printStandees, printBattleMap, printTableTokens } from '../game/standees.js';
+import { printStandees, printBattleMap, printTableTokens, printHeroSheets } from '../game/standees.js';
 import { CAST } from '../data/campaign.js';
 import { faceRecipe } from '../engine/portrait.js';
 
@@ -338,6 +338,7 @@ document.addEventListener('click', e => {
     case 'printSess': printSessions([sessionById(k)]); break;
     case 'printMinis': printStandees(); break;
     case 'printTokens': printTableTokens(); break;
+    case 'printSheet': printHeroSheets(id); break;
     case 'printMap': printBattleMap(k === 'seen' ? 'seen' : 'all'); break;
     case 'printAll': printSessions(SESSIONS); break;
     // build tab

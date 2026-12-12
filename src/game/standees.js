@@ -5,6 +5,7 @@ import { toast } from '../ui/hud.js';
 import { standeePage, standeeList, STANDEE_CSS } from '../engine/standee-art.js';
 import { battleMapPage, BATTLEMAP_CSS } from '../engine/battlemap-print.js';
 import { tableTokensPage, TOKENS_CSS } from '../engine/table-tokens.js';
+import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
 
 export function printStandees(){
   const list = standeeList(state?.tokens, ui.floor);
@@ -32,5 +33,15 @@ export function printTableTokens(){
   const list = standeeList(state?.tokens, ui.floor);
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the table tokens.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Table tokens</title><style>${TOKENS_CSS}</style></head><body>${tableTokensPage(list, { title:`Table tokens · ${state.floors?.[ui.floor]?.name || 'the party'}` })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Hero sheets on paper, one to a Letter page (engine/sheet-print.js): the one asked for, or every sheet kept.
+export function printHeroSheets(id){
+  const all = Object.values(state?.characters || {}), list = id ? all.filter(c => c.id === id) : all;
+  if (!list.length){ toast('No sheets to print yet.'); return; }
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the sheets.'); return; }
+  const title = list.length === 1 ? String(list[0].name || 'Hero').replace(/[<>&"]/g, '') : 'Hero sheets';
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${SHEET_CSS}</style></head><body>${heroSheetsPage(list)}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
