@@ -64,7 +64,7 @@ export function tickClock(id, d){
   const c = CLOCKS.find(c => c.id === id); if (!c) return;
   const C = camp(), before = C.clocks[id] || 0;
   C.clocks[id] = clamp(before + d, 0, c.max);
-  if (C.clocks[id] === c.max && before < c.max){ showCard({ kind:'crit', title:`${c.label} — full`, flair:c.full }, false); log(`⏱ ${c.label} is full.`, true); }
+  if (C.clocks[id] === c.max && before < c.max){ showCard({ kind:'crit', title:`${c.label} — full`, flair:c.full, clock:c.id }, false); log(`⏱ ${c.label} is full.`, true); }
   // the Bloom tide offends him: each quarter filled raises his Gaze
   if (id === 'bloom' && d > 0 && Math.floor(C.clocks[id] / 2) > Math.floor(before / 2)) setDread(state.dread + 1);
   changed();

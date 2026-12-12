@@ -49,6 +49,7 @@ import { mapStatus, away, library } from '../game/maps.js';
 import { sessionKey } from '../game/campaign.js';
 import { armsReport } from '../engine/arms.js';
 import { armsShelfSVG } from '../engine/relic-art.js';
+import { clockSVG } from '../engine/clock-art.js';
 import { sessionPoster } from '../engine/poster.js';
 import { handoutsFor, handoutSVG } from '../engine/handouts.js';
 import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
@@ -568,7 +569,7 @@ function storyTab(){
     <div class="row"><label>Weather</label><input class="txt" style="flex:1" value="${esc(C.weather)}" data-edit="camp" data-f="weather" title="Write your own and it stands until the next day; or let the valley's weather run"></div>
     ${weatherDesk(C)}
     <h4>Clocks</h4>
-    ${CLOCKS.map(c => `<div class="clkrow"><span class="grow" title="${esc(c.full)}">${esc(c.label)}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="-1">−</button><span class="clock">${Array.from({ length:c.max }, (_, i) => `<i class="${i < (C.clocks[c.id] || 0) ? 'on' : ''}"></i>`).join('')}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="1">+</button></div>`).join('')}
+    ${CLOCKS.map(c => `<div class="clkrow"><span class="grow" title="${esc(c.full)}">${esc(c.label)}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="-1">−</button><span class="clock-art" title="${C.clocks[c.id] || 0} of ${c.max}">${clockSVG(c, C.clocks[c.id] || 0, { size:34 })}</span><span class="clk-n">${C.clocks[c.id] || 0}/${c.max}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="1">+</button></div>`).join('')}
     <div class="muted">Patience full: he arrives. Bloom fills a quarter: his Gaze +1. Riot full: the square burns. Salt runs out: the unburied dead rise Seeded.</div>
     ${armsDesk(C)}
     <h4>Roll the night</h4>

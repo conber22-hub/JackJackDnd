@@ -33,10 +33,11 @@ import { portraitSVG } from '../engine/portrait.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
 import { relicCardSVG } from '../engine/relic-art.js';
+import { clockCardSVG } from '../engine/clock-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
 import { sigilSVG } from '../engine/spell-sigil.js';
-import { SESSIONS } from '../data/campaign.js';
+import { SESSIONS, CLOCKS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
 export function banner(text){ const b = $('#turnBanner'); b.textContent = text; b.style.opacity = 1; clearTimeout(banner._t); banner._t = setTimeout(() => b.style.opacity = 0, 1800); }
@@ -91,7 +92,8 @@ function renderCard(c, share, calm){
     : c.creature ? creatureSVG(c.creature, { w:960 })
     : c.find?.length ? findSVG(c.find, { w:960 })
     : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 })
-    : c.relic ? relicCardSVG(String(c.relic), { w:960 }) : '';   // 🏺 one of Arc II's arms, won
+    : c.relic ? relicCardSVG(String(c.relic), { w:960 })
+    : c.clock && CLOCKS.find(k => k.id === c.clock) ? clockCardSVG(CLOCKS.find(k => k.id === c.clock), 99, { w:960 }) : '';   // ⏱ a clock of the campaign, full   // 🏺 one of Arc II's arms, won
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');
