@@ -3,7 +3,8 @@
    camera on the floor in view — candelabras, braziers, hearths, lanterns, campfires — and flickers. A fixed
    count keeps the shaders from recompiling as you move about.
    Weather: rain or snow (from the day's weather on the Dark Lord desk) falling around the camera on outdoor maps
-   (the snow blows on the wind: render/living.js), and what the season sets drifting (render/seasons.js). */
+   (the snow blows on the wind: render/living.js), what the season sets drifting (render/seasons.js), and a storm's
+   lightning (render/lightning.js). */
 import * as THREE from 'three';
 import { state, ui, viewAsPlayer } from '../engine/state.js';
 import { LIT, propSize } from '../data/props.js';
@@ -15,6 +16,8 @@ import { wxNow, FALLING } from '../game/weather.js';
 import { updateSnowfall } from './living.js';
 import { updateSeasonFx } from './seasons.js';
 import { seasonDrift } from '../engine/valley-calendar.js';
+import { updateLightning } from './lightning.js';
+import { stormOf } from '../engine/lightning.js';
 
 /* ---------- prop lights ---------- */
 const pool = [];
@@ -83,4 +86,6 @@ export function updateAmbience(t, dt){
   // 🍂 the season in the air (render/seasons.js): autumn leaves, the Blossom Moon's petals, summer's fireflies
   const out = outdoors() && ui.view !== 'stack', day = state.campaign?.valley?.day ?? state.day, hour = state.campaign?.valley?.hour ?? state.hour;
   updateSeasonFx(out && day ? seasonDrift({ day, hour:hour ?? 12, fall:kind, gaze:state.dread || 1 }) : null, tgt);
+  // ⚡ a storm's bolts beyond the trees and the flash across the map (render/lightning.js)
+  updateLightning(t, out ? stormOf(wxNow()?.kind, wxNow() ? '' : (state?.campaign?.weather || state?.weather || '')) : null, state.dread || 1, tgt);
 }
