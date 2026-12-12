@@ -97,7 +97,7 @@ export function propAction(actor, L, id, act){
     const dc = MOVE_DC[o.move] || 0, c = dc && check(actor, strMod(actor), dc, 'Strength (Athletics)');
     if (c && !c.ok){ showCard({ kind:'miss', obj:{ a:'push', m:o.m, ok:false }, title:`${actor.name} puts a shoulder to the ${name}`, sub:`DC ${dc}`, lines:[c.line], flair:'It does not move.' }); return; }
     const to = pushTarget(f, p, dir.dx, dir.dy, state.tokens.filter(t => t.floor === L));
-    if (to.why){ showCard({ kind:'miss', title:`The ${name} won't go`, sub:to.why }); return; }
+    if (to.why){ showCard({ kind:'miss', obj:{ a:'push', m:o.m, ok:false }, title:`The ${name} won't go`, sub:to.why }); return; }
     if (c) showCard({ kind:'', obj:{ a:'push', m:o.m, ok:true }, title:`${actor.name} shoves the ${name}`, lines:[c.line] });
     const from = { x:p.x, y:p.y };
     movedTo(f, p, to); sfx('grind'); log(`${actor.name} pushes the ${name}.`);

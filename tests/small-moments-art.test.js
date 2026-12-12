@@ -30,3 +30,10 @@ test('more bare cards carry pictures: puzzle hints and traps, an eye among the h
   assert.match(wander, /journey:'level', seed:next\.lvl, title:`\$\{t\.name\} is level/);
   assert.match(wander, /creature:plateFor\(BEST\[left\[0\]\.bid\], left\[0\]\), title:'They slip away'/);
 });
+
+test('a missing supply wagon shows in the mists, and a crate that won\'t go shows the push failing', () => {
+  const led = readFileSync(new URL('../src/ui/ledger.js', import.meta.url), 'utf8');
+  assert.equal((led.match(/wagon:LOST_WAGON/g) || []).length, 2);
+  assert.match(led, /e:'mists'/);
+  assert.match(readFileSync(new URL('../src/game/objects.js', import.meta.url), 'utf8'), /obj:\{ a:'push', m:o\.m, ok:false \}, title:`The \$\{name\} won't go`/);
+});

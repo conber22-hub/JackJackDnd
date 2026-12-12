@@ -30,6 +30,8 @@ import { narrate } from '../game/night.js';
 import { changed } from '../game/session.js';
 import { net, sendToSeat, sendHost } from '../net/table.js';
 import { showCard, toast } from './hud.js';
+// 🛞 a supply wagon gone into the mists, half-wrecked: the missing-wagon card and its rescue
+const LOST_WAGON = { p:{ frame:'cart', wheels:'wood-wheels', team:'draft-horse', cover:'canvas' }, d:.5, e:'mists' };
 import { registerCommands } from './palette.js';
 
 let tab = 'survey', place = null, town = 'vallaki', lastNote = '';
@@ -152,7 +154,7 @@ export function tickSupply(quiet = false){
     const out = checkSupplyRun(B, H, { id:r.id, now }); B = out.book; H = out.holdings;
     const after = B.runs.find(x => x.id === r.id);
     if (after.status === 'delivered'){ log(`🛞 ${r.origin}'s wagon reaches ${r.destination}: ${Object.entries(after.delivered).map(([k, n]) => `${n} ${k}`).join(', ')}.`, true); if (!quiet) toast(`🛞 The wagon reaches ${r.destination}.`); }
-    else { log(`🛞 The wagon from ${r.origin} never reaches ${r.destination}.`, true); if (!quiet) showCard({ kind:'miss', title:'A wagon is missing', sub:`${r.origin} → ${r.destination}`, lines:['It should have arrived by now. 📒 The ledger → Supply runs has the rescue.'] }); }
+    else { log(`🛞 The wagon from ${r.origin} never reaches ${r.destination}.`, true); if (!quiet) showCard({ kind:'miss', wagon:LOST_WAGON, title:'A wagon is missing', sub:`${r.origin} → ${r.destination}`, lines:['It should have arrived by now. 📒 The ledger → Supply runs has the rescue.'] }); }
   }
   syncHoldings(H); c.supplyRuns = B;
 }
@@ -251,7 +253,7 @@ function onClick(e){
       syncHoldings(out.holdings); put('supplyRuns', out.book); const r = out.book.runs.at(-1);
       log(`🛞 ${s.name} sets out from ${s.origin.name} for ${s.dest.name}, due in ${r.quote.hours} h.`, true); lastNote = `On the road: due in ${r.quote.hours} hours.`;
     }
-    else if (k === 'rescue'){ const r = supplyRescue(book('supplyRuns'), id); if (r) showCard({ kind:'miss', title:r.title || 'The missing wagon', sub:r.leg?.name || '', flair:r.opening || '', lines:[r.prompt || '', ...(r.wagonLines || [])].filter(Boolean) }, false); }
+    else if (k === 'rescue'){ const r = supplyRescue(book('supplyRuns'), id); if (r) showCard({ kind:'miss', wagon:LOST_WAGON, title:r.title || 'The missing wagon', sub:r.leg?.name || '', flair:r.opening || '', lines:[r.prompt || '', ...(r.wagonLines || [])].filter(Boolean) }, false); }
     else if (k === 'recovered' || k === 'crewOnly'){
       const run = book('supplyRuns').runs.find(x => x.id === id);
       const out = resolveSupplyRun(book('supplyRuns'), holdings(), { id, now:valleyHour(), recovered:k === 'recovered' ? { ...run.quote.cargo } : {}, crew:'safe' });
