@@ -11,6 +11,7 @@ import { SHAPES } from '../engine/shapes.js';
 import { outlook } from '../game/weather.js';
 import { puzzleIn, PUZZLE_KINDS } from '../game/puzzles.js';
 import { value as hoardValue } from '../engine/hoard.js';
+import { gazeSVG } from '../engine/gaze-eye.js';
 import { buildingKind } from '../game/interiors.js';
 import { VAULTS } from '../data/vaults.js';
 import { parseVault } from '../engine/vaults.js';
@@ -293,7 +294,7 @@ function buildTab(){
 function gazeTab(){
   const sh = shiftTable(), gr = whimTable(), D = dreadLevel();
   const gapsS = tableGaps(sh.rows, 100), gapsG = tableGaps(gr.rows, 12);
-  let h = `<h3>👁 Strahd's Gaze ${state.dread} · ${esc(D.n)}</h3><div class="look">${esc(D.text || '')}</div>
+  let h = `<div class="gaze-art">${gazeSVG(state.dread, { w:400 })}</div><h3>👁 Strahd's Gaze ${state.dread} · ${esc(D.n)}</h3><div class="look">${esc(D.text || '')}</div>
     <div class="trait">${dreadRulesLines(D).join(' · ') || '<span class="muted">No automatic effects at this level.</span>'}</div>
     <div class="muted">How closely the Count is watching. Raise it when they catch his eye; his creatures fight harder, the dead get up, the land moves and, from 8, his voice gets inside their heads.</div>
     <h3>🦇 The Whim Die</h3>

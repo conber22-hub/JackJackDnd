@@ -18,6 +18,7 @@ import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
+import { gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { BEST } from '../data/bestiary.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -63,7 +64,7 @@ export function upNext(){
 export function renderScreen(){
   if (!ui.screen || !state) return;
   const c = state.combat, f = state.floors[ui.floor], D = dreadLevel();
-  $('#scTitle').innerHTML = `${esc(f?.name || '')}${state.weather ? ` <span>· ${esc(state.weather)}</span>` : ''}<span class="sc-gaze" title="Strahd's Gaze">👁 ${state.dread} <i>${esc(D.n)}</i></span>`;
+  $('#scTitle').innerHTML = `${esc(f?.name || '')}${state.weather ? ` <span>· ${esc(state.weather)}</span>` : ''}<span class="sc-gaze" title="Strahd's Gaze"><span class="gz-badge">${gazeBadgeSVG(state.dread, { h:30 })}</span> ${state.dread} <i>${esc(D.n)}</i></span>`;
   if (c.active){
     const nextIdx = upNext();
     $('#scRibbon').innerHTML = `<span class="sc-round">Round ${c.round}</span>` + c.order.map((id, i) => {

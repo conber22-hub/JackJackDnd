@@ -32,6 +32,7 @@ import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
+import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { SESSIONS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -80,10 +81,13 @@ export function showCard(c, share = true){
 function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
   el.className = 'pop ' + (c.kind || '');
+  // a picture over the card, drawn here from a few fields: 🎬 a session's title card, 🏞 a place in the valley,
+  // 👹 a creature's plate, 💰 what was found on a candle-lit table, 👁 the Count's eye open as wide as his Gaze
   const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 })
     : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540 })
     : c.creature ? creatureSVG(c.creature, { w:960 })
-    : c.find?.length ? findSVG(c.find, { w:960 }) : '';   // 💰 what was found, laid out on a candle-lit table   // 👹 a creature revealed, its plate painted here   // 🏞 or a place in the valley, painted   // 🎬 a session's title card, drawn here
+    : c.find?.length ? findSVG(c.find, { w:960 })
+    : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 }) : '';
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');
@@ -114,7 +118,7 @@ export function renderTop(){
   const pv = ui.role === 'player';
   // players see his Gaze only if the DM shows it to them (Table tab → What the players see)
   $('#dreadBox').classList.toggle('hide', pv); $('#dreadRO').classList.toggle('hide', !pv || !(state.share || state.campaign?.share)?.gaze);
-  $('#dreadRO').innerHTML = `👁 Gaze <b style="color:var(--blood)">${state.dread}</b> · <i>${esc(D.n)}</i>`;
+  $('#dreadRO').innerHTML = `<span class="gz-badge">${gazeBadgeSVG(state.dread, { h:18 })}</span> Gaze <b style="color:var(--blood)">${state.dread}</b> · <i>${esc(D.n)}</i>`;
   $('#whimBadge').classList.toggle('hide', viewAsPlayer());
   $('#whimBadge').innerHTML = `🦇 d${state.grasp.die}`;
   const ns = net.status === 'open' ? '' : net.status === 'lost' ? ' · ⚠ disconnected' : net.status === 'closed' ? ' · table closed' : ' · reconnecting…';

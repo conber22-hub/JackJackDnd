@@ -377,7 +377,7 @@ export function setDread(n){
     if (state.dread > old){
       sfx('boom');
       if (state.dread >= 5) sendWhisper(pick(WHISPERS));
-      showCard({ kind:state.dread >= 7 ? 'crit' : '', title:`👁 Gaze ${state.dread} · ${D.n}`, flair:D.text, lines:dreadRulesLines(D) });
+      showCard({ kind:state.dread >= 7 ? 'crit' : '', title:`👁 Gaze ${state.dread} · ${D.n}`, flair:D.text, lines:dreadRulesLines(D), gaze:state.dread });   // (his eye, painted, opening wider)
     }
   }
   renderTop(); changed();
