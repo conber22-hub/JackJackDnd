@@ -13,9 +13,9 @@ const scene = (id, L = ui.floor) => horrorHere(L).find(s => s.id === id);
 export function showHorror(id, on = true, L = ui.floor){
   const s = scene(id, L); if (!s) return;
   s.shown = !!on; buildFloor(L); changed();
-  if (on){ log(`🕯 ${s.name}.`); showCard({ kind:'', title:s.name, flair:s.beats.approach, lines:['<b>For the DM.</b> On the players\' map now. Read the approach as they come near; 📖 has the rest.'] }, false); }
+  if (on){ log(`🕯 ${s.name}.`); showCard({ kind:'', title:s.name, horror:{ id:s.id, b:'approach' }, flair:s.beats.approach, lines:['<b>For the DM.</b> On the players\' map now. Read the approach as they come near; 📖 has the rest.'] }, false); }
 }
 export function readHorror(id, L = ui.floor){
   const s = scene(id, L); if (!s) return;
-  showCard({ kind:'', title:s.name, flair:s.beats.reveal, lines:[`<b>Coming back.</b> ${s.beats.aftermath}`, s.whisper ? `<b>Only you know.</b> ${s.whisper}` : ''].filter(Boolean) }, false);
+  showCard({ kind:'', title:s.name, horror:{ id:s.id, b:'reveal' }, flair:s.beats.reveal, lines:[`<b>Coming back.</b> ${s.beats.aftermath}`, s.whisper ? `<b>Only you know.</b> ${s.whisper}` : ''].filter(Boolean) }, false);
 }
