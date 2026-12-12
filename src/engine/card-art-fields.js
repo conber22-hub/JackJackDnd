@@ -1,10 +1,10 @@
 /* The few small fields a card's picture is drawn from (a session number, a place id and its mood, a creature,
-   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding).
+   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding, a hidden refuge).
    The Chronicle keeps these with each card it records, so the record is illustrated, and each device paints the
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate', 'refuge'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
@@ -27,6 +27,7 @@ export function artFields(c){
   if (c.quest && typeof c.quest === 'object' && isId(c.quest.id)) out.quest = { id:c.quest.id, s:Math.max(0, Math.min(9, c.quest.s | 0)), d:c.quest.d ? 1 : 0 };   // a quest's scroll
   if (c.obj && typeof c.obj === 'object' && isId(c.obj.a)) out.obj = { a:c.obj.a, m:isId(c.obj.m) ? c.obj.m : 'wood', ok:c.obj.ok !== false, h:!!c.obj.h };   // hands on a thing
   if (isId(c.sigil)) out.sigil = c.sigil;
+  if (c.refuge && typeof c.refuge === 'object' && isId(c.refuge.k)) out.refuge = { k:c.refuge.k, s:['hidden', 'found', 'inside'].includes(c.refuge.s) ? c.refuge.s : 'hidden' };   // 🕳 a hidden refuge
   if (c.estate && typeof c.estate === 'object' && isId(c.estate.kind)){   // 🏰 the party's holding: what stands, what goes up, a raid and how it went
     const ids = a => (Array.isArray(a) ? a : []).filter(isId).slice(0, 24);
     out.estate = { kind:c.estate.kind, built:ids(c.estate.built), building:ids(c.estate.building), crew:Math.max(0, Math.min(9, c.estate.crew | 0)), wagons:Math.max(0, Math.min(4, c.estate.wagons | 0)),
