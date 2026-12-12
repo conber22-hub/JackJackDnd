@@ -6,7 +6,6 @@
 import * as THREE from 'three';
 import { state, ui, tokById, dreadLevel } from '../engine/state.js';
 import { seenNow } from '../engine/grid.js';
-import { CONDITIONS } from '../data/dread.js';
 import { $, esc, clamp } from '../util/core.js';
 import { controls, camTo, viewOffset, wx, wz, floorY } from '../render/scene.js';
 import { goFloor } from '../game/actions.js';
@@ -19,6 +18,7 @@ import { portraitSVG } from '../engine/portrait.js';
 import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
 import { gazeBadgeSVG } from '../engine/gaze-eye.js';
+import { condSeals } from '../engine/cond-seals.js';
 import { BEST } from '../data/bestiary.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -70,11 +70,11 @@ export function renderScreen(){
     $('#scRibbon').innerHTML = `<span class="sc-round">Round ${c.round}</span>` + c.order.map((id, i) => {
       const t = tokById(id); if (!t || t.flags?.gone) return '';
       const hidden = t.kind === 'monster' && !visible(t);
-      return `<span class="sc-ini ${i === c.idx ? 'cur' : ''} ${i === nextIdx ? 'next' : ''} ${t.dead ? 'dead' : ''}">${hidden ? '<span class="sc-face" style="background:#333">?</span>' : face(t)}<span class="nm">${hidden ? 'Something' : esc(t.name)}</span></span>`;
+      return `<span class="sc-ini ${i === c.idx ? 'cur' : ''} ${i === nextIdx ? 'next' : ''} ${t.dead ? 'dead' : ''}">${hidden ? '<span class="sc-face" style="background:#333">?</span>' : face(t)}<span class="nm">${hidden ? 'Something' : esc(t.name)}</span>${hidden ? '' : `<span class="cd">${condSeals(t, { size:20 })}</span>`}</span>`;
     }).join('');
   } else $('#scRibbon').innerHTML = '';
   const party = state.tokens.filter(t => t.kind !== 'monster' && !t.flags?.gone);
-  $('#scParty').innerHTML = party.map(t => `<span class="sc-hero ${t.dead ? 'dead' : ''} ${c.active && currentTurn()?.id === t.id ? 'cur' : ''}">${face(t, true)}<span class="nm">${esc(t.name)}${t.dead ? ' ✝' : ''}</span>${hp(t)}<span class="cd">${(t.conds || []).map(x => CONDITIONS[x.n]?.icon || '•').join('')}${t.conc ? '🌀' : ''}</span></span>`).join('');
+  $('#scParty').innerHTML = party.map(t => `<span class="sc-hero ${t.dead ? 'dead' : ''} ${c.active && currentTurn()?.id === t.id ? 'cur' : ''}">${face(t, true)}<span class="nm">${esc(t.name)}${t.dead ? ' ✝' : ''}</span>${hp(t)}<span class="cd">${condSeals(t, { size:28 })}</span></span>`).join('');
 }
 
 // Keep the action in frame: the creature whose turn it is (if the party can see it), else the party.

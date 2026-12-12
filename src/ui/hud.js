@@ -33,6 +33,7 @@ import { portraitSVG } from '../engine/portrait.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
+import { condSeal, condSeals } from '../engine/cond-seals.js';
 import { SESSIONS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -159,7 +160,7 @@ export function renderDock(){
   $('#dock').classList.toggle('twocol', dm && ui.tab === 'build');
 }
 export const hpBar = (t, pc) => `<div class="hpbar ${pc ? 'pc' : ''}"><i style="width:${Math.round(100 * clamp(t.hp / t.maxHp, 0, 1))}%"></i></div>`;
-export const condChips = (t, removable) => (t.exhaustion ? `<span class="chip on" style="border-color:${CONDITIONS.exhaustion.color}" ${removable ? 'data-act="rmCond" data-k="exhaustion" title="One level less"' : ''}>😩 exhaustion ${t.exhaustion}</span>` : '') + (t.conds || []).map(c => `<span class="chip on" style="border-color:${CONDITIONS[c.n]?.color || '#888'}" ${removable ? `data-act="rmCond" data-k="${esc(c.n)}" title="Remove"` : ''}>${CONDITIONS[c.n]?.icon || '•'} ${esc(c.n)}${c.r > 0 ? ` ${c.r}r` : ''}${removable ? ' ✕' : ''}</span>`).join('');
+export const condChips = (t, removable) => (t.exhaustion ? `<span class="chip on" style="border-color:${CONDITIONS.exhaustion.color}" ${removable ? 'data-act="rmCond" data-k="exhaustion" title="One level less"' : ''}>${condSeal('exhaustion', { size:15 })} exhaustion ${t.exhaustion}</span>` : '') + (t.conds || []).map(c => `<span class="chip on" style="border-color:${CONDITIONS[c.n]?.color || '#888'}" ${removable ? `data-act="rmCond" data-k="${esc(c.n)}" title="Remove"` : ''}>${condSeal(c.n, { size:15 })} ${esc(c.n)}${c.r > 0 ? ` ${c.r}r` : ''}${removable ? ' ✕' : ''}</span>`).join('');
 
 // Can the party see any square of this creature's space?
 const seesAny = t => { const W = state.floors[t.floor].W, s = t.size || 1; for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) if (seenNow[t.floor]?.has((t.y + dy) * W + t.x + dx)) return true; return false; };
@@ -179,7 +180,7 @@ export function renderInit(){
     if (!t || t.flags.gone) return '';
     if (pv && t.kind === 'monster' && !seesAny(t)) return `<div class="ini ${i === c.idx ? 'cur' : ''}"><span class="dot" style="color:#555;background:#555"></span><span class="n muted">something unseen</span></div>`;
     const color = t.kind === 'monster' ? '#c0303a' : t.color;
-    const cs = (t.conds || []).map(c => CONDITIONS[c.n]?.icon || '•').join('') + (t.conc ? '🌀' : '');
+    const cs = condSeals(t, { size:15 });   // the conditions' painted seals
     const bar = dmv || t.kind !== 'monster' ? `<span class="ihp ${t.kind === 'monster' ? '' : 'pc'}"><i style="width:${Math.round(100 * clamp(t.hp / (t.maxHp || 1), 0, 1))}%"></i></span>` : '';
     const extra = dmv ? `${i === c.idx && c.order.length > 1 && c.idx < c.order.length - 1 ? '<b class="dl" data-act="delayTurn" title="Hold back: the next one goes first">⏭</b>' : ''}<b class="x" data-act="leaveFight" data-id="${t.id}" title="Out of the fight">✕</b>` : '';
     return `<div class="ini ${i === c.idx ? 'cur' : ''} ${t.dead ? 'dead' : ''}" data-act="sel" data-id="${t.id}"><span class="dot" style="color:${color};background:${color}"></span><span class="n">${esc(t.name)} <span class="muted">${cs}</span>${bar}</span>${extra}<span class="v">${t.initRoll ?? ''}</span></div>`;
