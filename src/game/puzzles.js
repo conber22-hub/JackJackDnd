@@ -85,7 +85,7 @@ export function playPuzzle(L, id, action, who = null){
   if (out.event === 'solved'){
     const door = (f.doors || []).find(d => d.id === p.door);
     if (door && door.state === 'locked') door.state = 'open';
-    const c = { kind:'good', title:`🧩 ${p.name}: solved`, sub:r?.name || '', lines:[out.text || 'Something gives, deep in the stone.', ...(door ? ['The door it held swings open.'] : [])] };
+    const c = { kind:'good', puzzle:view(p.state), title:`🧩 ${p.name}: solved`, sub:r?.name || '', lines:[out.text || 'Something gives, deep in the stone.', ...(door ? ['The door it held swings open.'] : [])] };
     toPlayers({ t:'card', c }, 'dm'); showCard(c, false);
     log(`🧩 ${name || 'The party'} solved the ${p.name} in ${r?.name || 'the room'}.`);
     buildFloor(L);
