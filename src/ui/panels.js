@@ -39,6 +39,7 @@ import { SHARE_KINDS, shareOf } from '../game/outbox.js';
 import { valleyTab, placesForSession, playerMapTab } from './valley.js';
 import { modelInfo } from '../render/models.js';
 import { CAMPAIGN, SESSIONS, CLOCKS, PLACES, PLACE_STATES, CAST, FORTUNE } from '../data/campaign.js';
+import { portraitSVG } from '../engine/portrait.js';
 import { marchOrder } from '../game/moves.js';
 import { NPC_KINDS } from '../data/looks.js';
 import { mapStatus, away, library } from '../game/maps.js';
@@ -577,7 +578,9 @@ function storyTab(){
     <h4>How the Bloom hunts</h4><div class="trait">${CAMPAIGN.seeded}</div><div class="trait">${CAMPAIGN.salt}</div>
     <div class="trait"><b>Tell before initiative.</b> Sweet rot. A cough that is not a cough. Flies that will not land. The Count's wolves will not enter the square.</div>
     <h4>Faces</h4>
-    ${CAST.map(c => `<details class="card"><summary><b>${esc(c.name)}</b> <span class="muted">${esc(c.look)}</span></summary>
+    ${CAST.map(c => `<details class="card"><summary><span class="face-thumb">${portraitSVG(c.id, { w:68, plate:false })}</span><b>${esc(c.name)}</b> <span class="muted">${esc(c.look)}</span></summary>
+      <div class="face-big">${portraitSVG(c.id, { w:240 })}</div>
+      <div class="row"><button class="btn small primary" data-act="faceIntro" data-k="${c.id}" title="Their painted portrait on the TV, and a card on the players' phones">🎭 Introduce</button></div>
       <div class="trait"><b>Want</b> ${esc(c.want)}</div><div class="trait"><b>Fear</b> ${esc(c.fear)}</div><div class="trait"><b>Lever</b> ${esc(c.lever)}</div><div class="muted">${esc(c.line)} — ${esc(c.die)}</div></details>`).join('')}
     <h4>Pillars</h4>${CAMPAIGN.pillars.map(p => `<div class="trait">• ${esc(p)}</div>`).join('')}`;
   return h;

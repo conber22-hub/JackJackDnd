@@ -78,7 +78,7 @@ import { propAction, selectProp, selectedProp, actorFor, editProp } from '../gam
 import { goToMap, returnToParty, forgetMap } from '../game/maps.js';
 import { setCardOnly, cardAct, cardStep } from './cards.js';
 import { askTable, answerAsk, revealAsk, cancelAsk, clearAsk, currentAsk } from '../game/asks.js';
-import { passNote, recapText, showPoster, sendArtHandout } from '../game/night.js';
+import { passNote, recapText, showPoster, sendArtHandout, introduceFace } from '../game/night.js';
 import { openScreenWindow, setMode as nightMode, setFollow, sendLook, narrate, clearScreen, showJoin, toggleQr, partyRoom, introduce, reshowHandout, setTimer, showHandout } from '../game/night.js';
 import { valleyMapHTML } from './valley.js';
 import { makeCamp, setHour } from '../game/overworld.js';
@@ -86,6 +86,8 @@ import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, 
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
 import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
+import { CAST } from '../data/campaign.js';
+import { faceRecipe } from '../engine/portrait.js';
 
 import { requestAct, answerRequest } from '../game/requests.js';
 import { rollNPC, placeNPC } from '../game/npcgen.js';
@@ -315,6 +317,7 @@ document.addEventListener('click', e => {
     case 'sessGaze': setSessionGaze(+k); break;
     case 'readOpen': { const se = sessionById(k); readAloud(se.title, se.open, { poster:se.n, stay:true }); } break;   // 🎬 with its title card
     case 'posterTv': showPoster(+k); break;
+    case 'faceIntro': { const c = CAST.find(x => x.id === k); if (c) introduceFace(c.id, faceRecipe(c.id).name || c.name, c.look); } break;   // 🎭 a face steps in
     case 'artHandout': sendArtHandout(k); break;   // 📜 a handout drawn in code (Story tab)
     case 'readEnd': { const se = sessionById(k); readAloud(`End of session ${se.n}`, se.ending); } break;
     case 'sessDelve': buildSessionDelve(+k, +id); break;

@@ -8,7 +8,7 @@ import { camera, controls } from '../render/scene.js';
 import { toScreens, screens, sendToSeat, inviteLink, net } from '../net/table.js';
 import { setStage, portrait, portraitOfObject } from '../render/forge/studio.js';
 import { buildFigure, forgeLook } from '../render/minis.js';
-import { toast } from '../ui/hud.js';
+import { toast, showCard } from '../ui/hud.js';
 import { changed } from './session.js';
 import { toPlayers } from './outbox.js';
 import { HANDOUTS } from '../engine/handouts.js';
@@ -57,6 +57,13 @@ export function introduce(id, line = ''){
   introduceAs(t, line);
 }
 // Introduce a figure that needn't be on the map (one of the Count's court): its face, its name, a line.
+// 🎭 a face of the campaign steps in: its painted portrait big on the TV (each screen draws it from the id), and a card on the players' phones
+export function introduceFace(id, name, line = ''){
+  over({ t:'intro', name, line:String(line || '').trim(), face:id });
+  const c = { kind:'', title:name, flair:String(line || ''), face:id };
+  showCard(c, false);                       // the DM's own screen
+  toPlayers({ t:'card', c }, 'dm');          // the DM pressed it for the table: it goes at once (the TV has its own, bigger)
+}
 export function introduceAs(t, line = ''){ over({ t:'intro', name:t.name, line:String(line || '').trim(), img:faceOf(t) }); }
 
 /* A note for one player's eyes (passed across the table): it buzzes their phone and waits there to be read.

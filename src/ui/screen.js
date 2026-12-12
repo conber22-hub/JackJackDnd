@@ -14,6 +14,7 @@ import { currentTurn } from '../game/rules.js';
 import { qrSvg, scannable } from '../util/qr.js';
 import { keepAwake } from '../util/wake.js';
 import { posterForNumber } from '../engine/poster.js';
+import { portraitSVG } from '../engine/portrait.js';
 import { SESSIONS } from '../data/campaign.js';
 
 const S = { follow:true, holdUntil:0, lastKey:'', timer:0, turnKey:'', turnAt:0, dark:false };
@@ -126,7 +127,7 @@ export function screenMsg(m){
       show(`<div class="sc-narr">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<p class="type">${esc(m.text || '').replace(/\n/g, '<br>')}</p></div>`);
       return true;
     case 'intro':
-      show(`<div class="sc-intro">${m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
+      show(`<div class="sc-intro">${m.face ? `<div class="sc-face">${portraitSVG(String(m.face), { w:520 })}</div>` : m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
       return true;
     case 'poster': {   // 🎬 a session's title card (drawn here from its number)
       const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : '';
