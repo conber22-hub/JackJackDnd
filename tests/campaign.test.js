@@ -5,6 +5,7 @@ import { SESSIONS, CLOCKS, CAST, CAMPAIGN } from '../src/data/campaign.js';
 import { BEST } from '../src/data/bestiary.js';
 import { TEMPLATES } from '../src/data/themes.js';
 import { VALLEY_PLACES } from '../src/data/barovia-map.js';
+import { xpOf, budgetFor } from '../src/engine/encounter.js';
 
 // Every session the Story tab offers has to point at real things: a tap builds a template that exists,
 // places creatures the bestiary knows, names faces in the cast and ticks clocks the desk has.
@@ -46,11 +47,31 @@ test('Arc II opens at the Count\'s table, and its castle builds', () => {
   const s = SESSIONS.find(x => x.n === 11);
   assert.ok(s && /Ravenloft/.test(s.title));
   assert.match(CAMPAIGN.levels, /Arc II/);
-  assert.deepEqual(VALLEY_PLACES.find(p => p.id === 'castle').sessions, [11]);
+  assert.deepEqual(VALLEY_PLACES.find(p => p.id === 'castle').sessions, [11, 19]);
   const sc = s.scenes.find(x => x.delve);
   const st = newState({ name:s.title, seed:'flood-s11-ravenloft', floors:sc.delve.floors, size:40, template:sc.delve.template, party:false });
   assert.equal(st.floors.length, sc.delve.floors);
   assert.ok(st.floors.every(f => f.W >= 56), 'the castle is built at its own size');
   // the guests' fight and the cistern are both placeable creatures
   assert.deepEqual(s.scenes.filter(x => x.enc).map(x => x.enc.label), ['The wolves under the table', 'In his water']);
+});
+
+test('Arc II: each arm against the Undertow comes from a real session in the arc', () => {
+  assert.ok(CAMPAIGN.arms.length >= 5);
+  for (const a of CAMPAIGN.arms){
+    const s = SESSIONS.find(x => x.n === a.where);
+    assert.ok(s && s.n >= 11, `${a.id} comes from session ${a.where}`);
+    assert.ok(a.name && a.does, `${a.id} says what it is and does`);
+  }
+  assert.equal(new Set(CAMPAIGN.arms.map(a => a.id)).size, CAMPAIGN.arms.length);
+});
+
+test('Arc II fights are worth the evening: between a fifth of a high fight and half again over it', () => {
+  for (const s of SESSIONS.filter(x => x.n >= 11)){
+    const L = +String(s.level).match(/\d+/)[0], high = budgetFor([L, L, L, L], 'high');
+    for (const sc of s.scenes.filter(x => x.enc)){
+      const xp = sc.enc.group.reduce((t, [id, n]) => t + xpOf(BEST[id]) * n, 0);
+      assert.ok(xp >= high * 0.2 && xp <= high * 1.5, `${s.n} · ${sc.enc.label}: ${xp} XP against a high budget of ${high}`);
+    }
+  }
 });
