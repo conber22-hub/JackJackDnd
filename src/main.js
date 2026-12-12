@@ -54,6 +54,7 @@ import { onAskChange } from './game/asks.js';
 import { loadLibrary, onLibrary } from './game/library.js';
 import './ui/input.js';
 import * as api from './debug.js';
+import { startInk } from './ui/ink.js';
 
 // the DM's books (game/library.js): load them from this browser, and redraw what lists them when they change
 onLibrary(() => renderPanel()); loadLibrary();
@@ -214,3 +215,6 @@ onAskChange(() => { if (ui.tab === 'night') renderPanel(); });
 wireFightFx(); wireFightSfx(); wireRecord(); wireDice(); startCaptions();   // (💬 Muse's fight captions: ui/captions.js)
 frame();
 window.DreadDelve = api;   // handy for debugging in the console: DreadDelve.state, DreadDelve.shiftFloor(0), …
+
+// 🖋 emoji that open a button or heading anywhere become inked drawings (ui/ink.js)
+startInk();

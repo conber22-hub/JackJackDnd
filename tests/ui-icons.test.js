@@ -59,3 +59,45 @@ test('the selected card, the turn buttons, the fight setup, the read and slot bo
   const wander = fs.readFileSync(new URL('../src/ui/wander.js', import.meta.url), 'utf8');
   assert.match(wander, /el\.innerHTML = inkLead\(html\) \|\| html/);
 });
+
+test('inkTarget reads a live element\'s first text: the icon, and the words left after it', async () => {
+  const { inkTarget } = await import('../src/engine/ui-icons.js');
+  assert.deepEqual(inkTarget('🎲 Roll a fight'), { id:'die', rest:' Roll a fight' });
+  assert.deepEqual(inkTarget('  🗳️ Vote now'), { id:'vote', rest:' Vote now' });
+  assert.equal(inkTarget('🎲'), null);
+  assert.equal(inkTarget('Roll 🎲 later'), null);
+  assert.equal(inkTarget('✕ Remove'), null);
+  assert.equal(inkTarget(7), null);
+});
+
+test('ui/ink.js swaps only the first text of a button or heading, keeps the element and skips Muse\'s screens', async () => {
+  // a few lines of stand-in DOM: enough for inkNode and inkTree
+  const text = v => ({ nodeType:3, nodeValue:v });
+  const el = (tag, kids = [], keep = false) => {
+    const e = { nodeType:1, tagName:tag.toUpperCase(), childNodes:kids, listener:() => 'still here', isConnected:true,
+      get firstChild(){ return this.childNodes[0] || null; },
+      closest:() => keep ? {} : null,
+      matches:sel => sel.split(',').includes(tag),
+      insertBefore(n, ref){ this.childNodes.splice(this.childNodes.indexOf(ref), 0, n); },
+      querySelectorAll:sel => kids.filter(k => k.nodeType === 1 && k.matches(sel)) };
+    return e;
+  };
+  globalThis.document = { createElement:() => { const t = {}; Object.defineProperty(t, 'innerHTML', { set(v){ t.content = { firstChild:{ nodeType:1, svg:v } }; } }); return t; } };
+  try {
+    const { inkNode, inkTree } = await import('../src/ui/ink.js');
+    const b = el('button', [text('🎲 Roll')]);
+    assert.equal(inkNode(b), true);
+    assert.match(b.childNodes[0].svg, /^<svg class="ink-ic"/);
+    assert.equal(b.childNodes[1].nodeValue, ' Roll');
+    assert.equal(b.listener(), 'still here', 'the same element, its handlers untouched');
+    assert.equal(inkNode(b), false, 'once is enough');
+    const h2 = el('h2', [text('🗳 Vote')]); inkNode(h2); assert.match(h2.childNodes[0].svg, /width="18"/);
+    assert.equal(inkNode(el('button', [text('🎲 Roll')], true)), false, 'victory, defeat and typed text are left alone');
+    assert.equal(inkNode(el('button', [text('Roll')])), false);
+    const box = el('div', [el('button', [text('📍 Place')]), el('h3', [text('👑 Court')]), el('span', [text('📜 keep')])]);
+    assert.equal(inkTree(box), 2);
+  } finally { delete globalThis.document; }
+  const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /import \{ startInk \} from '\.\/ui\/ink\.js';/);
+  assert.match(main, /\nstartInk\(\);/);
+});

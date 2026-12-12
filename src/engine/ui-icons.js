@@ -83,6 +83,11 @@ export const ICONS = {
   trophy: W('M7 3h10v6a5 5 0 01-10 0z') + P('M7 3h10v6a5 5 0 01-10 0z') + P('M7 5H4c0 3 1.5 4.5 3.3 5M17 5h3c0 3-1.5 4.5-3.3 5') + P('M12 14v4M8 21h8M9.5 18h5v3h-5z'),
   swirl: P('M12 12m-1.5 0a1.5 1.5 0 103 0c0-2.5-4.5-3-6 0s1 7.5 5.5 7.5 7.5-4 7-8.5-4.5-8-9.5-7') + DOT(12, 12, 1),
   cog: C(12, 12, 3) + W('M12 2.5l1.6 2.3 2.7-.8.6 2.7 2.7.6-.8 2.7 2.3 1.6-2.3 1.6.8 2.7-2.7.6-.6 2.7-2.7-.8L12 21.5l-1.6-2.3-2.7.8-.6-2.7-2.7-.6.8-2.7L2.9 12l2.3-1.6-.8-2.7 2.7-.6.6-2.7 2.7.8z') + P('M12 2.5l1.6 2.3 2.7-.8.6 2.7 2.7.6-.8 2.7 2.3 1.6-2.3 1.6.8 2.7-2.7.6-.6 2.7-2.7-.8L12 21.5l-1.6-2.3-2.7.8-.6-2.7-2.7-.6.8-2.7L2.9 12l2.3-1.6-.8-2.7 2.7-.6.6-2.7 2.7.8z'),
+  puzzle: W('M4 8h4a2 2 0 114 0h4v4a2 2 0 110 4v4h-4a2 2 0 10-4 0H4v-4a2 2 0 100-4z') + P('M4 8h4a2 2 0 114 0h4v4a2 2 0 110 4v4h-4a2 2 0 10-4 0H4v-4a2 2 0 100-4z'),
+  disk: W('M4 4h13l3 3v13H4z') + P('M4 4h13l3 3v13H4z') + P('M8 4v5h8V4M7 20v-6h10v6') + P('M13 5.5v2'),
+  pack: W('M6 9a6 6 0 0112 0v11H6z') + P('M6 9a6 6 0 0112 0v11H6z') + P('M9.5 4.2a2.5 2.5 0 015 0') + P('M8 13h8v4H8zM12 13v1.5'),
+  phone: W('M7 2.5h10v19H7z') + P('M7 2.5h10v19H7zM7 5.5h10M7 18h10') + DOT(12, 19.8, .8),
+  tent: W('M2.5 20L12 4l9.5 16z') + P('M2.5 20L12 4l9.5 16zM12 4v16') + P('M9 20l3-5 3 5'),
 };
 export const ICON_IDS = Object.keys(ICONS);
 
@@ -100,10 +105,18 @@ export const EMOJI_INK = {
   '🔍':'lens', '📖':'story', '📋':'log', '👹':'bestiary', '🕯':'night', '🦇':'whim', '🚪':'door', '☕':'cup', '💰':'pouch', '🗝':'key',
   '📣':'noise', '📢':'noise', '🏹':'bow', '🚶':'walker', '👑':'crown', '📚':'books', '🔥':'flame', '🔔':'bell', '✨':'sparkle', '🤚':'hand',
   '🏮':'lantern', '👥':'people', '🍂':'leaf', '⏳':'hourglass', '💥':'burst', '🗳':'vote', '📤':'send', '🏃':'run', '🪤':'trap', '🌫':'mist',
-  '🏠':'house', '⛏':'dig', '✎':'build', '🧍':'tokens', '🗡':'swords', '☾':'moon', '💎':'gem', '🐾':'paw', '🏆':'trophy', '🌀':'swirl', '🤖':'cog', '🔧':'build',
+  '🏠':'house', '⛏':'dig', '✎':'build', '🧍':'tokens', '🗡':'swords', '☾':'moon', '💎':'gem', '🐾':'paw', '🏆':'trophy', '🌀':'swirl', '🤖':'cog', '🔧':'build', '🧩':'puzzle', '💾':'disk', '🎒':'pack', '📱':'phone', '📲':'phone', '⛺':'tent', '📒':'log', '🗂':'log', '✉':'hush', '🔎':'lens', '🌿':'leaf', '🖼':'camera',
 };
-const LEAD = new RegExp(`(<(?:button|h3|h4|summary)\\b[^>]*>)(\\s*)(${Object.keys(EMOJI_INK).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\uFE0F?(?=\\s)`, 'gu');
+const LEAD = new RegExp(`(<(?:button|h2|h3|h4|summary)\\b[^>]*>)(\\s*)(${Object.keys(EMOJI_INK).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\uFE0F?(?=\\s)`, 'gu');
 export function inkLead(html, size = 15){
   if (typeof html !== 'string' || !html) return '';
   return html.replace(LEAD, (m, tag, sp, e) => `${tag}${sp}${iconSVG(EMOJI_INK[e], { size })}`);
+}
+
+// The same swap for a live element's first text: which icon, and the text left after it (null: leave it alone).
+const LEAD_TEXT = new RegExp(`^(\\s*)(${Object.keys(EMOJI_INK).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\uFE0F?(\\s[^]*)$`, 'u');
+export function inkTarget(text){
+  if (typeof text !== 'string') return null;
+  const m = text.match(LEAD_TEXT); if (!m) return null;
+  return { id:EMOJI_INK[m[2]], rest:m[3] };
 }
