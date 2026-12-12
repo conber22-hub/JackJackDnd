@@ -23,6 +23,8 @@ import { roadDeckPage, ROAD_DECK_CSS } from '../engine/road-deck.js';
 import { tablesPrintPage, TABLES_PRINT_CSS } from '../engine/tables-print.js';
 import { trapCardsPage, TRAPCARD_CSS } from '../engine/trap-cards.js';
 import { handoutPick, handoutPackPage, HANDOUT_PACK_CSS } from '../engine/handout-pack.js';
+import { bondCardsPage, BONDCARD_CSS } from '../engine/bond-cards.js';
+import { bondRows } from '../engine/bonds.js';
 import { TRAP_KINDS } from '../data/rooms.js';
 import { THEMES } from '../data/themes.js';
 import { ROAD_EVENTS } from '../data/barovia-map.js';
@@ -178,4 +180,14 @@ export function printHandoutPack(n = state.campaign?.session || 0, which = 'sess
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the handouts.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Handouts</title><style>${HANDOUT_PACK_CSS}</style></head><body>${handoutPackPage(handoutPick(n, which))}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 700);
+}
+
+// Session 0's bond cards (engine/bond-cards.js): blank, one for each hero on the table (four at least), or each hero's
+// as written down on the Story tab.
+export function printBondCards(filled = false){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the bond cards.'); return; }
+  const pcs = (state.tokens || []).filter(t => t.kind === 'pc').map(t => t.name);
+  const body = filled ? bondCardsPage({ rows:bondRows(pcs, state.campaign?.bonds || {}) }) : bondCardsPage({ blanks:pcs.length || 4 });
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Before the mist</title><style>${BONDCARD_CSS}</style></head><body>${body}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
 }

@@ -616,6 +616,7 @@ function bondsDesk(C, n){
   if (n !== 0 && !wrote) return '';
   if (!rows.length) return `<div class="muted">🤝 Bonds: put the heroes on the table and their rows appear here to fill in.</div>`;
   return `<details class="card" ${n === 0 ? 'open' : ''}><summary><b>🤝 Bonds from Session 0</b> <span class="muted">kept for later sessions</span></summary>
+    <div class="row"><button class="btn small" data-act="printBonds" title="A card for each player to fill in by hand at Session 0: the six questions with room to write, four to a page">🖨 Blank bond cards</button>${wrote ? '<button class="btn small" data-act="printBonds" data-k="filled" title="Each hero\'s bonds as written down here, a card each">🖨 Bonds as written</button>' : ''}</div>
     ${rows.map(r => `<div class="trait"><b>${esc(r.name)}</b>${BOND_FIELDS.map(f => `<div class="row"><label style="width:120px" title="${esc(f.hint)}">${esc(f.label)}</label><input class="txt" style="flex:1" placeholder="${esc(f.hint)}" value="${esc(r[f.id])}" data-edit="bond" data-k="${esc(r.name)}" data-f="${f.id}"></div>`).join('')}</div>`).join('')}</details>`;
 }
 
