@@ -65,6 +65,17 @@ export function introduceFace(id, name, line = ''){
   showCard(c, false);                       // the DM's own screen
   toPlayers({ t:'card', c }, 'dm');          // the DM pressed it for the table: it goes at once (the TV has its own, bigger)
 }
+/* 👹 a horror revealed: its painted plate big on the TV and as a card on the players' phones. Only the few fields
+   the plate is drawn from travel (no challenge rating: that is the DM's), so the DM's own and imported creatures work too. */
+export const plateOf = b => b && { id:b.id, name:b.name, shape:b.shape, color:b.color, eye:b.eye, fam:b.fam, size:b.size };
+export function revealCreature(b, line = ''){
+  const cr = plateOf(b); if (!cr) return;
+  line = String(line || '').trim();
+  over({ t:'creature', cr, line });
+  const c = { kind:'', title:b.name, flair:line, creature:cr };
+  showCard(c, false);
+  toPlayers({ t:'card', c }, 'dm');
+}
 export function introduceAs(t, line = ''){ over({ t:'intro', name:t.name, line:String(line || '').trim(), img:faceOf(t) }); }
 
 /* A note for one player's eyes (passed across the table): it buzzes their phone and waits there to be read.

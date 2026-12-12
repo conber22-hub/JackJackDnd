@@ -16,6 +16,7 @@ import { keepAwake } from '../util/wake.js';
 import { posterForNumber, placePoster } from '../engine/poster.js';
 import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
+import { creatureSVG } from '../engine/creature-art.js';
 import { SESSIONS } from '../data/campaign.js';
 
 const S = { follow:true, holdUntil:0, lastKey:'', timer:0, turnKey:'', turnAt:0, dark:false };
@@ -129,6 +130,10 @@ export function screenMsg(m){
       return true;
     case 'intro':
       show(`<div class="sc-intro">${m.face ? `<div class="sc-face">${portraitSVG(String(m.face), { w:520 })}</div>` : m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
+      return true;
+    case 'creature':   // 👹 a horror revealed: its painted plate, drawn here from the few fields sent
+      if (!m.cr){ over.classList.add('hidden'); return true; }
+      show(`<div class="sc-creature">${creatureSVG(m.cr, { w:1440 })}${m.line ? `<p>${esc(m.line)}</p>` : ''}</div>`);
       return true;
     case 'poster': {   // 🎬 a session's title card (drawn here from its number)
       const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : m.place ? placePoster(placeById(m.place), { w:1920, h:1080 }) : '';

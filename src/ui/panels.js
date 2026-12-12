@@ -26,6 +26,7 @@ import { undoCount } from '../game/session.js';
 import { hpBar, condChips, resChips, BUILD_TOOLS } from './hud.js';
 import { DIFFICULTY, gazeScale } from '../engine/encounter.js';
 import { SHAPE_NAMES } from '../render/minis.js';
+import { creatureSVG } from '../engine/creature-art.js';
 import { gfx } from '../render/gfx.js';
 import { heroStats } from '../engine/hero.js';
 import { sheetHTML } from './creator.js';
@@ -67,7 +68,7 @@ import { DECAY_STAGES, DECAY_NAMES } from '../engine/decay.js';
 const art = (key, label) => {
   const a = state.art[key];
   return `<div class="artslot">${a ? `<img src="${a}" alt="">` : '<div style="width:56px;height:56px;border-radius:8px;background:#1d1720;display:grid;place-items:center">🖼</div>'}
-    <div style="flex:1">${a ? 'Art set — shows as a standee mini.' : `No art yet. Drop in your Grok image for ${esc(label)}.`}<br>
+    <div style="flex:1">${a ? 'Art set — shows as a standee mini.' : `No image of your own yet. Choose one for ${esc(label)} if you like.`}<br>
     <label class="btn small" style="display:inline-block;margin-top:4px">Choose image<input type="file" accept="image/*" data-edit="art" data-k="${key}" hidden></label>
     ${a ? `<button class="btn small" data-act="clearArt" data-k="${key}">Clear</button>` : ''}</div></div>`;
 };
@@ -167,13 +168,12 @@ function bestiaryTab(){
       ${open ? `${(b.traits || []).map(t => `<div class="trait">${t}</div>`).join('')}
         ${(b.attacks || []).map(a => `<div class="trait"><b>${esc(a.n)}.</b> ${a.b >= 0 ? '+' : ''}${a.b} to hit, ${esc(a.d)} ${esc(a.t)}${a.on ? `; DC ${a.on.dc} ${a.on.save.toUpperCase()} or ${esc(a.on.cond)}` : ''}${a.latch ? '; latches on' : ''}.</div>`).join('')}
         ${(b.specials || []).map(s => `<div class="trait"><b>✦ ${esc(s.n)}.</b> <span class="muted">${esc(s.fx)}</span></div>`).join('')}
-        <h4>What it looks like</h4><div class="look">${esc(b.look)}</div>
+        <h4>What it looks like</h4><div class="cr-plate" data-act="revealCr" data-k="${b.id}" title="Reveal it on the TV">${creatureSVG(b, { w:480 })}</div>
+        <div class="look">${esc(b.look)}</div>
+        <div class="row"><button class="btn small primary" data-act="revealCr" data-k="${b.id}">👹 Reveal on the TV</button><span class="muted">its painted plate on the TV and a card on the players' phones (no challenge rating)</span></div>
         ${art(b.id, b.name)}
-        ${modelSlot('bid:' + b.id, b.name)}
-        <h4>Grok prompt</h4><textarea class="txt" readonly id="pr-${b.id}">${esc(b.prompt)}</textarea>
-        <div class="row"><button class="btn small" data-act="copy" data-k="pr-${b.id}">Copy prompt</button></div>` : ''}</div>`;
+        ${modelSlot('bid:' + b.id, b.name)}` : ''}</div>`;
   }
-  h += `<div class="row"><button class="btn small" data-act="copyAllPrompts">Copy every Grok prompt</button></div>`;
   return h;
 }
 
@@ -228,7 +228,7 @@ function dungeonTab(){
       <textarea class="txt" style="min-height:44px" placeholder="Read-aloud — what the party sees, hears and smells…" data-edit="room" data-id="${r.id}" data-f="read">${esc(r.read || '')}</textarea>
       <textarea class="txt" style="min-height:44px" placeholder="DM notes — what could happen here…" data-edit="room" data-id="${r.id}" data-f="notes">${esc(r.notes || '')}</textarea>
       <div class="row"><button class="btn small" data-act="readRoom" data-id="${r.id}">📜 Read aloud</button><button class="btn small" data-act="furnishRoom" data-id="${r.id}">🪑 Furnish</button><button class="btn small" data-act="clearRoom" data-id="${r.id}">✕ Clear furniture</button></div></div>`;
-  h += `<h4>Grok prompt for this floor</h4><textarea class="txt" readonly id="pr-floor">${esc((THEMES[f.theme] || THEMES[0]).prompt)}</textarea><div class="row"><button class="btn small" data-act="copy" data-k="pr-floor">Copy prompt</button></div>
+  h += `
     <h3>New map</h3>
     <div class="row"><label>Name</label><input class="txt" id="ndName" value="" placeholder="(the template's name)"></div>
     <div class="row"><label>Template</label><select class="txt" style="flex:1" id="ndTemplate">${TEMPLATES.map(t => opt(t.id, t.name, t.id === state.meta.template)).join('')}</select></div>

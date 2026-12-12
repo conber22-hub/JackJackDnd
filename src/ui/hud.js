@@ -30,6 +30,7 @@ import { sfx } from '../audio/sound.js';
 import { posterForNumber, placePoster } from '../engine/poster.js';
 import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
+import { creatureSVG } from '../engine/creature-art.js';
 import { SESSIONS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -79,7 +80,8 @@ function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
   el.className = 'pop ' + (c.kind || '');
   const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 })
-    : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540 }) : '';   // 🏞 or a place in the valley, painted   // 🎬 a session's title card, drawn here
+    : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540 })
+    : c.creature ? creatureSVG(c.creature, { w:960 }) : '';   // 👹 a creature revealed, its plate painted here   // 🏞 or a place in the valley, painted   // 🎬 a session's title card, drawn here
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');

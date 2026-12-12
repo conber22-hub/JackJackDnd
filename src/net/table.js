@@ -577,7 +577,7 @@ export function onClientMsg(m){
   else if (m.t === 'chorus' && typeof m.text === 'string'){ const at = m.at;   // ☣ (game/rot.js): to this hero alone
     chorusSays({ hero:tokById(ui.myToken)?.name || 'you', text:m.text, offer:m.offer || null, mine:true }, { onTake:() => sendHost({ t:'chorusTake', at }), onRefuse:() => sendHost({ t:'chorusRefuse', at }) }); }
   else if (m.t === 'rotStage' && m.args && typeof m.args === 'object') showRotStage(m.args);
-  else if (m.t === 'card'){ if (ui.screen && (m.c?.ask || m.c?.face)) return; waiting(null); if (ui.screen && m.c?.die?.n) screenDie(m.c, () => showCard(m.c, false)); else { if (m.c?.die?.n){ const [a, t] = String(m.c.title || '').split(' → '); diceMoment(m.c.die, { a, t }); } showCard(m.c, false); } }
+  else if (m.t === 'card'){ if (ui.screen && (m.c?.ask || m.c?.face || m.c?.creature)) return; waiting(null); if (ui.screen && m.c?.die?.n) screenDie(m.c, () => showCard(m.c, false)); else { if (m.c?.die?.n){ const [a, t] = String(m.c.title || '').split(' → '); diceMoment(m.c.die, { a, t }); } showCard(m.c, false); } }
   else if (m.t === 'ping'){ spawnPing(m.floor, m.x, m.y, m.color); toast(`${m.who} pings the map`); }
   else if (m.t === 'whisper') showWhisper(m.text);
   else if (m.t === 'letter') net.onLetter?.(m.letter);   // the Count's letters (ui/letters.js sets the receiver)
