@@ -2,6 +2,7 @@
    (ui/screen.js): opens it, says what it shows (the map following the action, lights out, a read-aloud, a face
    and a name, a handout, a turn timer), and points its camera. Also: real dice — players roll their own d20s
    and the app takes the number (combat.doAttack's d20 option, the request queue, the die prompt). */
+import { safetyMessage, safetyTally } from '../engine/safety-tools.js';
 import { BEST } from '../data/bestiary.js';
 import { state, ui, tokById, log } from '../engine/state.js';
 import { placeById } from '../engine/overland.js';
@@ -63,6 +64,8 @@ export function showCompany(){
   if (!m.heroes.length){ toast('No heroes on the map yet: the frames would hang empty.'); return; }
   over(m);
 }
+// 🤚 the table's lines and veils on the TV (engine/safety-tools.js): the two lists only, no names, no counts
+export function showSafety(){ over(safetyMessage(safetyTally(state.campaign?.safety))); }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
 export function showJoin(){ if (!net.code){ toast('Open the table first (Table tab).'); return; } over({ t:'joinCard', code:net.code, url:inviteLink() }); }

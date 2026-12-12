@@ -1,7 +1,7 @@
 /* MULTIPLAYER — peer-to-peer over PeerJS. The DM hosts; players join with a 4-letter code.
    Players only send requests (move, stairs, door, search, disarm, ping, end turn); the DM's app decides. */
 import { prepSVG } from '../engine/prep-art.js';
-import { xcardAllowed, xcardCard, XCARD_LOG } from '../engine/safety-tools.js';
+import { xcardAllowed, xcardCard, XCARD_LOG, setVotes, voterKey } from '../engine/safety-tools.js';
 import { showWhisper as chorusSays, showRotStage } from '../ui/chorus.js';
 import { takeChorus } from '../game/rot.js';
 import { remoteBlow, remoteHeal } from '../ui/fightfx.js';
@@ -341,6 +341,9 @@ function onHostMsg(c, m){
     const now = Date.now(); if (!xcardAllowed(seat.xcardAt, now)) return; seat.xcardAt = now;
     log(XCARD_LOG, true); showCard(xcardCard(), false);
   }
+  // 🤚 their lines and veils, marked in private: kept under a scrambled key, never a name; no toast, so the timing
+  // can't point at anyone either (engine/safety-tools.js)
+  else if (m.t === 'lv'){ state.campaign ||= {}; setVotes(state.campaign.safety ||= {}, voterKey(idKey(seat.name, seat.key)), m); changed(); renderPanel(); }
   // a player taps one of the folk: the DM hears what they'd say, to send on (game/folk.js)
   else if (m.t === 'talk'){ const p = folkAt(m.L, m.id); if (p && me && me.floor === m.L && Math.max(Math.abs(me.x - p.x), Math.abs(me.y - p.y)) <= 6) talkTo(p, { by:me.name }); }
   else if (m.t === 'dropConc'){ if (me?.conc){ endConc(me, 'lets go'); changed(); } }

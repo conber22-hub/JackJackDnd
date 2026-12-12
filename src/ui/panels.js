@@ -20,6 +20,8 @@ import { parseVault } from '../engine/vaults.js';
 import { THEMES, TEMPLATES } from '../data/themes.js';
 import { DEFAULT_SHIFT_TABLE, DEFAULT_WHIM_TABLE, WHIM_STEPS } from '../data/tables.js';
 import { $, esc, avgDice, attacksToText } from '../util/core.js';
+import { VALLEY_SUBJECTS, EXTRA_MAX, EXTRA_LEN, safetyTally } from '../engine/safety-tools.js';
+import { myLv } from '../game/my-safety.js';
 import { net, savedTable, peerServer, inviteLink } from '../net/table.js';
 import { qrSvg, scannable } from '../util/qr.js';
 import { libraryState, libraryCounts, libraryKinds, lookUp } from '../game/library.js';
@@ -514,6 +516,16 @@ function nightTab(){
   return h;
 }
 const newAtTable = () => net.host?.open && net.status === 'open' ? `<div class="row"><button class="btn small" data-act="newHeroAtTable">✚ Make a new character</button></div>` : '';
+// 🤚 lines and veils on a player's own phone: their marks stay on this phone and go to the DM with no name on them
+function myLinesVeils(){
+  const L = myLv(), b = (i, k, label) => `<button class="btn small ${(L.marks[i] || 'fine') === k ? 'on' : ''}" data-act="lvMark" data-k="${i}:${k}">${label}</button>`;
+  return `<details class="card"><summary><b>Lines and veils</b> <span class="muted">private: the DM sees what the table comes to, never who</span></summary>
+    <div class="muted">A line: not in this game at all. A veil: it happens off screen.</div>
+    ${VALLEY_SUBJECTS.map((s, i) => `<div class="trait">${esc(s)}<div class="row">${b(i, 'fine', 'Fine')}${b(i, 'veil', 'Veil')}${b(i, 'line', 'Line')}</div></div>`).join('')}
+    ${L.extras.map((e, i) => `<div class="trait">${esc(e.t)} <span class="chip">${e.m === 'line' ? 'Line' : 'Veil'}</span> <button class="btn small" data-act="lvDel" data-k="${i}">Remove</button></div>`).join('')}
+    ${L.extras.length < EXTRA_MAX ? `<div class="row"><input class="txt" id="lvText" maxlength="${EXTRA_LEN}" placeholder="Something else" style="flex:1"><button class="btn small" data-act="lvAdd" data-k="veil">Add as veil</button><button class="btn small" data-act="lvAdd" data-k="line">Add as line</button></div>` : ''}</details>`;
+}
+
 function heroTab(){
   const me = tokById(ui.myToken);
   let h = `<h3>Your hero</h3>`;
@@ -543,7 +555,7 @@ function heroTab(){
     if (!ui.cardOnly) h += `<div class="muted">${state.combat.active ? (turn ? '<b style="color:var(--candle)">It is your turn.</b> Tap a glowing tile to move.' : 'Combat — wait for your turn to move.') : 'Exploring — tap your hero, then a glowing tile.'}<br>Tap a door next to you to open it. Long-press or use ◎ to ping a spot for everyone.</div>`;
   }
   // 🤚 the X-card: tells the DM, and never who (engine/safety-tools.js)
-  if (net.join && net.status === 'open') h += `<div class="row"><button class="btn small" data-act="xcard" title="If anything in the game is too much, tap this. The DM is told the moment should be skipped or changed, and not who tapped it. No one asks why.">🤚 X-card</button><span class="muted">Too much? Tap it. Only the DM hears, and not who.</span></div>`;
+  if (net.join && net.status === 'open') h += `<div class="row"><button class="btn small" data-act="xcard" title="If anything in the game is too much, tap this. The DM is told the moment should be skipped or changed, and not who tapped it. No one asks why.">🤚 X-card</button><span class="muted">Too much? Tap it. Only the DM hears, and not who.</span></div>` + myLinesVeils();
   h += readerPanel() + gfxPanel() + `<h3>Log</h3><div class="log">${logList(25)}</div>`;
   return h;
 }
@@ -576,7 +588,7 @@ function storyTab(){
     <div class="trait"><b>Clocks (suggested).</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'} ${Object.keys(s.tick || {}).length ? `<button class="btn small" data-act="sessTicks" data-k="${s.n}">Apply</button>` : ''}</div>
     <div class="trait"><b>End on.</b> ${esc(s.ending)} <button class="btn small" data-act="readEnd" data-k="${s.n}">📜 Read</button></div>
     <div class="trait"><b>Level.</b> ${esc(s.levelUp)}</div>
-    ${bondsDesk(C, s.n)}
+    ${bondsDesk(C, s.n)}${safetyDesk(C, s.n)}
     <textarea class="txt" placeholder="Session notes — what changed, who saw them, what the Count now knows…" data-edit="sessNotes" data-k="${s.n}">${esc(C.notes[s.n] || '')}</textarea>
     <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button><button class="btn small" data-act="printLedger" data-id="${s.n}" title="One page to fill in by hand while this session is played: who came, where the Gaze began and ended, the clocks to pencil in, faces met, places gone, and a line of last time for next week">🖨 Night's ledger</button></div>
     ${handoutsFor(s.n).length ? `<div class="row"><button class="btn small" data-act="printHandouts" data-id="${s.n}" title="This session's handouts alone, one to a landscape page with nothing of yours on it, to pass across the table">🖨 Handouts for the players</button><button class="btn small" data-act="printHandouts" data-k="sofar" data-id="${s.n}" title="Every handout from Session 0 up to this one">🖨 Every handout so far</button></div>` : ''}
@@ -609,6 +621,17 @@ function storyTab(){
 }
 
 // Session 0's bonds, written down round the table and kept for the payoffs (session 11 serves each smell of home)
+// 🤚 the table's lines and veils as the phones marked them: what it comes to, never who (engine/safety-tools.js)
+function safetyDesk(C, n){
+  const T = safetyTally(C.safety);
+  if (n !== 0 && !T.phones) return '';
+  const tag = r => r.call === 'line' ? `<span class="chip" style="color:#f0a0a0">Line${r.line > 1 ? ` ×${r.line}` : ''}</span>` : `<span class="chip">Veil${r.veil > 1 ? ` ×${r.veil}` : ''}</span>`;
+  const marked = [...T.rows.filter(r => r.call), ...T.extras.map(e => ({ ...e, line:1, veil:1 }))];
+  return `<details class="card" ${n === 0 ? 'open' : ''}><summary><b>🤚 Lines and veils</b> <span class="muted">${T.phones ? `from ${T.phones} phone${T.phones > 1 ? 's' : ''}, no names` : 'players mark them on their phones'}</span></summary>
+    ${marked.length ? marked.map(r => `<div class="trait">${tag(r)} ${esc(r.label)}</div>`).join('') : `<div class="muted">${T.phones ? 'Everything is marked fine so far.' : 'Nothing marked yet. Each player has a private list under their hero; it reaches you with no name on it.'}</div>`}
+    <div class="row"><button class="btn small" data-act="ntSafety" title="The lines struck through and the veils behind a drape, on the TV. No names, no counts">📺 Show the table</button><button class="btn small" data-act="printSafety" data-k="agreed" title="The X-cards and the sheet with the table's marks already ticked">🖨 As agreed</button></div></details>`;
+}
+
 function bondsDesk(C, n){
   const pcs = state.tokens.filter(t => t.kind === 'pc').map(t => t.name), B = C.bonds || {};
   const rows = bondRows(pcs, B), wrote = rows.some(r => BOND_FIELDS.some(f => r[f.id]));

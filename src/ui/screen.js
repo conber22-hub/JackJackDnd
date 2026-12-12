@@ -27,6 +27,7 @@ import { narrFrameSVG } from '../engine/narr-art.js';
 import { planSVG } from '../engine/plan-art.js';
 import { moonNightSVG } from '../engine/moon-night.js';
 import { companySVG } from '../engine/company-art.js';
+import { safetySVG } from '../engine/safety-tools.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
 import { BEST } from '../data/bestiary.js';
@@ -160,6 +161,9 @@ export function screenMsg(m){
       if (!svg){ over.classList.add('hidden'); return true; }
       show(`<div class="sc-poster">${svg}</div>`);
       return true; }
+    case 'safety':   // 🤚 the table's lines struck through and veils behind a drape (game/night.js showSafety)
+      show(`<div class="sc-chart">${safetySVG(m, { w:1600 })}</div>`);
+      return true;
     case 'company':   // 👥 the heroes' faces in gilt frames on the castle's wall (game/night.js showCompany)
       show(`<div class="sc-chart sc-company">${companySVG(m, { w:1600 })}</div>`);
       return true;

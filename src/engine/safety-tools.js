@@ -81,15 +81,19 @@ h1{font-size:26px;margin:0 0 4px;text-align:center;letter-spacing:.04em}h2{font-
 p.how{font-size:13px;line-height:1.4;margin:4px 0}
 table.lv{width:100%;border-collapse:collapse;font-size:13px}table.lv th{font-size:12px;text-align:center;border-bottom:1.5px solid #8a6a3a;padding:3px}
 table.lv th.s{text-align:left}table.lv td{border-bottom:1px solid #cdb890;padding:5px 4px;height:26px}
-table.lv td.b{width:.6in;text-align:center}.box{display:inline-block;width:13px;height:13px;border:1.4px solid #5a3a24;border-radius:2px}
+table.lv td.b{width:.6in;text-align:center}.box{display:inline-block;width:14px;height:14px;border:1.4px solid #5a3a24;border-radius:2px;font-size:13px;line-height:13px;text-align:center;color:#7a1418;font-weight:bold}
 .ruled{border-bottom:1px solid #b8a070;height:24px}
 .foot{font-size:11px;color:#6a5040;text-align:center;margin-top:8px}`;
 
 // Two pages: two X-cards to cut out, and the lines and veils sheet.
-export function safetyPage({ campaign = 'Curse of Strahd', blanks = 6 } = {}){
+// tally (from safetyTally): the table's own marks already ticked, and the subjects the phones added, in place of blank rows.
+export function safetyPage({ campaign = 'Curse of Strahd', blanks = 6, tally = null } = {}){
   const card = xcardSVG({ print:true });
-  const rows = VALLEY_SUBJECTS.map(s => `<tr><td>${esc(s)}</td><td class="b"><span class="box"></span></td><td class="b"><span class="box"></span></td><td class="b"><span class="box"></span></td></tr>`).join('')
-    + Array.from({ length: blanks }, () => `<tr><td></td><td class="b"><span class="box"></span></td><td class="b"><span class="box"></span></td><td class="b"><span class="box"></span></td></tr>`).join('');
+  const box = on => `<td class="b"><span class="box">${on ? '✓' : ''}</span></td>`;
+  const row = (label, call) => `<tr><td>${esc(label)}</td>${box(tally?.phones && call === null)}${box(call === 'veil')}${box(call === 'line')}</tr>`;
+  const extra = tally ? tally.extras.map(e => row(e.label, e.call)) : [];
+  const rows = VALLEY_SUBJECTS.map((s, i) => row(s, tally ? tally.rows[i]?.call ?? null : undefined)).join('') + extra.join('')
+    + Array.from({ length: Math.max(tally ? 2 : 0, blanks - extra.length) }, () => row('', undefined)).join('');
   return `<div class="intro">Two pages. Cut out an X-card and set it in the middle of the table, where anyone can reach it. Go through the second page together at Session 0, and keep it behind your screen.</div>
   <div class="pg"><h1>The X-card</h1><p class="lede">One for the table, one spare.</p>
     <table class="cards"><tr><td>${card}</td><td>${card}</td></tr></table>
@@ -99,4 +103,87 @@ export function safetyPage({ campaign = 'Curse of Strahd', blanks = 6 } = {}){
     <table class="lv"><tr><th class="s">Subject</th><th>Fine</th><th>Veil</th><th>Line</th></tr>${rows}</table>
     <h2>Anything else</h2>${'<div class="ruled"></div>'.repeat(4)}
     <div class="foot">Check in again after a hard session. What was fine on day one may not be later, and that's fine too.</div></div>`;
+}
+
+/* LINES AND VEILS FROM THE PHONES — each player marks the subjects on their own phone, in private. The DM's save keeps
+   each phone's marks under a scrambled key (never a name), and shows only what the table comes to: a subject is a line
+   if anyone made it one, a veil if anyone veiled it. Each phone may add up to three subjects of its own. The players'
+   copy of the game never holds any of it (engine/redact.js drops the campaign). */
+export const SAFETY_MARKS = ['fine', 'veil', 'line'];
+export const EXTRA_MAX = 3, EXTRA_LEN = 80;
+const hash = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h.toString(36); };
+export const voterKey = id => 'v' + hash(id);
+
+// Replace one phone's marks with what it sent. Anything that isn't a known subject and mark is dropped.
+export function setVotes(safety, voter, m, subjects = VALLEY_SUBJECTS){
+  const marks = {}, extras = [];
+  for (const [k, v] of Object.entries(m?.marks && typeof m.marks === 'object' ? m.marks : {})){
+    const i = +k; if (Number.isInteger(i) && i >= 0 && i < subjects.length && SAFETY_MARKS.includes(v) && v !== 'fine') marks[i] = v;
+  }
+  for (const e of Array.isArray(m?.extras) ? m.extras : []){
+    const t = String(e?.t ?? '').replace(/\s+/g, ' ').trim().slice(0, EXTRA_LEN);
+    if (t && ['veil', 'line'].includes(e?.m) && extras.length < EXTRA_MAX) extras.push({ t, m:e.m });
+  }
+  safety.votes ||= {};
+  if (!Object.keys(marks).length && !extras.length) delete safety.votes[voter];
+  else safety.votes[voter] = { marks, extras };
+  return safety;
+}
+
+// What the table comes to. rows: every listed subject with how many veiled it, how many drew a line, and the call.
+export function safetyTally(safety, subjects = VALLEY_SUBJECTS){
+  const votes = Object.values(safety?.votes || {});
+  const rows = subjects.map((label, i) => {
+    const veil = votes.filter(v => v.marks?.[i] === 'veil').length, line = votes.filter(v => v.marks?.[i] === 'line').length;
+    return { i, label, veil, line, call:line ? 'line' : veil ? 'veil' : null };
+  });
+  const seen = new Map();
+  for (const v of votes) for (const e of v.extras || []){
+    const k = e.t.toLowerCase(), had = seen.get(k);
+    if (!had) seen.set(k, { label:e.t, call:e.m }); else if (e.m === 'line') had.call = 'line';
+  }
+  const extras = [...seen.values()];
+  return { phones:votes.length, rows, extras,
+    lines:[...rows.filter(r => r.call === 'line').map(r => r.label), ...extras.filter(e => e.call === 'line').map(e => e.label)],
+    veils:[...rows.filter(r => r.call === 'veil').map(r => r.label), ...extras.filter(e => e.call === 'veil').map(e => e.label)] };
+}
+
+// For the TV: only the two lists, nothing else.
+export const safetyMessage = tally => ({ t:'safety', lines:tally.lines.slice(0, 14), veils:tally.veils.slice(0, 14) });
+
+// The TV's painting: a sheet of parchment pinned on dark wood. The lines struck through in red ink; the veils written
+// behind a drape of grey gauze. In the corner, the X-card, still on the table.
+export function safetySVG(m, { w = 1600 } = {}){
+  const W = 1600, H = 900, lines = (m?.lines || []).map(String).slice(0, 14), veils = (m?.veils || []).map(String).slice(0, 14);
+  const fit = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+  const col = (x, list, kind) => {
+    const step = Math.min(46, 470 / Math.max(1, list.length)), fs = Math.min(24, step * .58);
+    return list.map((s, k) => {
+      const y = 340 + k * step, t = fit(s, 50), len = Math.min(520, t.length * fs * .5);
+      return `<text x="${x}" y="${y}" font-family="Georgia,serif" font-size="${fs.toFixed(1)}" fill="#2a1a10">${esc(t)}</text>`
+        + (kind === 'line' ? `<path d="M${x - 6} ${(y - fs * .32).toFixed(1)} q${(len / 2).toFixed(1)} ${(-3 + (k % 3)).toFixed(1)} ${(len + 12).toFixed(1)} ${(2 - (k % 2) * 3).toFixed(1)}" stroke="#9a1418" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85"/>` : '');
+    }).join('');
+  };
+  const folds = Array.from({ length: 9 }, (_, k) => { const x = 830 + k * 72; return `<path d="M${x} 296 C${x + 20} 440 ${x - 18} 600 ${x + 10} 800" stroke="#fff" stroke-width="${k % 2 ? 10 : 5}" opacity=".16" fill="none"/>`; }).join('');
+  const none = !lines.length && !veils.length;
+  const card = `<g transform="translate(1330 690) rotate(-8)"><rect x="4" y="6" width="150" height="200" rx="9" fill="#000" opacity=".5"/><rect width="150" height="200" rx="9" fill="#f2e6cc" stroke="#5a4020" stroke-width="2"/>
+    <rect x="8" y="8" width="134" height="184" rx="6" fill="none" stroke="#b08a3a" stroke-width="1.5"/><path d="M42 48 L108 124 M108 48 L42 124" stroke="#7a1418" stroke-width="11" stroke-linecap="round"/>
+    <text x="75" y="166" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#3a2414">Still on the table</text></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${Math.round(w * H / W)}">
+    <defs><radialGradient id="sfL" gradientUnits="userSpaceOnUse" cx="800" cy="380" r="900"><stop offset="0" stop-color="#ffb850" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sfV" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="820"><stop offset="0" stop-color="#c8ccd4" stop-opacity=".62"/><stop offset="1" stop-color="#9aa0aa" stop-opacity=".42"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="#22140c"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0 ${i * 78} H${W}" stroke="#140a06" stroke-width="3"/>`).join('')}
+    <rect width="${W}" height="${H}" fill="url(#sfL)"/>
+    <path d="M110 70 L1490 62 L1500 840 L100 848 Z" fill="#000" opacity=".45" transform="translate(10 14)"/>
+    <path d="M110 70 L1490 62 L1500 840 L100 848 Z" fill="#efe2c2"/><path d="M110 70 L1490 62 L1500 840 L100 848 Z" fill="none" stroke="#b89a60" stroke-width="3"/>
+    ${[[130, 92], [1470, 84], [1478, 818], [122, 826]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#5a4020"/><circle cx="${x - 2}" cy="${y - 2}" r="3" fill="#c8a860"/>`).join('')}
+    <text x="800" y="150" text-anchor="middle" font-family="Georgia,serif" font-size="54" fill="#2a1a10" letter-spacing="2">What we keep off the table</text>
+    <path d="M520 178 H1080" stroke="#8a6a3a" stroke-width="2"/>
+    ${none ? `<text x="800" y="460" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-style="italic" fill="#5a3a24">Nothing marked yet. Anything can still be added, at any time.</text>` : `
+    <text x="170" y="262" font-family="Georgia,serif" font-size="36" fill="#7a1418">Lines</text><text x="290" y="262" font-family="Georgia,serif" font-size="22" font-style="italic" fill="#5a3a24">not in this game at all</text>
+    <text x="830" y="262" font-family="Georgia,serif" font-size="36" fill="#3a4250">Veils</text><text x="950" y="262" font-family="Georgia,serif" font-size="22" font-style="italic" fill="#5a3a24">it happens off screen</text>
+    ${col(176, lines, 'line')}${lines.length ? '' : `<text x="176" y="330" font-family="Georgia,serif" font-size="24" font-style="italic" fill="#7a6050">None</text>`}
+    ${col(836, veils, 'veil')}${veils.length ? `<path d="M800 292 Q1110 272 1450 292 L1456 790 Q1120 808 806 796 Z" fill="url(#sfV)"/>${folds}<path d="M800 292 Q1110 272 1450 292" stroke="#5a4020" stroke-width="6" fill="none"/>${[812, 972, 1132, 1292, 1446].map(x => `<circle cx="${x}" cy="${x === 812 || x === 1446 ? 291 : 281}" r="7" fill="#7a5a30"/>`).join('')}` : `<text x="836" y="330" font-family="Georgia,serif" font-size="24" font-style="italic" fill="#7a6050">None</text>`}`}
+    <text x="760" y="826" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-style="italic" fill="#5a3a24">Add to it at any time, from your phone. No one sees who.</text>
+    ${card}</svg>`;
 }
