@@ -24,3 +24,11 @@ test('a card keeps the act as a few small fields', () => {
   assert.deepEqual(artFields({ obj:{ a:'smash', m:'stone', ok:false, h:1, x:9 } }), { obj:{ a:'smash', m:'stone', ok:false, h:true } });
   assert.equal(artFields({ obj:{ a:'<b>' } }), null);
 });
+
+test('the dungeon\'s doors, traps and falls use the paintings they already have', async () => {
+  const fs = await import('node:fs');
+  const actions = fs.readFileSync(new URL('../src/game/actions.js', import.meta.url), 'utf8'), combat = fs.readFileSync(new URL('../src/game/combat.js', import.meta.url), 'utf8');
+  assert.match(actions, /obj:\{ a:act === 'pick' \? 'pick' : 'force', m:'wood', ok \}/, 'a door picked or forced');
+  assert.match(actions, /trap:\{ k:'collapse', s:1/, 'a fall through the floor');
+  assert.match(actions, /works at the/); assert.match(combat, /check:\{ id:'save:Con', ok:held \}/); assert.match(combat, /journey:'won'/);
+});

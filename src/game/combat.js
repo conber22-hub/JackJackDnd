@@ -209,7 +209,7 @@ export function checkVictory(){
   c.won = true;
   if (ui.wander) return;   // 🗡 the Wanderer counts its own (game/wander.js finishFight)
   const xp = fightXp(c.order, tokById, BEST), heroes = c.order.map(tokById).filter(t => t?.kind === 'pc').length || 1;
-  showCard({ kind:'crit', title:'The fight is won', sub:`Round ${c.round}`, lines:[xp ? `<b>${xp} XP</b> — ${Math.floor(xp / heroes)} each for ${heroes} hero${heroes === 1 ? '' : 'es'}` : 'Nothing worth counting.'], flair:'For now. Somewhere below, something heard all of that.' });
+  showCard({ kind:'crit', journey:'won', seed:c.round | 0, title:'The fight is won', sub:`Round ${c.round}`, lines:[xp ? `<b>${xp} XP</b> — ${Math.floor(xp / heroes)} each for ${heroes} hero${heroes === 1 ? '' : 'es'}` : 'Nothing worth counting.'], flair:'For now. Somewhere below, something heard all of that.' });
   log(`⚔ The fight is won (${xp} XP).`); changed();
   // 🏆 every player's phone gets the victory screen (Muse's ui/victory.js): the fight's scorecard, and their share of the XP
   const sum = fightEnds(true, { xp:Math.floor(xp / heroes), order:[...c.order] });
@@ -540,7 +540,7 @@ export function applyDamage(t, n, type = '', by = null, defended = false){
     if (t.dead) endConc(t, 'goes down');
     else {   // a Constitution save to keep hold of it: DC 10 or half the damage (2024 rules)
       const dc = concDC(n), S = saveRoll(t, 'con'), r = S.r, tot = S.tot, held = tot >= dc;
-      showCard({ kind:held ? '' : 'miss', title:`${t.name} ${held ? 'holds on' : 'loses concentration'}`, sub:`${t.conc.shown || t.conc.n} · Constitution save DC ${dc}`, lines:[`d20 <b>${r}</b> ${signed(tot - r)} = <b>${tot}</b>`] });
+      showCard({ kind:held ? '' : 'miss', check:{ id:'save:Con', ok:held }, title:`${t.name} ${held ? 'holds on' : 'loses concentration'}`, sub:`${t.conc.shown || t.conc.n} · Constitution save DC ${dc}`, lines:[`d20 <b>${r}</b> ${signed(tot - r)} = <b>${tot}</b>`] });
       if (!held) endConc(t, 'loses concentration');
     }
   }

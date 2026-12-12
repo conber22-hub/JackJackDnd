@@ -251,7 +251,7 @@ export function fall(t){
   t.floor++; const spot = nearestOpen(t.floor, t.x, t.y); if (spot){ t.x = spot.x; t.y = spot.y; }
   addCond(t, 'prone', 1);
   log(`${t.name} falls through to ${below.name}!`);
-  showCard({ kind:'', title:`${t.name} falls`, sub:below.name, flair:'Down through the dark, and the floor below comes up fast.' });
+  showCard({ kind:'', trap:{ k:'collapse', s:1, seed:t.x * 31 + t.y }, title:`${t.name} falls`, sub:below.name, flair:'Down through the dark, and the floor below comes up fast.' });
   updateVision(); rebuildFog(); syncTokens();
   if (ui.selected === t.id || (ui.role === 'dm' && !state.tokens.some(o => o.floor === ui.floor && o.kind !== 'monster' && !o.dead))) goFloor(t.floor);
   changed();
@@ -297,7 +297,7 @@ export function disarmTrap(actor, L, id){
   if (ui.role === 'player'){ sendHost({ t:'disarm', floor:L, id }); return; }
   const f = state.floors[L], tr = f.traps.find(t => t.id === id); if (!tr || !actor) return;
   const k = TRAP_KINDS[tr.kind], dc = k?.find ?? 13, r = d(20), tot = r + (actor.check || 0), ok = tot >= dc;
-  showCard({ kind:ok ? '' : 'miss', title:`${actor.name} works at the ${k?.n || 'trap'}`, sub:`Disarm · DC ${dc}`, lines:[`d20 <b>${r}</b> + ${actor.check || 0} = <b>${tot}</b> — <b>${ok ? 'DISARMED' : tot <= dc - 5 ? 'SET IT OFF' : 'not yet'}</b>`] });
+  showCard({ kind:ok ? '' : 'miss', trap:{ k:TRAP_KINDS[tr.kind] ? tr.kind : 'pit', s:!ok && tot <= dc - 5 ? 1 : 0, seed:tr.i >>> 0 }, title:`${actor.name} works at the ${k?.n || 'trap'}`, sub:`Disarm · DC ${dc}`, lines:[`d20 <b>${r}</b> + ${actor.check || 0} = <b>${tot}</b> — <b>${ok ? 'DISARMED' : tot <= dc - 5 ? 'SET IT OFF' : 'not yet'}</b>`] });
   log(`${actor.name} ${ok ? 'disarms' : 'fails to disarm'} a ${k?.n || 'trap'}.`);
   if (ok){ tr.armed = false; buildFloor(L); }
   else if (tot <= dc - 5) triggerTrap(actor, tr);
@@ -320,7 +320,7 @@ export function doorAction(actor, L, id, act){
   else if (act === 'pick' || act === 'force'){
     if (!actor) return;
     const r = d(20), mod = act === 'pick' ? (actor.check || 0) : saveBonus(actor, 'str') + 2, dc = act === 'pick' ? dr.dc : dr.dc + 2, tot = r + mod, ok = tot >= dc;
-    showCard({ kind:ok ? '' : 'miss', title:`${actor.name} ${act === 'pick' ? 'picks the lock' : 'throws a shoulder into the door'}`, sub:`DC ${dc}`,
+    showCard({ kind:ok ? '' : 'miss', obj:{ a:act === 'pick' ? 'pick' : 'force', m:'wood', ok }, title:`${actor.name} ${act === 'pick' ? 'picks the lock' : 'throws a shoulder into the door'}`, sub:`DC ${dc}`,
       lines:[`d20 <b>${r}</b> + ${mod} = <b>${tot}</b> — <b>${ok ? (act === 'pick' ? 'UNLOCKED' : 'IT GIVES') : 'it holds'}</b>`], flair:act === 'force' ? 'The sound carries a long way down here.' : '' });
     log(`${actor.name} ${ok ? (act === 'pick' ? 'unlocks' : 'forces open') : 'fails to open'} a door.`);
     if (ok) dr.state = act === 'pick' ? 'closed' : 'open';
