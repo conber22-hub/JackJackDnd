@@ -85,7 +85,7 @@ import { setCardOnly, cardAct, cardStep } from './cards.js';
 import { askTable, answerAsk, revealAsk, cancelAsk, clearAsk, currentAsk } from '../game/asks.js';
 import { passNote, recapText, showPoster, showPlace, sendArtHandout, introduceFace, revealCreature } from '../game/night.js';
 import { saveLv } from '../game/my-safety.js';
-import { openScreenWindow, setMode as nightMode, setFollow, sendLook, narrate, clearScreen, showJoin, showChart, showMoon, showCompany, showSafety, showBreak, showNextTime, showRoad, showTonight, toggleQr, partyRoom, introduce, reshowHandout, setTimer, showHandout } from '../game/night.js';
+import { openScreenWindow, setMode as nightMode, setFollow, sendLook, narrate, clearScreen, showJoin, showChart, showMoon, showCompany, showSafety, showBreak, showNextTime, showRoad, showTonight, showCrier, toggleQr, partyRoom, introduce, reshowHandout, setTimer, showHandout } from '../game/night.js';
 import { valleyMapHTML } from './valley.js';
 import { makeCamp, setHour } from '../game/overworld.js';
 import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, newRoadEvent, goToEvent } from '../game/overworld.js';
@@ -367,6 +367,7 @@ document.addEventListener('click', e => {
     case 'printFortune': printFortune(); break;
     case 'printValley': printValleyMap(k === 'players' || k === 'route', k === 'route'); break;
     case 'ntRoad': showRoad(); break;
+    case 'ntCrier': showCrier(); break;
     case 'ntTonight': showTonight(+k); break;
     case 'printCalendar': printCalendar(k === 'players'); break;
     case 'printCompany': printCompany(); break;

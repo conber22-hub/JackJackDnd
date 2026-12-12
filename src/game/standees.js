@@ -307,7 +307,9 @@ export function printWanted(town = ''){
 
 // 📰 The Valley Crier (engine/crier-print.js): a broadsheet for the players from the town where the party last stopped:
 // the Gaze's headline, the rumours the story has reached, the town's public notices, prices, today's sky.
-export function printCrier(){
+// What this week's Crier says (the printed page and the TV's "Extra!" share it): the town they last stopped in, its
+// notices, the rumours the story has reached, the prices at the Gaze, today's sky.
+export function crierInputs(){
   const V = valley(), gaze = state.dread || 1, day = V?.day || 1;
   const place = VALLEY_PLACES.find(p => p.id === V?.at) || VALLEY_PLACES.find(p => p.id === 'village');
   const L = state.campaign?.townBounties || { cases:[] };
@@ -316,8 +318,11 @@ export function printCrier(){
   const rumours = (slipLines(NIGHT, state.campaign?.clocks || {}).find(g => g.kind === 'rumor')?.lines || []).map(l => l.text);
   const prices = ['smith', 'peddler', 'priest'].flatMap(r => (SELLER_STOCK[r] || []).slice(0, 3)).map(n => priceRow(n, gaze)).filter(Boolean);
   const wx = weatherFor(day, { seed:String(V?.seed || 'barovia'), gaze, hour:12 });
+  return { day, moon:moonLine(day).replace(/^(\w)/, c => c.toLowerCase()), sky:`${wx.label.toLowerCase()}, ${wx.temp}`, gaze, place, rumours, notices, prices };
+}
+export function printCrier(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the Crier.'); return; }
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Valley Crier</title><style>${CRIER_CSS}</style></head><body>${crierPage({ day, moon:moonLine(day).replace(/^(\w)/, c => c.toLowerCase()), sky:`${wx.label.toLowerCase()}, ${wx.temp}`, gaze, place, rumours, notices, prices })}</body></html>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Valley Crier</title><style>${CRIER_CSS}</style></head><body>${crierPage(crierInputs())}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 600);
 }
 

@@ -44,3 +44,19 @@ test('the back rows grow grimmer with the Gaze and letters stay in their own wor
   assert.match(dark, /Leave the door open tonight/);
   assert.equal((dark.match(/Letters to the Crier/g) || []).length, 1);
 });
+
+test('Extra! on the TV: the same week spins in, player-safe and short', async () => {
+  const { crierMessage, crierTVSVG } = await import('../src/engine/crier-print.js');
+  const m = crierMessage({ day:13, moon:'full, the Wolf Moon', sky:'fog, cold', gaze:6, place:'vallaki', rumours:['One', 'Two', 'Three', 'Four'], notices:[{ name:'secret' }], prices:[{ n:'x' }] });
+  assert.equal(m.t, 'crier');
+  assert.deepEqual(m.rumours, ['One', 'Two', 'Three']);
+  assert.equal(m.notices, undefined);
+  const svg = crierTVSVG(m, VALLEY_PLACES.find(p => p.id === 'vallaki'));
+  assert.match(svg, /THE VALLEY CRIER/);
+  assert.match(svg, /RED SKY OVER THE CASTLE/);
+  assert.match(svg, /crSep/);
+  assert.match(svg, /#7a1008/);   // blood on the paper from Gaze 6
+  assert.doesNotMatch(crierTVSVG(crierMessage({ gaze:2 })), /#7a1008/);
+  assert.match(crierTVSVG(crierMessage({ gaze:2 })), /The taverns are quiet/);
+  assert.equal((svg.match(/<svg/g) || []).length, 2);
+});

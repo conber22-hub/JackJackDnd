@@ -109,3 +109,68 @@ export function crierPage(o = {}){
   </td></tr></table>
   <div class="foot">The Crier is not responsible for what follows readers home.</div></div>`;
 }
+
+/* ── "Extra!" on the TV: the same week's Crier spins in out of the dark like an old film's newspaper and lands at a
+   slight tilt: the masthead, the date line, the Gaze's headline, the town's woodcut, the story, and three things
+   overheard down the side. Only what the printed page says. ─────────────────────────────────────────────── */
+const wrapText = (text, n) => {
+  const out = []; let line = '';
+  for (const w of String(text || '').split(/\s+/).filter(Boolean)){
+    if (line && (line + ' ' + w).length > n){ out.push(line); line = w; } else line = line ? line + ' ' + w : w;
+  }
+  if (line) out.push(line);
+  return out;
+};
+const f1 = n => Math.round(n * 10) / 10;
+
+// o: as crierPage, with place as an id; the TV looks the place up itself.
+export function crierMessage(o = {}){
+  return { t:'crier', day:+o.day | 0, moon:String(o.moon || ''), sky:String(o.sky || ''), gaze:Math.max(1, Math.min(10, +o.gaze || 1)),
+    place:String(o.place || ''), town:String(o.town || ''), rumours:(o.rumours || []).map(String).filter(Boolean).slice(0, 3) };
+}
+
+// m: crierMessage(); place: the place object for the woodcut (or null).
+export function crierTVSVG(m = {}, place = null, { w = 1600 } = {}){
+  const W = 1240, H = 900, gaze = Math.max(1, Math.min(10, +m.gaze || 1)), Hd = headlineFor(gaze);
+  const town = String(m.town || place?.name || 'the valley').replace(/^The /, '');
+  const ink = '#1e140c', sub = '#5a3020';
+  const date = m.day ? `Day ${+m.day | 0}${m.moon ? `, ${m.moon}` : ''}` : 'This week';
+  const T = (x, y, s, size, o = '') => `<text x="${x}" y="${y}" font-family="Georgia,'Times New Roman',serif" font-size="${size}" fill="${ink}" ${o}>${esc(s)}</text>`;
+  // the woodcut, nested and sepia: left column, under the headline
+  const cx = 60, cy = 296, cw = 740, ch = 330;
+  let cut = '';
+  if (place){ try { cut = woodcut(place).replace(/^<svg[^>]*>/, tag => `<svg x="${cx}" y="${cy}" width="${cw}" height="${ch}" viewBox="${(/viewBox="([^"]*)"/.exec(tag) || [])[1] || '0 0 1200 640'}" preserveAspectRatio="xMidYMid slice">`); } catch { cut = ''; } }
+  const headSize = Hd.head.length > 26 ? 58 : 70;
+  const body = wrapText(Hd.body, 54).slice(0, 4);
+  const by = cy + ch + 74;
+  const bodyText = body.map((l, i) => T(cx + (i < 2 ? 50 : 0), by + i * 34, l, 25)).join('');
+  // overheard: right column
+  let ry = 300, rum = '';
+  for (const r of (m.rumours || []).slice(0, 3)){
+    const lines = wrapText(r, 24).slice(0, 5);
+    rum += `<path d="M846 ${ry - 18} l10 6 l-10 6z" fill="${sub}"/>` + lines.map((l, i) => T(866, ry + i * 31, l, 23)).join('');
+    ry += lines.length * 31 + 30;
+  }
+  if (!rum) rum = T(846, 300, 'The taverns are quiet.', 23, 'font-style="italic"');
+  const foxing = [[140, 120, 46], [1090, 790, 60], [980, 160, 30], [300, 820, 38], [640, 520, 24]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a07840" opacity=".07"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${Math.round(w * H / W)}">
+    <defs><radialGradient id="crTvAge" gradientUnits="userSpaceOnUse" cx="${W / 2}" cy="${H / 2}" r="760"><stop offset=".55" stop-color="#f3e9d2"/><stop offset="1" stop-color="#d2bc8e"/></radialGradient>
+      <linearGradient id="crTvFold" gradientUnits="userSpaceOnUse" x1="0" y1="${H / 2 - 30}" x2="0" y2="${H / 2 + 30}"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity=".09"/><stop offset=".52" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#crTvAge)"/>${foxing}
+    ${T(W / 2, 46, `✦ PRINTED AT ${town.toUpperCase()} ✦ ONE COPPER ✦`, 18, 'text-anchor="middle" letter-spacing="6"')}
+    ${T(W / 2, 128, 'THE VALLEY CRIER', 92, 'text-anchor="middle" font-weight="bold" letter-spacing="5"')}
+    <path d="M40 150 H${W - 40} M40 157 H${W - 40}" stroke="${ink}" stroke-width="2.5"/>
+    ${T(44, 184, date, 20)}${m.sky ? T(W / 2, 184, `Today: ${m.sky}`, 20, 'text-anchor="middle"') : ''}${T(W - 44, 184, '“Read it before dark.”', 20, 'text-anchor="end" font-style="italic"')}
+    <path d="M40 198 H${W - 40}" stroke="${ink}" stroke-width="1.2"/>
+    ${T(cx, 270, Hd.head.toUpperCase(), headSize, `font-weight="bold" textLength="${Math.min(cw, Hd.head.length * headSize * .66)}" lengthAdjust="spacingAndGlyphs"`)}
+    ${cut ? `<rect x="${cx - 2}" y="${cy - 2}" width="${cw + 4}" height="${ch + 4}" fill="${ink}"/>${cut}${T(cx + cw / 2, cy + ch + 26, `${town}, as our engraver saw it`, 16, 'text-anchor="middle" font-style="italic"')}` : ''}
+    ${body.length ? T(cx, by + 30, Hd.body.charAt(0), 92, 'font-weight="bold"') : ''}${bodyText.replace(esc(body[0] || ''), esc((body[0] || '').slice(1)))}
+    <path d="M826 214 V${H - 70}" stroke="${sub}" stroke-width="1.2"/>
+    ${T(846, 246, 'OVERHEARD', 26, 'letter-spacing="4" font-weight="bold"')}<path d="M846 260 H${W - 44}" stroke="${sub}" stroke-width="1.2"/>
+    ${rum}
+    <path d="M40 ${H - 52} H${W - 40}" stroke="${ink}" stroke-width="1.2"/>
+    ${T(W / 2, H - 22, 'The Crier is not responsible for what follows readers home.', 17, 'text-anchor="middle" font-style="italic"')}
+    <rect y="${H / 2 - 30}" width="${W}" height="60" fill="url(#crTvFold)"/>
+    ${gaze >= 6 ? `<g opacity=".8"><path d="M${W - 22} 0 q-6 70 4 150 q6 50 -2 110" stroke="#7a1008" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="${W - 20}" cy="266" r="8" fill="#7a1008"/><path d="M${W - 12} 0 q-3 30 2 64" stroke="#7a1008" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 ${H} q4 -60 -2 -130" stroke="#7a1008" stroke-width="5" fill="none" stroke-linecap="round"/></g>` : ''}
+  </svg>`;
+}

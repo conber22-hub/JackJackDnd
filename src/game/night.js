@@ -7,6 +7,8 @@ import { breakMessage } from '../engine/break-art.js';
 import { nextTimeMessage } from '../engine/next-time.js';
 import { journeyRoute } from '../engine/valley-print.js';
 import { tonightMessage } from '../engine/tonight-art.js';
+import { crierMessage } from '../engine/crier-print.js';
+import { crierInputs } from './standees.js';
 import { SESSIONS } from '../data/campaign.js';
 import { BEST } from '../data/bestiary.js';
 import { state, ui, tokById, log } from '../engine/state.js';
@@ -88,6 +90,11 @@ export function showRoad(){
 // 🎬 the opening of a night: tonight's title card across the TV, the day and moon, the company's faces along the bottom (engine/tonight-art.js)
 export function showTonight(n){
   over(tonightMessage(Number.isInteger(+n) ? +n : state.campaign?.session ?? 0, state.tokens, { day:state.campaign?.valley?.day, gaze:state.dread || 1, lookOf:t => t.look || heroLook(state.characters?.[t.charId] || t) }));
+}
+// 📰 "Extra!": this week's Valley Crier spins in on the TV (engine/crier-print.js), the same words as the printed page.
+export function showCrier(){
+  const i = crierInputs();
+  over(crierMessage({ ...i, place:i.place?.id || '', town:i.place?.name || '', rumours:i.rumours.slice(0, 3) }));
 }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
