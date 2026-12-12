@@ -19,6 +19,8 @@ import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-c
 import { CAMPAIGN, CAST, FORTUNE, CLOCKS } from '../data/campaign.js';
 import { DREAD } from '../data/dread.js';
 import { trackerPage, TRACKER_CSS } from '../engine/tracker-print.js';
+import { roadDeckPage, ROAD_DECK_CSS } from '../engine/road-deck.js';
+import { ROAD_EVENTS } from '../data/barovia-map.js';
 
 export function printStandees(){
   const list = standeeList(state?.tokens, ui.floor);
@@ -140,5 +142,12 @@ export function printPrimer(){
 export function printTrackers(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the trackers.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Gaze and the clocks</title><style>${TRACKER_CSS}</style></head><body>${trackerPage({ gaze:state.dread, clocks:state.campaign?.clocks || {}, levels:DREAD, list:CLOCKS })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Every road event as a playing card, nine to a page, with a page of backs (engine/road-deck.js).
+export function printRoadDeck(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the road deck.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The road deck</title><style>${ROAD_DECK_CSS}</style></head><body>${roadDeckPage(ROAD_EVENTS, BEST)}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
