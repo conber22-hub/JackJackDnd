@@ -24,6 +24,7 @@ import { tablesPrintPage, TABLES_PRINT_CSS } from '../engine/tables-print.js';
 import { trapCardsPage, TRAPCARD_CSS } from '../engine/trap-cards.js';
 import { handoutPick, handoutPackPage, HANDOUT_PACK_CSS } from '../engine/handout-pack.js';
 import { bondCardsPage, BONDCARD_CSS } from '../engine/bond-cards.js';
+import { cribCardsPage, CRIB_CSS } from '../engine/crib-cards.js';
 import { bondRows } from '../engine/bonds.js';
 import { TRAP_KINDS } from '../data/rooms.js';
 import { THEMES } from '../data/themes.js';
@@ -189,5 +190,12 @@ export function printBondCards(filled = false){
   const pcs = (state.tokens || []).filter(t => t.kind === 'pc').map(t => t.name);
   const body = filled ? bondCardsPage({ rows:bondRows(pcs, state.campaign?.bonds || {}) }) : bondCardsPage({ blanks:pcs.length || 4 });
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Before the mist</title><style>${BONDCARD_CSS}</style></head><body>${body}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Four crib cards for the players, a turn on the front and the conditions with their seals on the back (engine/crib-cards.js).
+export function printCribCards(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the crib cards.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Crib cards</title><style>${CRIB_CSS}</style></head><body>${cribCardsPage()}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

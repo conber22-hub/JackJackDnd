@@ -30,6 +30,7 @@ export const PRINT_SHELF = [
     { act:'printFortune', label:'The fortune', about:'Five fold-over cards and slips with what each one said', paper:'2 pages', home:'Night tab' },
   ] },
   { g:'In the players\' hands', items:[
+    { act:'printCrib', label:'Crib cards', about:'A turn in a fight and the rules they meet on the front, every condition with its seal on the back', paper:'1 sheet, both sides, for four', home:'Tokens tab' },
     { act:'printSpells', label:'Spell cards', about:'Every spell a hero has, with their save DC and attack', paper:'4 to a page', home:'Tokens tab' },
     { act:'printItems', label:'Treasure cards', about:'Every magic item the party carries, painted, with charge bubbles', paper:'4 to a page', home:'Tokens tab' },
     { act:'printHandouts', k:'sofar', label:'Handouts so far', about:'Every handout up to the session they are on, one to a landscape page with nothing of yours on it', paper:'1 page each', home:'Story tab' },
