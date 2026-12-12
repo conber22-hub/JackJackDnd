@@ -44,6 +44,7 @@ import { NPC_KINDS } from '../data/looks.js';
 import { mapStatus, away, library } from '../game/maps.js';
 import { sessionKey } from '../game/campaign.js';
 import { armsReport } from '../engine/arms.js';
+import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
 import { libraryList, KIND_LABEL } from '../engine/maps.js';
 import { nightState, screenCount, screenLink, partyRoom, introducible, realDice } from '../game/night.js';
 import { cardHTML } from './cards.js';
@@ -552,6 +553,7 @@ function storyTab(){
     <div class="trait"><b>Clocks (suggested).</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'} ${Object.keys(s.tick || {}).length ? `<button class="btn small" data-act="sessTicks" data-k="${s.n}">Apply</button>` : ''}</div>
     <div class="trait"><b>End on.</b> ${esc(s.ending)} <button class="btn small" data-act="readEnd" data-k="${s.n}">📜 Read</button></div>
     <div class="trait"><b>Level.</b> ${esc(s.levelUp)}</div>
+    ${bondsDesk(C, s.n)}
     <textarea class="txt" placeholder="Session notes — what changed, who saw them, what the Count now knows…" data-edit="sessNotes" data-k="${s.n}">${esc(C.notes[s.n] || '')}</textarea>
     <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button></div>
     <h3>The Dark Lord desk</h3>
@@ -576,6 +578,22 @@ function storyTab(){
       <div class="trait"><b>Want</b> ${esc(c.want)}</div><div class="trait"><b>Fear</b> ${esc(c.fear)}</div><div class="trait"><b>Lever</b> ${esc(c.lever)}</div><div class="muted">${esc(c.line)} — ${esc(c.die)}</div></details>`).join('')}
     <h4>Pillars</h4>${CAMPAIGN.pillars.map(p => `<div class="trait">• ${esc(p)}</div>`).join('')}`;
   return h;
+}
+
+// Session 0's bonds, written down round the table and kept for the payoffs (session 11 serves each smell of home)
+function bondsDesk(C, n){
+  const pcs = state.tokens.filter(t => t.kind === 'pc').map(t => t.name), B = C.bonds || {};
+  const rows = bondRows(pcs, B), wrote = rows.some(r => BOND_FIELDS.some(f => r[f.id]));
+  if (n === 11){
+    const courses = dinnerCourses(pcs, B);
+    return `<div class="card"><div class="hd"><span class="nm">🍷 Under the silver covers</span></div>${courses.length
+      ? courses.map(c => `<div class="trait"><b>${esc(c.name)}.</b> ${esc(c.home)}</div>`).join('')
+      : '<div class="muted">No smells of home written down. Ask each player now, quietly, before the first cover comes up.</div>'}</div>`;
+  }
+  if (n !== 0 && !wrote) return '';
+  if (!rows.length) return `<div class="muted">🤝 Bonds: put the heroes on the table and their rows appear here to fill in.</div>`;
+  return `<details class="card" ${n === 0 ? 'open' : ''}><summary><b>🤝 Bonds from Session 0</b> <span class="muted">kept for later sessions</span></summary>
+    ${rows.map(r => `<div class="trait"><b>${esc(r.name)}</b>${BOND_FIELDS.map(f => `<div class="row"><label style="width:120px" title="${esc(f.hint)}">${esc(f.label)}</label><input class="txt" style="flex:1" placeholder="${esc(f.hint)}" value="${esc(r[f.id])}" data-edit="bond" data-k="${esc(r.name)}" data-f="${f.id}"></div>`).join('')}</div>`).join('')}</details>`;
 }
 
 // Arc II (sessions 11–19): the arms against the Undertow, ticked off as the party wins them

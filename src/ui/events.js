@@ -522,6 +522,7 @@ document.addEventListener('change', e => {
   }
   else if (kind === 'beat'){ markBeat(+el.dataset.k, el.dataset.id, el.checked); }
   else if (kind === 'arm'){ markArm(el.dataset.k, el.checked); renderPanel(); }
+  else if (kind === 'bond'){ const B = (state.campaign.bonds ||= {}), n = el.dataset.k; (B[n] ||= {})[el.dataset.f] = el.value; changed(); }
   else if (kind === 'sessNotes'){ state.campaign.notes[el.dataset.k] = el.value; changed(); }
   else if (kind === 'camp'){ if (el.dataset.f === 'weather') handWeather(el.value); else state.campaign[el.dataset.f] = el.value; changed(); renderPanel(); }
   else if (kind === 'fortune'){ state.campaign.fortune[el.dataset.k] = el.value; changed(); }
