@@ -16,7 +16,8 @@ import { syncTokens } from '../render/minis.js';
 import { buildFloor } from '../render/floors.js';
 import { showCard, toast } from '../ui/hud.js';
 import { changed } from './session.js';
-import { introduceAs } from './night.js';
+import { introduceCourt } from './night.js';
+import { courtFields } from '../engine/court-portrait.js';
 import { refreshFolk } from './folk.js';
 
 export function court(){
@@ -130,7 +131,7 @@ export function markHaunts(placeId){
 // The DM springs an event that is one of the court: it and its followers step out.
 export function springNemesis(L, e){
   const placed = placeNemesis(e.nem, L, { x:e.x, y:e.y });
-  if (placed.length) showCard({ kind:'seep', title:title(member(e.nem)), flair:tauntFor(member(e.nem)), lines:[`${RANKS[member(e.nem).rank].n} of the Count's court, with ${placed.length - 1} of its own.`] });
+  if (placed.length) showCard({ kind:'seep', nem:courtFields(member(e.nem)), title:title(member(e.nem)), flair:tauntFor(member(e.nem)), lines:[`${RANKS[member(e.nem).rank].n} of the Count's court, with ${placed.length - 1} of its own.`] });
   return placed;
 }
 export { title, tauntFor, statsFor };
@@ -138,8 +139,7 @@ export { title, tauntFor, statsFor };
 // On the TV: its face (the base creature's), its name, and what it says to them now.
 export function introduceNemesis(id){
   const m = member(id); if (!m) return;
-  const t = makeMonster(KINDS[m.kind].base, ui.floor, 0, 0); t.name = title(m); t.id = `nem-${m.id}`;
-  introduceAs(t, `“${tauntFor(m)}”`);
+  introduceCourt(courtFields(m), title(m), `“${tauntFor(m)}”`);   // their own painted face, rank on the frame
   m.met = true; changed();
 }
 /* Let him be seen: a tall figure at the edge of the trees (or of the light), on every screen, for a few seconds.

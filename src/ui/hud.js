@@ -31,6 +31,7 @@ import { posterForNumber, placePoster } from '../engine/poster.js';
 import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { folkFaceSVG } from '../engine/folk-face.js';
+import { courtPortraitSVG } from '../engine/court-portrait.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
 import { relicCardSVG } from '../engine/relic-art.js';
@@ -109,7 +110,7 @@ export function cardPoster(c, w = 960){
 /* A small picture for a card kept in the Chronicle: its poster, or its face, or its sigil. */
 export function cardThumb(c, w = 360){
   if (!c || typeof c !== 'object') return '';
-  try { return cardPoster(c, w) || (c.face ? portraitSVG(String(c.face), { w:Math.round(w / 3) }) : '') || (c.folk ? folkFaceSVG(c.folk, { w:Math.round(w / 3) }) : '') || (c.sigil ? sigilSVG(c.sigil, { w:Math.round(w / 3) }) : ''); } catch { return ''; }
+  try { return cardPoster(c, w) || (c.face ? portraitSVG(String(c.face), { w:Math.round(w / 3) }) : '') || (c.folk ? folkFaceSVG(c.folk, { w:Math.round(w / 3) }) : '') || (c.nem ? courtPortraitSVG(c.nem, { w:Math.round(w / 3) }) : '') || (c.sigil ? sigilSVG(c.sigil, { w:Math.round(w / 3) }) : ''); } catch { return ''; }
 }
 function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
@@ -118,7 +119,7 @@ function renderCard(c, share, calm){
   // 👹 a creature's plate, 💰 what was found on a candle-lit table, 👁 the Count's eye open as wide as his Gaze
   const poster = cardPoster(c, 960);
   if (poster) el.classList.add('has-poster');
-  const face = poster ? '' : c.face ? portraitSVG(String(c.face), { w:320 }) : c.folk ? folkFaceSVG(c.folk, { w:280 }) : '';   // 🎭 a face of the campaign, painted here from its id
+  const face = poster ? '' : c.face ? portraitSVG(String(c.face), { w:320 }) : c.folk ? folkFaceSVG(c.folk, { w:280 }) : c.nem ? courtPortraitSVG(c.nem, { w:280 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');
   const sigil = !poster && !face && c.sigil ? sigilSVG(c.sigil, { w:150 }) : '';   // ✨ a spell's sigil, glowing in its colour
   if (sigil) el.classList.add('has-sigil');

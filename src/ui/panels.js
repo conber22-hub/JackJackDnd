@@ -38,6 +38,7 @@ import { myHero } from '../game/heroes.js';
 import { PROPS, PROP_CATS, HOUSES, GROUNDS, CROPS } from '../data/props.js';
 import { RANKS, KINDS, STRENGTHS, WEAKNESSES } from '../data/court.js';
 import { court, title as courtTitle } from '../game/court.js';
+import { courtBadgeSVG, courtFields } from '../engine/court-portrait.js';
 import { SHARE_KINDS, shareOf } from '../game/outbox.js';
 import { valleyTab, placesForSession, playerMapTab } from './valley.js';
 import { modelInfo } from '../render/models.js';
@@ -345,7 +346,7 @@ function courtPanel(){
     h += `<h4>${esc(RANKS[rank].n)}${list.length > 1 ? 's' : ''}</h4>`;
     for (const m of list){
       const K = KINDS[m.kind];
-      h += `<div class="card ${m.returning ? 'dim' : ''}"><div class="hd"><b>${esc(courtTitle(m))}</b>${m.returning ? ' <span class="muted">— in the mist, coming back</span>' : ''}${onMap.has(m.id) ? ' <span class="muted">— on the map</span>' : ''}</div>
+      h += `<div class="card ${m.returning ? 'dim' : ''}"><div class="hd"><span class="folk-badge">${courtBadgeSVG(courtFields(m))}</span> <b>${esc(courtTitle(m))}</b>${m.returning ? ' <span class="muted">— in the mist, coming back</span>' : ''}${onMap.has(m.id) ? ' <span class="muted">— on the map</span>' : ''}</div>
         <div class="muted">${esc(K.n)} · haunts ${esc(m.haunt)}${m.hunting ? ' · <b>hunting the party</b>' : ''}${m.grudge ? ` · hates <b>${esc(m.grudge.hero)}</b>` : ''}${m.deaths ? ` · died ${m.deaths}×` : ''}</div>
         <div class="row" style="flex-wrap:wrap;gap:4px">${m.strengths.map(k => chip(STRENGTHS[k]?.n || k)).join('')}${m.weaknesses.map(k => chip('Weak: ' + (WEAKNESSES[k]?.n || k), 'bad')).join('')}${m.scars.map(s => chip('Scar: ' + s.text, 'dim')).join('')}</div>
         ${m.history.length ? `<div class="muted" style="font-size:12px">${m.history.slice(-3).map(esc).join('<br>')}</div>` : ''}
@@ -353,7 +354,7 @@ function courtPanel(){
     }
   }
   const fallen = c.members.filter(m => !m.alive && !m.returning);
-  if (fallen.length) h += `<div class="muted">Gone for good: ${fallen.map(m => esc(courtTitle(m))).join(' · ')}</div>`;
+  if (fallen.length) h += `<div class="muted">Gone for good: ${fallen.map(m => `<span class="folk-badge small">${courtBadgeSVG(courtFields(m))}</span> ${esc(courtTitle(m))}`).join(' · ')}</div>`;
   if (c.news.length) h += `<h4>News of the court</h4><div class="log">${c.news.slice(-8).reverse().map(n => `<div>${n.rumour ? '🗣 ' : '🤫 '}${esc(n.text)}</div>`).join('')}</div>
     <div class="muted">🗣 the taverns are talking about it · 🤫 only you know</div>`;
   return h;

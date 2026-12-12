@@ -1,10 +1,10 @@
 /* The few small fields a card's picture is drawn from (a session number, a place id and its mood, a creature,
-   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, a sigil).
+   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a sigil).
    The Chronicle keeps these with each card it records, so the record is illustrated, and each device paints the
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'sigil'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'sigil'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
@@ -18,6 +18,10 @@ export function artFields(c){
   if (c.folk && typeof c.folk === 'object' && isId(c.folk.r)){   // one of the valley's folk: role, name, who
     const n = typeof c.folk.n === 'string' && c.folk.n.length <= 60 ? c.folk.n : '', s = isId(String(c.folk.s ?? '')) ? c.folk.s : '';
     out.folk = { r:c.folk.r, n, s };
+  }
+  if (c.nem && typeof c.nem === 'object' && isId(c.nem.k)){   // one of the Count's court: kind, rank, name, epithet, who, scars, state
+    const str = v => typeof v === 'string' && v.length <= 60 ? v : '';
+    out.nem = { k:c.nem.k, r:Math.max(1, Math.min(4, c.nem.r | 0)), n:str(c.nem.n), e:str(c.nem.e), s:isId(String(c.nem.s ?? '')) ? c.nem.s : '', sc:Math.max(0, Math.min(9, c.nem.sc | 0)), st:['returning', 'dead'].includes(c.nem.st) ? c.nem.st : '' };
   }
   if (isId(c.sigil)) out.sigil = c.sigil;
   return Object.keys(out).filter(k => k !== 'seed' && k !== 'mood').length ? out : null;

@@ -72,6 +72,13 @@ export function introduceFace(id, name, line = ''){
 }
 /* 👹 a horror revealed: its painted plate big on the TV and as a card on the players' phones. Only the few fields
    the plate is drawn from travel (no challenge rating: that is the DM's), so the DM's own and imported creatures work too. */
+// 👑 one of the Count's court steps in: their painted portrait (engine/court-portrait.js) big on the TV, and a card on the phones
+export function introduceCourt(nem, name, line = ''){
+  over({ t:'intro', name, line:String(line || '').trim(), nem });
+  const c = { kind:'seep', title:name, flair:String(line || ''), nem };
+  showCard(c, false);
+  toPlayers({ t:'card', c }, 'dm');
+}
 export const plateOf = b => b && { id:b.id, name:b.name, shape:b.shape, color:b.color, eye:b.eye, fam:b.fam, size:b.size };
 export function revealCreature(b, line = ''){
   const cr = plateOf(b); if (!cr) return;
