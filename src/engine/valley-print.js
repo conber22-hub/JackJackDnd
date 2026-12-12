@@ -44,8 +44,52 @@ const peak = (x, y, s, r) => {
 };
 const tree = (x, y) => `<path d="M${f(x)} ${f(y - 1.1)} l.75 1.5 h-1.5 z M${f(x)} ${f(y + .4)} v.45" fill="${PAPER}" stroke="${INK}" stroke-width=".12" stroke-linejoin="round"/>`;
 
-// The map as one SVG in the 100 by 64 valley the app uses. { visited, at, player }
-export function valleyPosterSVG({ visited = [], at, player = false, title = 'The Valley of Barovia' } = {}){
+/* THE ROAD SO FAR — the party's own way across the valley, day by day (game/overworld.js keeps where each day ended in
+   valley.days). Days the same place ran on fold into one stop. Before the valley kept days, the order places were first
+   reached stands in, with no day numbers. */
+export function journeyRoute(days, visited = []){
+  const known = id => VALLEY_PLACES.some(p => p.id === id), out = [];
+  const list = Object.entries(days && typeof days === 'object' ? days : {}).map(([d, id]) => ({ day:+d, id:String(id) }))
+    .filter(e => Number.isInteger(e.day) && e.day > 0 && known(e.id)).sort((a, b) => a.day - b.day);
+  if (list.length >= 2){ for (const e of list) if (out.at(-1)?.id !== e.id) out.push(e); return out; }
+  for (const id of visited || []) if (known(id) && out.at(-1)?.id !== id) out.push({ day:null, id });
+  return out;
+}
+
+// The line under the title: how long they have been in the valley.
+export const roadSub = V => { const d = Math.max(1, +V?.day || 1); return `${d} day${d === 1 ? '' : 's'} in the valley, and counting`; };
+
+// The route in red ink over the map: a dashed line from stop to stop, bowed a little so a road walked twice shows
+// twice, small boot prints at the middle of each stretch, and each stop's day in a wax dot.
+export function routeOverlay(route){
+  if (!Array.isArray(route) || route.length < 2) return '';
+  const RED = '#8a1418', parts = [];
+  route.forEach((e, i) => {
+    if (!i) return;
+    const a = byId(route[i - 1].id), b = byId(e.id); if (!a || !b) return;
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, bend = (i % 2 ? 1 : -1) * Math.min(3, L * .18);
+    const cx = (a.x + b.x) / 2 - dy / L * bend, cy = (a.y + b.y) / 2 + dx / L * bend;
+    parts.push(`<path d="M${f(a.x)} ${f(a.y)} Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="${RED}" stroke-width=".45" stroke-dasharray="1.1 .6" stroke-linecap="round" opacity=".9"/>`);
+    // boot prints near the bend, pointing the way they went
+    const mx = (a.x + 2 * cx + b.x) / 4, my = (a.y + 2 * cy + b.y) / 4, ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    parts.push(`<g transform="translate(${f(mx)} ${f(my)}) rotate(${f(ang + 90)})" fill="${RED}" opacity=".8"><ellipse cx="-.35" cy=".2" rx=".22" ry=".42"/><ellipse cx=".35" cy="-.45" rx=".22" ry=".42"/></g>`);
+  });
+  // one dot a place: a place come back to carries all its days ("8, 11") in a longer seal
+  const stops = new Map();
+  for (const e of route){ if (!stops.has(e.id)) stops.set(e.id, []); if (e.day != null) stops.get(e.id).push(e.day); }
+  const lastId = route.at(-1).id;
+  for (const [id, ds] of stops){
+    const p = byId(id); if (!p) continue;
+    const txt = ds.slice(-3).join(', '), fs = 1.1, half = ds.length > 1 ? Math.max(1.1, txt.length * fs * .3 + .4) : (id === lastId ? 1.35 : 1.1);
+    const r = id === lastId ? 1.35 : 1.1;
+    parts.push(`<g transform="translate(${f(p.x + 2.3 + (half - r))} ${f(p.y - 2.3)})"><rect x="${f(-half)}" y="${f(-r)}" width="${f(half * 2)}" height="${f(r * 2)}" rx="${f(r)}" fill="${RED}" stroke="#5a0a0c" stroke-width=".15"/>`
+      + (ds.length ? `<text y=".42" text-anchor="middle" font-size="${f(ds.some(d => d > 99) ? .85 : fs)}" font-family="Georgia,serif" font-weight="bold" fill="#f4e4c8">${txt}</text>` : `<circle r=".35" fill="#f4e4c8"/>`) + `</g>`);
+  }
+  return `<g class="route">${parts.join('')}</g>`;
+}
+
+// The map as one SVG in the 100 by 64 valley the app uses. { visited, at, player, route }
+export function valleyPosterSVG({ visited = [], at, player = false, title = 'The Valley of Barovia', route = null, sub = '' } = {}){
   const { places, known } = shownPlaces(visited, player);
   const r = rng(1771);
   const parts = [];
@@ -95,10 +139,11 @@ export function valleyPosterSVG({ visited = [], at, player = false, title = 'The
   parts.push(`<g transform="translate(15 49.5)"><path d="M-12 -3.6 H12 Q13.6 -3.6 13.6 -2 V2 Q13.6 3.6 12 3.6 H-12 Q-13.6 3.6 -13.6 2 V-2 Q-13.6 -3.6 -12 -3.6 Z" fill="${PAPER}" stroke="${INK}" stroke-width=".3"/>`
     + `<path d="M-12.6 -2.9 H12.6 V2.9 H-12.6 Z" fill="none" stroke="${INK}" stroke-width=".1"/>`
     + `<text y="-.2" text-anchor="middle" font-size="2.3" font-family="Georgia,serif" font-weight="bold" fill="${INK}">${esc(title)}</text>`
-    + `<text y="2.1" text-anchor="middle" font-size="1.15" font-family="Georgia,serif" font-style="italic" fill="${INK}">${player ? 'as far as we have walked it' : 'drawn for the one who keeps the dark'}</text></g>`);
+    + `<text y="2.1" text-anchor="middle" font-size="1.15" font-family="Georgia,serif" font-style="italic" fill="${INK}">${sub ? esc(sub) : player ? 'as far as we have walked it' : 'drawn for the one who keeps the dark'}</text></g>`);
   // a key to the roads
   parts.push(`<g transform="translate(73 59.5)" font-family="Georgia,serif" font-size="1.2" fill="${INK}"><path d="M0 0 h4" stroke="${INK}" stroke-width=".42"/><text x="4.6" y=".4">road</text>`
     + `<path d="M9 0 h4" stroke="${INK}" stroke-width=".3" stroke-dasharray=".9 .55"/><text x="13.6" y=".4">path</text><path d="M18 0 h4" stroke="${INK}" stroke-width=".3" stroke-dasharray=".18 .5" stroke-linecap="round"/><text x="22.6" y=".4">trail</text></g>`);
+  if (route) parts.push(routeOverlay(route));
   parts.push(`<rect width="${W}" height="${H}" fill="url(#vpMist)"/><rect x=".6" y=".6" width="${W - 1.2}" height="${H - 1.2}" fill="none" stroke="${INK}" stroke-width=".35"/><rect x="1.3" y="1.3" width="${W - 2.6}" height="${H - 2.6}" fill="none" stroke="${INK}" stroke-width=".12"/>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="1000" height="640" role="img" aria-label="${esc(title)}">${parts.join('')}</svg>`;
 }

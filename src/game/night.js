@@ -5,6 +5,7 @@
 import { safetyMessage, safetyTally } from '../engine/safety-tools.js';
 import { breakMessage } from '../engine/break-art.js';
 import { nextTimeMessage } from '../engine/next-time.js';
+import { journeyRoute } from '../engine/valley-print.js';
 import { SESSIONS } from '../data/campaign.js';
 import { BEST } from '../data/bestiary.js';
 import { state, ui, tokById, log } from '../engine/state.js';
@@ -76,6 +77,12 @@ export function showNextTime(cur, when = ''){
   const m = nextTimeMessage(SESSIONS, cur, when, state.dread || 1);
   if (!m){ toast('This is the last session in the book.'); return; }
   over(m);
+}
+// 🧭 the road so far: the party's way across the valley, day by day, in red ink on the players' map (engine/valley-print.js)
+export function showRoad(){
+  const V = state.campaign?.valley, route = journeyRoute(V?.days, V?.visited);
+  if (route.length < 2){ toast('The party has only been one place so far: no road to draw yet.'); return; }
+  over({ t:'road', visited:[...(V.visited || [])], at:V.at, route, day:V.day || 1 });
 }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.

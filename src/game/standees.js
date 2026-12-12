@@ -2,6 +2,7 @@
 // (engine/standee-art.js draws them; this opens the print window). The DM's own Tokens tab button.
 import { SAFETY_CSS, safetyPage, safetyTally } from '../engine/safety-tools.js';
 import { INVITE_CSS, invitePage } from '../engine/invite-print.js';
+import { journeyRoute, roadSub } from '../engine/valley-print.js';
 import { nextSession } from '../engine/next-time.js';
 import { state, ui, whimTable, shiftTable } from '../engine/state.js';
 import { toast } from '../ui/hud.js';
@@ -141,11 +142,13 @@ export function printFaceCards(mode = 'dm', id){
 
 // The valley as an ink map on parchment (engine/valley-print.js): the DM's copy with every place, or the players'
 // copy with only where they have walked; one landscape page and then the same map across four pages as a poster.
-export function printValleyMap(player = false){
+export function printValleyMap(player = false, withRoute = false){
   const V = valley();
+  const route = withRoute ? journeyRoute(V?.days, V?.visited) : null;
+  if (withRoute && route.length < 2){ toast('The party has only been one place so far: no road to draw yet.'); return; }
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the map.'); return; }
-  const title = player ? 'The valley, as far as we have walked it' : 'The Valley of Barovia';
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${VALLEY_PRINT_CSS}</style></head><body>${valleyPrintPage({ visited:V?.visited || [], at:V?.at, player }, { poster:true })}</body></html>`);
+  const title = withRoute ? 'The road so far' : player ? 'The valley, as far as we have walked it' : 'The Valley of Barovia';
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${VALLEY_PRINT_CSS}</style></head><body>${valleyPrintPage({ visited:V?.visited || [], at:V?.at, player, ...(route ? { route, title, sub:roadSub(V) } : {}) }, { poster:true })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
 
