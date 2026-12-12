@@ -90,7 +90,7 @@ function renderCard(c, share, calm){
   // a picture over the card, drawn here from a few fields: 🎬 a session's title card, 🏞 a place in the valley,
   // 👹 a creature's plate, 💰 what was found on a candle-lit table, 👁 the Count's eye open as wide as his Gaze
   const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 })
-    : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540 })
+    : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540, mood:String(c.mood || '') })
     : c.creature ? creatureSVG(c.creature, { w:960 })
     : c.find?.length ? findSVG(c.find, { w:960 })
     : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 })

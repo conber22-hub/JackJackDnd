@@ -1,3 +1,4 @@
+import { moodLayer, MOODS } from './place-mood.js';
 /* POSTER MOMENTS — a painted title card for a session, drawn entirely in code as an SVG string (no DOM, no files).
    Layered ridgelines, a moon and its halo, banks of mist, the place's own silhouette (the castle on its crag, the
    tower on its tarn, the hall with its beacon, the hill and its tree…), film grain and a frame, after the old
@@ -229,7 +230,7 @@ const LANDMARK = { castle, tower, beacon:hall, abbey, winery, marsh, hill:hillTr
 const UNDER = new Set(['depths', 'cellar', 'warrens']);   // below ground: no sky, a shaft of light from above
 
 /* The poster. scene: a PALETTES key; title, sub (a line under it), kicker (small, above: "Session 11"); w×h in px. */
-export function posterSVG({ scene = 'village', title = '', sub = '', kicker = '', seed = 1, w = 1600, h = 900, bare = false } = {}){
+export function posterSVG({ scene = 'village', title = '', sub = '', kicker = '', seed = 1, w = 1600, h = 900, bare = false, mood = '' } = {}){
   const id = `p${hash(`${scene}${seed}${title}${w}x${h}`) % 1e6}`, P = { ...(PALETTES[scene] || PALETTES.village), id }, r = rng(hash(`${scene}|${seed}`)), W = w, H = h;
   const gy = H * (UNDER.has(scene) ? .62 : .66);   // the ground line the landmark stands on
   const under = UNDER.has(scene);   // below the lake: no sky, a shaft of light from the hole above
@@ -270,6 +271,7 @@ ${far}
 ${water}
 ${lm}
 ${mistFront}
+${mood ? moodLayer(mood, W, H, seed, id) : ''}
 <rect width="${W}" height="${H}" fill="url(#${id}v)"/>
 <rect width="${W}" height="${H}" filter="url(#${id}g)" opacity=".14" style="mix-blend-mode:overlay"/>
 ${bare ? '' : `<rect y="${f(H * .66)}" width="${W}" height="${f(H * .34)}" fill="url(#${id}f)"/>
@@ -304,7 +306,8 @@ const PLACE_SCENE = { mists:'mists', gates:'gates', village:'village', crossroad
   town:'town', lake:'lake', ruin:'beacon', swamp:'marsh', vineyard:'winery', hill:'hill', tower:'tower' };
 const PLACE_BY_ID = { krezk:'abbey', argyn:'beacon' };
 export const sceneForPlace = place => PLACE_BY_ID[place?.id] || PLACE_SCENE[place?.kind] || 'village';
-export function placePoster(place, { w = 1600, h = 900, kicker = 'The valley of Barovia', sub = '' } = {}){
+// mood: the place's mood from the campaign (engine/place-mood.js), painted over the vista
+export function placePoster(place, { w = 1600, h = 900, kicker = 'The valley of Barovia', sub = '', mood = '' } = {}){
   if (!place) return '';
-  return posterSVG({ scene:sceneForPlace(place), title:String(place.name || '').replace(/^The /, ''), sub, kicker, seed:hash(place.id) % 997 + 3, w, h });
+  return posterSVG({ scene:sceneForPlace(place), title:String(place.name || '').replace(/^The /, ''), sub, kicker, seed:hash(place.id) % 997 + 3, w, h, mood:MOODS.includes(mood) ? mood : '' });
 }

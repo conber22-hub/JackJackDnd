@@ -1,4 +1,5 @@
 /* THE VALLEY TAB — the map of Barovia (SVG), the chosen place, the way there, and the journey in progress. */
+import { placeMood } from '../engine/place-mood.js';
 import { state, ui } from '../engine/state.js';
 import { esc, mulberry32 } from '../util/core.js';
 import { VALLEY_PLACES, VALLEY_ROADS, WAY_HOURS, timeOfDay } from '../data/barovia-map.js';
@@ -111,7 +112,7 @@ export function valleyTab(){
     <div class="muted">${V.journey ? `On the road to <b>${esc(placeById(V.journey.to).name)}</b>.` : `The party is at <b>${esc(here.name)}</b>.`} ${V.visited.length} of ${VALLEY_PLACES.length} places seen · ${V.journeys} journey${V.journeys === 1 ? '' : 's'}.</div>
     <div class="trait">🕯 <b>${esc(clockText())}</b>${V.weather ? ` · ${esc(V.weather)}` : ''}</div>
     ${ui.atlas3d ? '<div id="atlasBox"></div>' : mapSVG(V, sel, onRoute)}
-    <div class="card sel"><div class="poster-thumb" data-act="placeTv" data-k="${p.id}" title="Show this place on the TV">${placePoster(p, { w:640, h:360 })}</div><div class="hd"><span class="nm">${GLYPH[p.kind] || ''} ${esc(p.name)}</span>${V.visited.includes(p.id) ? '' : '<span class="muted">not yet seen</span>'}</div>
+    <div class="card sel"><div class="poster-thumb" data-act="placeTv" data-k="${p.id}" title="Show this place on the TV">${placePoster(p, { w:640, h:360, mood:placeMood(p, state.campaign) })}</div><div class="hd"><span class="nm">${GLYPH[p.kind] || ''} ${esc(p.name)}</span>${V.visited.includes(p.id) ? '' : '<span class="muted">not yet seen</span>'}</div>
       <div class="look">${esc(p.blurb)}</div>
       <div class="row"><button class="btn small" data-act="placeTv" data-k="${p.id}">🏞 Show on the TV</button></div>
       ${p.sessions.length ? `<div class="trait"><b>Sessions here.</b> ${p.sessions.map(n => `<span class="chip" data-act="session" data-k="${n}">${n}</span>`).join('')}</div>` : ''}

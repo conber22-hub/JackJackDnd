@@ -3,6 +3,7 @@
    place's own map. Kept in state.campaign.valley, so it travels with the campaign from delve to delve. */
 import { achieve } from './record.js';
 import { state, ui, makeMonster, log } from '../engine/state.js';
+import { placeMood } from '../engine/place-mood.js';
 import { freeTilesNear } from '../engine/grid.js';
 import { walk } from '../engine/tiles.js';
 import { planJourney, placeById, rollEvents } from '../engine/overland.js';
@@ -68,7 +69,7 @@ export function arrive({ quiet = false } = {}){   // (quiet: the Wanderer slides
   V.at = p.id; V.arrivals = (V.arrivals || 0) + 1; if (!V.visited.includes(p.id)) V.visited.push(p.id); V.journey = null;   // (arrivals: a visit's count, for what comes once a visit: the Dutch Oven's cure)
   achieve({ t:'arrive', place:p.id, day:V.day || 0 });   // 🏆 (the Wanderer's run only: game/record.js)
   ui.valleySel = p.id;
-  if (!quiet) showCard({ kind:'', title:p.name, sub:clockText(), flair:p.blurb, place:p.id, lines:V.hour >= 21 || V.hour < 5 ? ['<span class="muted">They arrive after dark. Doors stay shut; something is always awake.</span>'] : [] });
+  if (!quiet) showCard({ kind:'', title:p.name, sub:clockText(), flair:p.blurb, place:p.id, mood:placeMood(p, state.campaign), lines:V.hour >= 21 || V.hour < 5 ? ['<span class="muted">They arrive after dark. Doors stay shut; something is always awake.</span>'] : [] });
   log(`🧭 The party reaches ${p.name} (${clockText()}).`);
   changed(); renderPanel();
 }

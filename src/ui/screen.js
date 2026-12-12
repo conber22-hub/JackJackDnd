@@ -146,7 +146,7 @@ export function screenMsg(m){
       show(`<div class="sc-creature">${creatureSVG(m.cr, { w:1440 })}${m.line ? `<p>${esc(m.line)}</p>` : ''}</div>`);
       return true;
     case 'poster': {   // 🎬 a session's title card (drawn here from its number)
-      const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : m.place ? placePoster(placeById(m.place), { w:1920, h:1080 }) : '';
+      const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : m.place ? placePoster(placeById(m.place), { w:1920, h:1080, mood:String(m.mood || '') }) : '';
       if (!svg){ over.classList.add('hidden'); return true; }
       show(`<div class="sc-poster">${svg}</div>`);
       return true; }

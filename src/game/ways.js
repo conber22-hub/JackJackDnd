@@ -9,6 +9,7 @@
      · each crossing: the screen fogs over and clears (ui/passage.js), the name of where they are slides in, a sound.
    Pure decisions in engine/ways.js; this does them with the app's own actions. */
 import { state } from '../engine/state.js';
+import { placeMood } from '../engine/place-mood.js';
 import { placeWays, inFrom, frontDoor, doorWalkedInto, outOfDoorway, offTheEdge, signLines } from '../engine/ways.js';
 import { arrivalSpots, isTraveller } from '../engine/maps.js';
 import { walk } from '../engine/tiles.js';
@@ -106,7 +107,7 @@ export function arriveThere(){
     arrive({ quiet:true }); enterPlace(to); W().quiet = 0; freshRun();
     placeCompanions(); enterView(); inAtWay(came); questEvent({ k:'arrive', place:to }); changed(); saveNow();
     // 🏞 the first time they come somewhere, the place itself, painted (the banner then carries only the name and the hour)
-    if (first && placeById(to)) showCard({ kind:'', title:placeById(to).name, flair:placeById(to).blurb || '', place:to }, false);
+    if (first && placeById(to)) showCard({ kind:'', title:placeById(to).name, flair:placeById(to).blurb || '', place:to, mood:placeMood(placeById(to), state.campaign) }, false);
     return bannerHere('');
   });
 }
