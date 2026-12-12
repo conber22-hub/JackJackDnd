@@ -14,6 +14,7 @@ import { setMode } from './input.js';
 import { renderPanel } from './panels.js';
 import { roleName } from '../game/folk.js';
 import { sendEstate } from './estate.js';
+import { estateSceneSVG, hashName } from '../engine/estate-art.js';
 
 const GROUPS = { 'Walls and ways':['palisade', 'stone-wall', 'gate', 'watchtower', 'ditch', 'salt-line'], 'Shelter':['bedroll-ring', 'tent', 'cottage', 'hall', 'bunkhouse', 'stable', 'wagon-shed', 'storehouse'],
   'Inside a building':['kitchen', 'cellar', 'forge', 'carpenter', 'alchemist', 'library'], 'Grounds':['shrine', 'garden', 'well'] };
@@ -37,6 +38,8 @@ export function holdingsHTML(){
     ${raid ? `<div class="card" style="border-color:var(--blood)"><b>⚔ ${esc(raid.name)} comes for ${esc(h.name)}</b> <span class="muted">(strength ${h.raid.power})</span>
       <div class="row"><button class="btn small primary" data-hd="raid" data-k="meet">Meet it (${defendersAt(h)} defender${defendersAt(h) === 1 ? '' : 's'} here)</button><button class="btn small" data-hd="raid" data-k="fall">Nobody's there</button></div></div>` : ''}
     <div class="stat">🛡 Defence ${s.defence} · ✦ Ward ${s.ward} · 🛏 ${s.beds} bed${tall(s.beds)} · 📦 ${s.storage} lb · ☺ Comfort ${s.comfort} · ${s.income} gp in, ${s.upkeep} gp upkeep a week${s.workshops.length ? ` · 🔨 ${s.workshops.join(', ')}` : ''}</div>
+    <div class="estate-art">${estateSceneSVG({ kind:h.kind, built:h.modules.filter(p => p.built && p.hp > 0).map(p => p.module), building:[...h.modules.filter(p => !p.built).map(p => p.module), ...h.projects.map(p => p.module)],
+      crew:(h.hired || []).length, wagons:(state.campaign?.transport || []).length, raid:!!raid, seed:hashName(h.name) }, { w:340 })}</div>
     <h4>Build</h4>
     ${Object.entries(GROUPS).map(([g, ids]) => `<div class="muted" style="margin-top:4px">${g}</div><div class="propgrid">${ids.map(id => MOD[id]).filter(m => m && m.kinds.includes(h.kind)).map(m => `<span class="chip ${ui.holdModule === m.id ? 'on' : ''}" data-hd="pick" data-k="${m.id}" title="${esc(m.flavour)} ${esc(gives(m))}">${esc(m.n)}<small> ${m.footprint.w}×${m.footprint.h}</small></span>`).join('')}</div>`).join('')}
     ${sel ? `<div class="card"><b>${esc(sel.n)}</b> · ${sel.cost} gp · ${Object.entries(sel.materials).map(([k2, n]) => `${n} ${k2}`).join(', ')} · ${sel.days} day${tall(sel.days)} with ${sel.labour} worker${tall(sel.labour)} · <span class="muted">${esc(gives(sel))}</span>
