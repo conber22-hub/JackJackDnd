@@ -591,7 +591,7 @@ function storyTab(){
     <div class="trait"><b>Clocks (suggested).</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'} ${Object.keys(s.tick || {}).length ? `<button class="btn small" data-act="sessTicks" data-k="${s.n}">Apply</button>` : ''}</div>
     <div class="trait"><b>End on.</b> ${esc(s.ending)} <button class="btn small" data-act="readEnd" data-k="${s.n}">📜 Read</button></div>
     <div class="trait"><b>Level.</b> ${esc(s.levelUp)}</div>
-    ${bondsDesk(C, s.n)}${beaconDesk(s.n)}${lakeDesk(s.n)}${yesterDesk(s.n)}${safetyDesk(C, s.n)}
+    ${bondsDesk(C, s.n)}${beaconDesk(s.n)}${lakeDesk(s.n)}${yesterDesk(s.n)}${krezkDesk(s.n)}${safetyDesk(C, s.n)}
     <textarea class="txt" placeholder="Session notes — what changed, who saw them, what the Count now knows…" data-edit="sessNotes" data-k="${s.n}">${esc(C.notes[s.n] || '')}</textarea>
     <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button><button class="btn small" data-act="printLedger" data-id="${s.n}" title="One page to fill in by hand while this session is played: who came, where the Gaze began and ended, the clocks to pencil in, faces met, places gone, and a line of last time for next week">🖨 Night's ledger</button></div>
     ${handoutsFor(s.n).length ? `<div class="row"><button class="btn small" data-act="printHandouts" data-id="${s.n}" title="This session's handouts alone, one to a landscape page with nothing of yours on it, to pass across the table">🖨 Handouts for the players</button><button class="btn small" data-act="printHandouts" data-k="sofar" data-id="${s.n}" title="Every handout from Session 0 up to this one">🖨 Every handout so far</button></div>` : ''}
@@ -654,6 +654,13 @@ function yesterDesk(n){
   if (n !== 17) return '';
   return `<div class="card"><div class="hd"><span class="nm">🌳 Yester Hill</span></div><div class="muted">The hill on the TV: green to the knee round a tree that breathes, its heart opened, and the hill gone grey.</div>
     <div class="row"><button class="btn small" data-act="ntYester" data-k="bloom" title="The bare hill gone green, flowers opening and closing, the Bloom grafted into the tree in swollen pink flowers, the singers round it hand in hand">📺 The hill is green</button><button class="btn small" data-act="ntYester" data-k="heart" title="The graft cut back and the bark opened on the tree's own green heart, glowing">📺 The heart is still green</button><button class="btn small" data-act="ntYester" data-k="grey" title="The heart taken: the hill grey again, the flowers shut, the singers on their knees. Logged">📺 The hill goes grey</button></div></div>`;
+}
+
+// Session 13's village, for the TV (engine/krezk-art.js)
+function krezkDesk(n){
+  if (n !== 13) return '';
+  return `<div class="card"><div class="hd"><span class="nm">⛪ Krezk</span></div><div class="muted">The walled village on the TV: the gate that opens for wine, the pool by the chapel, the abbey on its crag.</div>
+    <div class="row"><button class="btn small" data-act="ntKrezk" data-k="gate" title="The old wall shut in daylight, a face over the top looking at the bottles, the gate opened exactly wide enough for one">📺 The gate</button><button class="btn small" data-act="ntKrezk" data-k="pool" title="The pool by the chapel, perfectly clear, the chapel held in it and a pale light on the bottom">📺 The pool</button><button class="btn small" data-act="ntKrezk" data-k="abbey" title="The abbey on its crag above the village at dusk, one window lit, the long stair up the rock">📺 The abbey above</button></div></div>`;
 }
 
 function bondsDesk(C, n){

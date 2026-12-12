@@ -12,6 +12,7 @@ import { dinnerMessage } from '../engine/dinner-tv.js';
 import { beaconMessage } from '../engine/beacon-art.js';
 import { lakeMessage } from '../engine/lake-art.js';
 import { yesterMessage } from '../engine/yester-art.js';
+import { krezkMessage } from '../engine/krezk-art.js';
 import { dinnerCourses } from '../engine/bonds.js';
 import { crierInputs } from './standees.js';
 import { SESSIONS } from '../data/campaign.js';
@@ -116,6 +117,8 @@ export function showBeacon(view = 'dark'){ over(beaconMessage(view, state.dread 
 export function showLake(view = 'still'){ over(lakeMessage(view, state.dread || 1)); if (view === 'turns') log('🌊 The water of Lake Zarovich turns over.', true); }
 // 🌳 Yester Hill on the TV (session 17): green and breathing, the heart opened, or gone grey (engine/yester-art.js)
 export function showYester(view = 'bloom'){ over(yesterMessage(view, state.dread || 1)); if (view === 'grey') log('🌳 Yester Hill goes grey.', true); }
+// ⛪ Krezk on the TV (session 13): the gate, the pool, the abbey above (engine/krezk-art.js)
+export function showKrezk(view = 'gate'){ over(krezkMessage(view, state.dread || 1)); }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
 export function showJoin(){ if (!net.code){ toast('Open the table first (Table tab).'); return; } over({ t:'joinCard', code:net.code, url:inviteLink() }); }
