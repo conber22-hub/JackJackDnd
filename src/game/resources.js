@@ -6,6 +6,7 @@ import { showCard, toast } from '../ui/hud.js';
 import { addCond } from './rules.js';
 import { heal } from './combat.js';
 import { runMech, restoreDrain, mechCtx, rotHooks } from './mechfx.js';
+import { guessPlace } from './rest.js';
 import { mechTempHp, tempGive } from '../engine/mech.js';
 const restTemp = t => { if (!t.mechs?.length) return; const g = mechTempHp(t.mechs, 'rest', mechCtx(t)); if (g.n) t.thp = tempGive(t.thp, g.n); };
 import { changed } from './session.js';
@@ -88,7 +89,7 @@ export function useFeature(t, id, target = t){
   else if (r.text) lines.push(esc(r.text));
   t.res[id] -= cost;
   bus.emit('feature', { t, id, n:r.n, target });   // (its name over them: ui/fightfx.js)
-  showCard({ kind:'', title:`${t.name}: ${r.n}`, sub:`${t.res[id]} of ${r.max} left`, lines });
+  showCard({ kind:'', feat:{ id, left:t.res[id], max:r.max }, title:`${t.name}: ${r.n}`, sub:`${t.res[id]} of ${r.max} left`, lines });   // 🛡 its crest, a bead for each use (engine/feat-crest.js)
   log(`${t.name} uses ${r.n}.`);
   changed(); return true;
 }
@@ -106,13 +107,19 @@ function recoverSlots(t, r){
 
 /* ---------- rests ---------- */
 const party = () => state.tokens.filter(t => t.kind === 'pc' && !t.flags?.gone);
+// 🌙 the rest's picture (engine/rest-art.js): where they likely are, everyone in their own colour, sitting or asleep
+function restArt(list, mode){
+  const who = (list || []).filter(t => !t.dead), col = who.map(t => /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '');
+  let k = 'camp'; try { k = guessPlace(); } catch { /* no floor yet */ }
+  return { k, s:who.length, w:0, c:'', col, m:mode };
+}
 export function shortRest(list = party()){
   for (const t of list) for (const r of t.resources || []){
     if (r.rest === 'short') t.res[r.id] = r.max;
     else if (r.rest === 'short1') t.res[r.id] = Math.min(r.max, left(t, r.id) + 1);
   }
   for (const t of list){ if (t.ward?.max > 0) t.ward = { ...t.ward, now:t.ward.max, hit:false }; restTemp(t); }   // ⛨ whole again; ⚙ a Calling's after-rest temporary hit points
-  showCard({ kind:'', title:'A short rest', sub:'An hour', flair:'Bandages, a pipe, a whetstone. Nobody quite sleeps.', lines:[`Short-rest features are back (one charge of the one-a-rest ones). Spend ${(list || []).some(t => t.calling) ? 'rest dice' : 'Hit Dice'} from each hero\'s card to heal.`] });
+  showCard({ kind:'', title:'A short rest', sub:'An hour', rest:restArt(list, 'short'), flair:'Bandages, a pipe, a whetstone. Nobody quite sleeps.', lines:[`Short-rest features are back (one charge of the one-a-rest ones). Spend ${(list || []).some(t => t.calling) ? 'rest dice' : 'Hit Dice'} from each hero\'s card to heal.`] });
   log('The party takes a short rest.'); changed();
 }
 export function longRest(list = party(), quiet = false){
@@ -132,6 +139,6 @@ export function longRest(list = party(), quiet = false){
   if (!quiet) for (const t of list) if (!t.dead && t.seepMarks > 0) rotHooks.speak?.(t, 'rest');   // ☣ the Chorus, in the quiet after (game/rot.js)
   if (state.campaign) state.campaign.lastRestId = `rest-${Date.now().toString(36)}`;   // 🔥 the fire's scenes key on the rest (ui/ledger.js)
   for (const t of state.tokens) delete t.lres;   // a new day: Legendary Resistance comes back too
-  if (!quiet) showCard({ kind:'', title:'A long rest', sub:'Eight hours', flair:'They sleep, after a fashion. In Barovia the dreams are not entirely their own.', lines:['Full HP, every slot and feature back, Hit Dice restored, conditions gone.'] });
+  if (!quiet) showCard({ kind:'', title:'A long rest', sub:'Eight hours', rest:restArt(list, 'long'), flair:'They sleep, after a fashion. In Barovia the dreams are not entirely their own.', lines:['Full HP, every slot and feature back, Hit Dice restored, conditions gone.'] });
   log('The party takes a long rest.'); changed();
 }

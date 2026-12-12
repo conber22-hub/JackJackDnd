@@ -1,4 +1,6 @@
 /* UI EVENT WIRING — every [data-act] button, [data-edit] field, and keyboard shortcut. */
+import { heroLook } from '../engine/look.js';
+import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { takeChorus } from '../game/rot.js';
 import { classLine, originLine } from '../game/calling.js';
 import { state, setState, ui, tokById, isDM, makePC, makeNPC, dreadLevel } from '../engine/state.js';
@@ -38,6 +40,7 @@ import { roomById, carve } from '../engine/generator.js';
 import { floorToAscii, floorToJSON } from '../engine/importer.js';
 import { parseTable } from '../engine/tables.js';
 import { BEST, bestList, rebuildBestiary } from '../data/bestiary.js';
+import { coverSVG } from '../engine/poster.js';
 import { ROOM_TYPES } from '../data/rooms.js';
 import { TEMPLATES, THEMES } from '../data/themes.js';
 import { $, esc, parseAttacks, clamp } from '../util/core.js';
@@ -78,14 +81,16 @@ import { propAction, selectProp, selectedProp, actorFor, editProp } from '../gam
 import { goToMap, returnToParty, forgetMap } from '../game/maps.js';
 import { setCardOnly, cardAct, cardStep } from './cards.js';
 import { askTable, answerAsk, revealAsk, cancelAsk, clearAsk, currentAsk } from '../game/asks.js';
-import { passNote, recapText } from '../game/night.js';
+import { passNote, recapText, showPoster, showPlace, sendArtHandout, introduceFace, revealCreature } from '../game/night.js';
 import { openScreenWindow, setMode as nightMode, setFollow, sendLook, narrate, clearScreen, showJoin, toggleQr, partyRoom, introduce, reshowHandout, setTimer, showHandout } from '../game/night.js';
 import { valleyMapHTML } from './valley.js';
 import { makeCamp, setHour } from '../game/overworld.js';
 import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, newRoadEvent, goToEvent } from '../game/overworld.js';
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
-import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, setSessionGaze, markBeat, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
+import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, showFortune, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
+import { CAST } from '../data/campaign.js';
+import { faceRecipe } from '../engine/portrait.js';
 
 import { requestAct, answerRequest } from '../game/requests.js';
 import { rollNPC, placeNPC } from '../game/npcgen.js';
@@ -313,7 +318,12 @@ document.addEventListener('click', e => {
     case 'evDone': doneEvent(+k, +id); renderPanel(); break;
     case 'roadNew': newRoadEvent(ui.floor); break;
     case 'sessGaze': setSessionGaze(+k); break;
-    case 'readOpen': { const se = sessionById(k); readAloud(se.title, se.open); } break;
+    case 'readOpen': { const se = sessionById(k); readAloud(se.title, se.open, { poster:se.n, stay:true }); } break;   // 🎬 with its title card
+    case 'posterTv': showPoster(+k); break;
+    case 'placeTv': showPlace(k); break;
+    case 'revealCr': { const b = BEST[k] || bestList().find(x => x.id === k); if (b){ revealCreature(b, String(b.look || '').split(/[;.](\s|$)/)[0].slice(0, 180)); toast(`${b.name} is on the TV.`); } } break;   // 👹 a horror revealed
+    case 'faceIntro': { const c = CAST.find(x => x.id === k); if (c) introduceFace(c.id, faceRecipe(c.id).name || c.name, c.look); } break;   // 🎭 a face steps in
+    case 'artHandout': sendArtHandout(k); break;   // 📜 a handout drawn in code (Story tab)
     case 'readEnd': { const se = sessionById(k); readAloud(`End of session ${se.n}`, se.ending); } break;
     case 'sessDelve': buildSessionDelve(+k, +id); break;
     case 'sessEnc': placeSessionEncounter(+k, +id); break;
@@ -321,6 +331,7 @@ document.addEventListener('click', e => {
     case 'clock': tickClock(k, +id); renderPanel(); break;
     case 'night': rollNight(k); break;
     case 'shareNight': shareNight(); break;
+    case 'showFortune': showFortune(); break;
     case 'printSess': printSessions([sessionById(k)]); break;
     case 'printAll': printSessions(SESSIONS); break;
     // build tab
@@ -521,6 +532,8 @@ document.addEventListener('change', e => {
       .catch(err => toast('Could not read that model: ' + (err?.message || err)));
   }
   else if (kind === 'beat'){ markBeat(+el.dataset.k, el.dataset.id, el.checked); }
+  else if (kind === 'arm'){ markArm(el.dataset.k, el.checked); renderPanel(); }
+  else if (kind === 'bond'){ const B = (state.campaign.bonds ||= {}), n = el.dataset.k; (B[n] ||= {})[el.dataset.f] = el.value; changed(); }
   else if (kind === 'sessNotes'){ state.campaign.notes[el.dataset.k] = el.value; changed(); }
   else if (kind === 'camp'){ if (el.dataset.f === 'weather') handWeather(el.value); else state.campaign[el.dataset.f] = el.value; changed(); renderPanel(); }
   else if (kind === 'fortune'){ state.campaign.fortune[el.dataset.k] = el.value; changed(); }
@@ -611,7 +624,7 @@ addEventListener('keydown', e => {
 export function renderHeroList(){
   const list = myHeroes();
   $('#heroList').innerHTML = list.map(h => `<div class="th-hero">
-      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : esc((h.name || '?')[0])}</div>
+      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : heroBadgeSVG(heroLook(h), { name:h.name, id:h.id })}</div>
       <div class="nm">${esc(h.name || 'Unnamed')}</div><div class="meta">${esc(originLine(h))} ${esc(classLine(h))}</div>
       <div class="acts"><button class="btn small" data-act="editHero" data-id="${h.id}">Edit</button><button class="btn small" data-act="exportHero" data-id="${h.id}" title="Download">⬇</button><button class="btn small danger" data-act="delHero" data-id="${h.id}" title="Delete">✕</button></div></div>`).join('')
     + `<button class="th-hero new" data-act="newHero"><b>+</b><span>Create a character</span></button>`;
@@ -688,6 +701,7 @@ export function showStart(){
   $('#newSeed').value = randomSeed();
   $('#tplGrid').innerHTML = TEMPLATES.filter(t => t.id !== 'saltroad').map(worldCard).join('');
   pickTemplate('andral');
+  const sc = $('#thScene'); if (sc && !sc.firstChild) sc.innerHTML = coverSVG({ w:1600, h:900 });   // 🏰 the castle on its crag, behind the threshold
   $('#startModal').classList.remove('hidden');
   let last = ''; try { last = localStorage.getItem('dreaddelve.role') || ''; } catch {}
   const invited = readInvite();

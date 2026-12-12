@@ -24,7 +24,7 @@ export function whimRoll(L = ui.floor, why){
   const die = state.grasp.die, r = d(die);
   const row = tableRow(whimTable().rows, r) || { name:'He considers you', text:'', fx:[] };
   state.grasp.last = { r, die, name:row.name, t:Date.now() }; sfx('whisper');
-  showCard({ kind:'', title:`🦇 ${row.name}`, sub:`Whim Die d${die} = ${r}${why ? ` · ${why}` : ''}`, flair:row.text });
+  showCard({ kind:'', whim:{ d:die, r, n:String(row.name || '') }, title:`🦇 ${row.name}`, sub:`Whim Die d${die} = ${r}${why ? ` · ${why}` : ''}`, flair:row.text });
   log(`🦇 Whim d${die} = ${r}: ${row.name}.`);
   const zs = { ...zoneSource(L), name:'The Count' };
   row.fx.forEach((fx, k) => setTimeout(() => { runFx(zs, fx); changed(); }, 600 + k * 250));

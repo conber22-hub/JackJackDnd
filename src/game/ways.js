@@ -9,6 +9,7 @@
      · each crossing: the screen fogs over and clears (ui/passage.js), the name of where they are slides in, a sound.
    Pure decisions in engine/ways.js; this does them with the app's own actions. */
 import { state } from '../engine/state.js';
+import { placeMood } from '../engine/place-mood.js';
 import { placeWays, inFrom, frontDoor, doorWalkedInto, outOfDoorway, offTheEdge, signLines } from '../engine/ways.js';
 import { arrivalSpots, isTraveller } from '../engine/maps.js';
 import { walk } from '../engine/tiles.js';
@@ -80,10 +81,10 @@ export function signpostNear(t){
   const f = state.floors[t.floor];
   const sp = (f.props || []).find(p => p.k === 'signpost' && Math.max(Math.abs(p.x - t.x), Math.abs(p.y - t.y)) <= 1); if (!sp) return null;
   const id = placeHere(), ways = id ? (f.ways || []) : [];
-  if (!ways.length) return { title:'A signpost', lines:['The words have been scraped off. Someone has cut a crescent into the wood instead.'] };
-  return { title:`${placeName(id)}: the roads out`, lines:signLines(ways.map(w => { const p = planJourney(id, w.to); return { to:placeName(w.to), dir:w.dir, far:p ? `${p.stretches.length} stretch${p.stretches.length === 1 ? '' : 'es'} of road` : '' }; })) };
+  if (!ways.length) return { title:'A signpost', lines:['The words have been scraped off. Someone has cut a crescent into the wood instead.'], sign:{ x:1 } };
+  return { title:`${placeName(id)}: the roads out`, lines:signLines(ways.map(w => { const p = planJourney(id, w.to); return { to:placeName(w.to), dir:w.dir, far:p ? `${p.stretches.length} stretch${p.stretches.length === 1 ? '' : 'es'} of road` : '' }; })), sign:{ w:ways.slice(0, 6).map(w => [placeName(w.to), w.dir]) } };
 }
-export function readSignpost(t = hero()){ const s = t && signpostNear(t); if (s) showCard({ kind:'', title:s.title, lines:s.lines }, false); return !!s; }
+export function readSignpost(t = hero()){ const s = t && signpostNear(t); if (s) showCard({ kind:'', title:s.title, lines:s.lines, sign:s.sign }, false); return !!s; }
 
 /* ---------- arriving somewhere by a road ---------- */
 // Put the party in at the way that road comes by (from: the place they came from), a step or two in.
@@ -105,7 +106,9 @@ export function arriveThere(){
   return cross(() => {
     arrive({ quiet:true }); enterPlace(to); W().quiet = 0; freshRun();
     placeCompanions(); enterView(); inAtWay(came); questEvent({ k:'arrive', place:to }); changed(); saveNow();
-    return bannerHere(first ? placeById(to)?.blurb || '' : '');
+    // 🏞 the first time they come somewhere, the place itself, painted (the banner then carries only the name and the hour)
+    if (first && placeById(to)) showCard({ kind:'', title:placeById(to).name, flair:placeById(to).blurb || '', place:to, mood:placeMood(placeById(to), state.campaign) }, false);
+    return bannerHere('');
   });
 }
 // Off the end of a stretch: the next one, in at its far edge
@@ -174,7 +177,7 @@ export function wayOnBump(t, dx, dy){
 /* ---------- buildings ---------- */
 function enterBuilding(L, i){
   const b = state.floors[L].buildings[i];
-  if (b.decay === 'abandoned' || b.decay === 'infested'){ showCard({ kind:'', title:b.name || 'The house', flair:'The door is nailed shut. Through the cracks, the dark smells of old smoke.' }, false); return true; }
+  if (b.decay === 'abandoned' || b.decay === 'infested'){ showCard({ kind:'', obj:{ a:'force', m:'wood', ok:false }, title:b.name || 'The house', flair:'The door is nailed shut. Through the cracks, the dark smells of old smoke.' }, false); return true; }
   return cross(() => {
     goInside(L, i); freshRun(); enterView(); follow(hero(), .6);
     changed(); saveNow();

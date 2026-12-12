@@ -79,7 +79,7 @@ export function takeDaysOff(tok, activityId, opts = {}){
   if (fx.research) lines.push('(The DM says what they found.)');
   if (fx.mess === 'a fight') lines.push('(The DM runs the fight, or says how it ends.)');
   log(`🌙 ${lines[0]}`, true);
-  showCard({ kind:'', cat:'world', title:`🌙 ${tok.name}: ${describe(activityId)?.n || activityId}`, lines });
+  showCard({ kind:'', cat:'world', title:`🌙 ${tok.name}: ${describe(activityId)?.n || activityId}`, lines, downtime:{ a:activityId, col:/^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '', seed:(tok.name || '').length * 7 + 1 } });
   if (opts.passDays && state.campaign.valley) for (let i = 0; i < (+opts.days || 1); i++) passTime(24);   // each day comes round: the court, the smiths, the holding
   changed();
   return out;

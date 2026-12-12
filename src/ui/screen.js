@@ -6,13 +6,24 @@
 import * as THREE from 'three';
 import { state, ui, tokById, dreadLevel } from '../engine/state.js';
 import { seenNow } from '../engine/grid.js';
-import { CONDITIONS } from '../data/dread.js';
 import { $, esc, clamp } from '../util/core.js';
 import { controls, camTo, viewOffset, wx, wz, floorY } from '../render/scene.js';
 import { goFloor } from '../game/actions.js';
 import { currentTurn } from '../game/rules.js';
 import { qrSvg, scannable } from '../util/qr.js';
 import { keepAwake } from '../util/wake.js';
+import { posterForNumber, placePoster, coverSVG } from '../engine/poster.js';
+import { placeById } from '../engine/overland.js';
+import { portraitSVG } from '../engine/portrait.js';
+import { heroBadgeSVG } from '../engine/hero-portrait.js';
+import { courtPortraitSVG } from '../engine/court-portrait.js';
+import { checkEmblemSVG } from '../engine/check-emblem.js';
+import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
+import { gazeBadgeSVG } from '../engine/gaze-eye.js';
+import { condSeals } from '../engine/cond-seals.js';
+import { skySVG } from '../engine/sky-art.js';
+import { BEST } from '../data/bestiary.js';
+import { SESSIONS } from '../data/campaign.js';
 
 const S = { follow:true, holdUntil:0, lastKey:'', timer:0, turnKey:'', turnAt:0, dark:false };
 
@@ -36,9 +47,15 @@ export function leaveScreen(){
   setTimeout(() => { location.href = location.pathname; }, 150);   // (still here: the window wasn't ours to close)
 }
 const visible = t => { const W = state.floors[t.floor]?.W, s = t.size || 1; if (!W) return false; for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) if (seenNow[t.floor]?.has((t.y + dy) * W + t.x + dx)) return true; return false; };
+// the valley's sky, painted, beside the weather line (what the TV was sent: the weather's kind and wind, the valley's hour)
+const skyNowSVG = () => { const wx = state.campaign?.wx || state.wx; if (!wx?.kind) return '';
+  return `<span class="sc-sky">${skySVG({ ...wx, hour:state.campaign?.valley?.hour ?? state.valley?.hour ?? 12, gaze:state.dread }, { w:64 })}</span>`; };
 const face = (t, big) => {
   const img = state.art?.[t.id] || state.art?.[t.bid];
   const col = t.kind === 'monster' ? '#c0303a' : t.color || '#e9a54a';
+  const b = !img && t.kind === 'monster' && BEST[t.bid];   // 👹 a creature with no art of its own: its painted badge
+  if (b) return `<span class="sc-face cr${big ? ' big' : ''}">${creatureBadgeSVG(b)}</span>`;
+  if (!img && t.kind !== 'monster' && t.look) return `<span class="sc-face cr${big ? ' big' : ''}">${heroBadgeSVG(t.look, { name:t.name, id:t.id })}</span>`;   // a hero with no picture: their painted cameo
   return img ? `<img class="sc-face${big ? ' big' : ''}" src="${img}" alt="">` : `<span class="sc-face${big ? ' big' : ''}" style="background:${col}">${esc((t.name || '?')[0])}</span>`;
 };
 const hp = t => `<i class="sc-hp"><b style="width:${Math.round(100 * clamp(t.hp / (t.maxHp || 1), 0, 1))}%"></b></i>`;
@@ -53,17 +70,17 @@ export function upNext(){
 export function renderScreen(){
   if (!ui.screen || !state) return;
   const c = state.combat, f = state.floors[ui.floor], D = dreadLevel();
-  $('#scTitle').innerHTML = `${esc(f?.name || '')}${state.weather ? ` <span>· ${esc(state.weather)}</span>` : ''}<span class="sc-gaze" title="Strahd's Gaze">👁 ${state.dread} <i>${esc(D.n)}</i></span>`;
+  $('#scTitle').innerHTML = `${esc(f?.name || '')}${state.weather ? ` <span>· ${skyNowSVG()}${esc(state.weather)}</span>` : ''}<span class="sc-gaze" title="Strahd's Gaze"><span class="gz-badge">${gazeBadgeSVG(state.dread, { h:30 })}</span> ${state.dread} <i>${esc(D.n)}</i></span>`;
   if (c.active){
     const nextIdx = upNext();
     $('#scRibbon').innerHTML = `<span class="sc-round">Round ${c.round}</span>` + c.order.map((id, i) => {
       const t = tokById(id); if (!t || t.flags?.gone) return '';
       const hidden = t.kind === 'monster' && !visible(t);
-      return `<span class="sc-ini ${i === c.idx ? 'cur' : ''} ${i === nextIdx ? 'next' : ''} ${t.dead ? 'dead' : ''}">${hidden ? '<span class="sc-face" style="background:#333">?</span>' : face(t)}<span class="nm">${hidden ? 'Something' : esc(t.name)}</span></span>`;
+      return `<span class="sc-ini ${i === c.idx ? 'cur' : ''} ${i === nextIdx ? 'next' : ''} ${t.dead ? 'dead' : ''}">${hidden ? '<span class="sc-face" style="background:#333">?</span>' : face(t)}<span class="nm">${hidden ? 'Something' : esc(t.name)}</span>${hidden ? '' : `<span class="cd">${condSeals(t, { size:20 })}</span>`}</span>`;
     }).join('');
   } else $('#scRibbon').innerHTML = '';
   const party = state.tokens.filter(t => t.kind !== 'monster' && !t.flags?.gone);
-  $('#scParty').innerHTML = party.map(t => `<span class="sc-hero ${t.dead ? 'dead' : ''} ${c.active && currentTurn()?.id === t.id ? 'cur' : ''}">${face(t, true)}<span class="nm">${esc(t.name)}${t.dead ? ' ✝' : ''}</span>${hp(t)}<span class="cd">${(t.conds || []).map(x => CONDITIONS[x.n]?.icon || '•').join('')}${t.conc ? '🌀' : ''}</span></span>`).join('');
+  $('#scParty').innerHTML = party.map(t => `<span class="sc-hero ${t.dead ? 'dead' : ''} ${c.active && currentTurn()?.id === t.id ? 'cur' : ''}">${face(t, true)}<span class="nm">${esc(t.name)}${t.dead ? ' ✝' : ''}</span>${hp(t)}<span class="cd">${condSeals(t, { size:28 })}</span></span>`).join('');
 }
 
 // Keep the action in frame: the creature whose turn it is (if the party can see it), else the party.
@@ -124,10 +141,19 @@ export function screenMsg(m){
       show(`<div class="sc-narr">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<p class="type">${esc(m.text || '').replace(/\n/g, '<br>')}</p></div>`);
       return true;
     case 'intro':
-      show(`<div class="sc-intro">${m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
+      show(`<div class="sc-intro">${m.face ? `<div class="sc-face">${portraitSVG(String(m.face), { w:520 })}</div>` : m.nem ? `<div class="sc-face">${courtPortraitSVG(m.nem, { w:520 })}</div>` : m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
       return true;
+    case 'creature':   // 👹 a horror revealed: its painted plate, drawn here from the few fields sent
+      if (!m.cr){ over.classList.add('hidden'); return true; }
+      show(`<div class="sc-creature">${creatureSVG(m.cr, { w:1440 })}${m.line ? `<p>${esc(m.line)}</p>` : ''}</div>`);
+      return true;
+    case 'poster': {   // 🎬 a session's title card (drawn here from its number)
+      const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : m.place ? placePoster(placeById(m.place), { w:1920, h:1080, mood:String(m.mood || '') }) : '';
+      if (!svg){ over.classList.add('hidden'); return true; }
+      show(`<div class="sc-poster">${svg}</div>`);
+      return true; }
     case 'joinCard':   // players sitting down: scan to join (or type the code)
-      show(`<div class="sc-join">${scannable(m.url) ? `<div class="qr">${qrSvg(m.url)}</div>` : ''}<div><h2>Join the table</h2><p>${scannable(m.url) ? 'Point your phone\'s camera here' : 'Open Dread Delve on your phone'}, choose <i>Accept the invitation</i>, and the code is</p><div class="code">${esc(m.code || '')}</div></div></div>`);
+      show(`<div class="sc-cover">${coverSVG({ w:1600, h:900 })}</div><div class="sc-join">${scannable(m.url) ? `<div class="qr">${qrSvg(m.url)}</div>` : ''}<div><h2>Join the table</h2><p>${scannable(m.url) ? 'Point your phone\'s camera here' : 'Open Dread Delve on your phone'}, choose <i>Accept the invitation</i>, and the code is</p><div class="code">${esc(m.code || '')}</div></div></div>`);
       return true;
     case 'handout':
       show(`<div class="sc-hand">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<img src="${m.img}" alt=""></div>`);
@@ -142,7 +168,7 @@ export function screenMsg(m){
     // ask the table (game/asks.js): who's still rolling, then everyone's result at once
     case 'askState': {
       const el = $('#scAsk'); el.classList.remove('hidden');
-      el.innerHTML = `<b>🎲 ${esc(m.label)}</b>${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}<div>${m.who.map(w => `<span class="${w.done ? 'done' : ''}">${esc(w.name)}${w.done ? ' ✓' : ' …'}</span>`).join('')}</div>`;
+      el.innerHTML = `${m.check ? `<span class="ask-emblem small">${checkEmblemSVG(m.check, { w:64 })}</span>` : ''}<b>🎲 ${esc(m.label)}</b>${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}<div>${m.who.map(w => `<span class="${w.done ? 'done' : ''}">${esc(w.name)}${w.done ? ' ✓' : ' …'}</span>`).join('')}</div>`;
       return true;
     }
     case 'askClear': $('#scAsk').classList.add('hidden'); return true;
@@ -156,7 +182,7 @@ export function screenMsg(m){
       $('#scAsk').classList.add('hidden');
       const rows = m.rows.map((r, i) => { const t = tokById(r.id) || { name:r.name };
         return `<div class="sc-roll ${r.ok === true ? 'ok' : r.ok === false ? 'no' : ''} ${r.d20 === 20 ? 'n20' : r.d20 === 1 ? 'n1' : ''}" style="animation-delay:${.35 + i * .45}s">${face(t, true)}<b>${r.total}</b><span>🎲 ${r.d20} ${r.bonus >= 0 ? '+' : '−'} ${Math.abs(r.bonus)}</span><i>${esc(r.name)}${r.ok === true ? ' ✓' : r.ok === false ? ' ✗' : ''}</i></div>`; }).join('');
-      show(`<div class="sc-reveal"><h2>${esc(m.label)}${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}</h2><div class="sc-rolls">${rows}</div>${m.group == null ? '' : `<h3 style="animation-delay:${.6 + m.rows.length * .45}s">${m.group ? 'They make it — together.' : 'Not enough of them.'}</h3>`}</div>`);
+      show(`<div class="sc-reveal">${m.check ? `<div class="ask-emblem big">${checkEmblemSVG(m.check, { w:170, ok:m.group ?? (m.rows.length === 1 ? m.rows[0].ok : null) })}</div>` : ''}<h2>${esc(m.label)}${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}</h2><div class="sc-rolls">${rows}</div>${m.group == null ? '' : `<h3 style="animation-delay:${.6 + m.rows.length * .45}s">${m.group ? 'They make it — together.' : 'Not enough of them.'}</h3>`}</div>`);
       clearTimeout(S.revealT); S.revealT = setTimeout(() => over.classList.add('hidden'), 14000);
       return true;
     }

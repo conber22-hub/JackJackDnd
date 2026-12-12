@@ -2,7 +2,7 @@
 
 *The Count is the weather. The Bloom is the insult.*
 
-Level 1 → 6 across sessions 0–10 (milestone). Built for Dread Delve: every dungeon below is one tap in the Story tab, and every encounter drops onto the map.
+Level 1 → 10 across sessions 0–19 (milestone): Arc I is sessions 0–10, Arc II is 11–19. Built for Dread Delve: every dungeon below is one tap in the Story tab, and every encounter drops onto the map.
 
 > This guide reprints nothing from the module. Run each location from your own book; use this for what the Flood Edition changes.
 
@@ -22,12 +22,22 @@ Level 1 → 6 across sessions 0–10 (milestone). Built for Dread Delve: every d
 ## Strahd's Gaze and the Whim Die
 The top bar's **Gaze** (1–10) is how closely the Count is watching: thicker mist, redder light, his creatures fight harder, the dead rise, and from 8 his voice charms a hero each round. The **Whim Die** (d4 → d12) is how he toys with the heroes; it grows when his creatures fall and when they catch his eye.
 
+## Arc II: arms against the Undertow
+- **Salt from the Count's cellars** (session 11) — Dries it. A line of it is a wall the Undertow's water will not cross, and a sack thrown into it is a wound that will not close.
+- **Water from the pool of Krezk** (session 13) — Holy water it cannot skin over. Poured into its water, it makes a patch the Chorus cannot sing in.
+- **The hag of Berez's map of the drains** (session 14) — Where it sleeps: under Lake Zarovich, where the water turns over. Without it the party is fighting a flood, not a creature.
+- **The last hunter's anatomy of the Seep** (session 15) — Where its mind sits, and how long it takes to move. One strike there, at the right moment, is worth a hundred anywhere else.
+- **The flame of Argynvostholt** (session 16) — Fire that burns wet. Carried in a lantern lit from the beacon, it sets the Seep alight like oil.
+- **The green heart of Yester Hill** (session 17) — The valley's own life, before the Bloom. Planted where the water turns over, it gives the land back its say.
+
 ## Clocks
 - **The Count's patience** (6, starts at 2) — He arrives. Not to fight — to be seen. Dinner, a letter, a visit on the road.
 - **Bloom tide** (8, starts at 1) — At 4: cysts in a holy place. At 8: a Carrier walks a street in daylight. Raise his Gaze by one each time it fills a quarter: he takes it as an insult.
 - **Vallaki riot** (4, starts at 0) — The square burns. The Baron's festival becomes a mob.
 - **Abbey mercy** (4, starts at 0) — The Abbot's experiments reach the Bloom. Krezk gets a Bloom farm.
 - **The salt runs out** (6, starts at 0) — There is no salt left to lay on the dead. Every unburied body in the valley rises Seeded by the next dawn.
+- **The Undertow wakes** (8, starts at 0) — It turns over under Lake Zarovich. For one night every well, font and puddle in the valley sings, the drowned of Berez walk up the roads, and the Seep stops hiding: Arc II's finale comes to the party, ready or not.
+- **The Count's price** (4, starts at 0) — He names it. A favour that is a person: someone at his table, for one night, or forever. He has been patient. He is not any more.
 
 ## The valley (the Valley tab)
 Pick a place on the map and the app builds the road there as a chain of maps, with something different on it each journey. Arriving at a place with its own map offers to build it.
@@ -36,18 +46,18 @@ Pick a place on the map and the app builds the road there as a chain of maps, wi
 - **The Gates of Barovia** (session 1) — Two stone guardians, headless, either side of a gate that opens for you and does not open again.
 - **Village of Barovia** (sessions 1, 2, 3) — Shuttered houses in permanent fog, a tavern with one lit window, a church on a rise — and the tall narrow house at the edge of town.
 - **The Gallows Crossroads** (session 4) — Where the Svalich Road meets the river and the castle road. A gallows that is never empty for long.
-- **Castle Ravenloft** — On its pillar of rock above the valley. The bridge, the gate, the dinner table. Not yet.
+- **Castle Ravenloft** (sessions 11, 19) — On its pillar of rock above the valley. The bridge, the gate, the dinner table. Session 11 is dinner; the rest waits.
 - **The Iron Coffin** (session 5) — A burned furrow through the Svalich Woods, and at the end of it the iron thing that fell. Wolves will not go near.
 - **Tser Pool** (session 4) — Painted wagons, a fire that is always lit, a pool that reflects the wrong sky. The cards are read here.
 - **Old Bonegrinder** (session 6) — A crooked windmill on a hill above the road, and the smell of baking that never quite covers the other smell.
 - **Vallaki** (sessions 7, 8, 9, 10) — A palisade town on the lake that insists, loudly, that all will be well. Saint Andral's church is here.
-- **Lake Zarovich** — Black water, a fisherman's jetty, and a mist that sits on the lake like a lid.
-- **Argynvostholt** — A burned mansion on the cliffs where an old order of knights failed. Its beacon has been dark a long time.
-- **Berez** — A drowned village in the river marsh. Huts on stilts, and one that walks.
-- **The Wizard of Wines** — Vineyards on a slope, a winery that keeps the valley drinking — and a last wagon that never arrived.
-- **Krezk** — A walled village under the abbey on the mountain. The gate opens for those who bring wine.
-- **Yester Hill** — A bare hill with a ring of stones and a tree that is not a tree. The druids sing to it.
-- **The Lonely Tower** — A stone tower on an island in a tarn. Someone has been living in it who does not want visitors.
+- **Lake Zarovich** (session 18) — Black water, a fisherman's jetty, and a mist that sits on the lake like a lid.
+- **Argynvostholt** (session 16) — A burned mansion on the cliffs where an old order of knights failed. Its beacon has been dark a long time.
+- **Berez** (session 14) — A drowned village in the river marsh. Huts on stilts, and one that walks.
+- **The Wizard of Wines** (session 12) — Vineyards on a slope, a winery that keeps the valley drinking — and a last wagon that never arrived.
+- **Krezk** (session 13) — A walled village under the abbey on the mountain. The gate opens for those who bring wine.
+- **Yester Hill** (session 17) — A bare hill with a ring of stones and a tree that is not a tree. The druids sing to it.
+- **The Lonely Tower** (session 15) — A stone tower on an island in a tarn. Someone has been living in it who does not want visitors.
 
 **Roads.** Out of the mist (The Mist Wall – The Gates of Barovia, 1 stretch) · Old Svalich Road (the gates) (The Gates of Barovia – Village of Barovia, 2 stretches) · Old Svalich Road (Village of Barovia – The Gallows Crossroads, 2 stretches) · The castle road (The Gallows Crossroads – Castle Ravenloft, 2 stretches) · The burned cut (The Gallows Crossroads – The Iron Coffin, 2 stretches) · The Tser Pool path (The Gallows Crossroads – Tser Pool, 1 stretch) · Old Svalich Road (west) (Tser Pool – Old Bonegrinder, 2 stretches) · Old Svalich Road (to Vallaki) (Old Bonegrinder – Vallaki, 2 stretches) · The lake path (Vallaki – Lake Zarovich, 1 stretch) · The cliff path (Vallaki – Argynvostholt, 2 stretches) · The river path (Vallaki – Berez, 2 stretches) · Old Svalich Road (to Krezk) (Vallaki – The Wizard of Wines, 2 stretches) · The Krezk road (The Wizard of Wines – Krezk, 2 stretches) · The hill path (Krezk – Yester Hill, 1 stretch) · The tarn path (Berez – The Lonely Tower, 2 stretches)
 
@@ -531,6 +541,426 @@ The Hand-Warrens, Saint Andral, and the first sight of the Undertow. This is the
 
 **Level.** Level 6.
 
+## Session 11 · The Count's Table — Dinner at Castle Ravenloft
+
+*Level 6 · start at Gaze 5 · 3–4 hours*
+
+**Hook.** A black carriage with no driver, a place card with one of their names on it, and three words: "Bring the girl."
+
+The first night of Arc II. The Count invites the party to dinner to talk about the thing under Saint Andral's, and he means it. They are guests, not raiders: nobody rolls initiative unless a guest draws steel, and if one does it is a fight about leaving, not winning. Underneath the courtesy he wants two things: the Undertow out of his valley, and to watch Ireena choose whether to sit at his table.
+
+**From your book.** Run Castle Ravenloft's rooms, halls and servants from your book; the app's Castle Ravenloft template builds the approach, the great halls, the upper keep and the dungeons. Do not run the castle as a dungeon tonight. Keep his book tactics for a night when he is offended.
+
+**Flood Edition.** The Seep has found his water. The cistern under the castle drains, by old cracks, toward the font beneath Saint Andral's, and this month his own dead have started to hum along with the Chorus. A guest in his crypt that he did not invite is the one insult he cannot answer alone. So he offers the party what he has: the way down to the font's lowest water from his side, and the valley's salt, which has been in his cellars since the night the salt carriage went over. He names his price later. He always does.
+
+> The carriage takes the hill road without slowing, and nothing on the road looks up as it passes. There is no driver. The reins move on their own, gently, the way a man's hands would if he were bored. The drawbridge is already down when you reach it, and every window in the great hall is lit, as if the castle has been expecting you for a very long time and is too polite to say so.
+
+### The carriage
+- The carriage waits outside wherever the party slept. If they will not get in, it waits all night, and at dawn there is a second place card on the seat with a second name on it.
+- Let Ireena choose. If she will not go, the Count's patience ticks +1 and he asks after her all evening. If she goes, she sits very straight and says nothing until the bridge.
+- Roll a Road event as they climb. The carriage does not stop for it: whatever is on the road stands aside and watches them pass, which is worse.
+- Set the Gaze to 5 at the drawbridge. He is watching closely, and he is pleased.
+
+### The gate and the courtyard
+- The stranger from the Snug in Session 0 meets them at the door, in the same beautiful coat. He remembers what each hero drank that night. He is not the Count. He works for him.
+- He asks for nothing. "Keep your steel. It flatters him." Anyone who leaves a weapon at the door finds it cleaned and oiled when they leave.
+- The courtyard statues have no faces. A hero who looks back at them from the steps counts one more than there were.
+- ▦ **Dungeon:** Castle Ravenloft — Builds the approach and the courtyard (floor 1), the great halls (floor 2), the upper keep (floor 3) and the dungeons with the cistern (floor 4). Start the party by the carriage on floor 1; the halls are for walking through, not clearing.
+
+### The Count's table
+- Floor 2, the dining hall. He seats them himself. Roll two Dinner beats now and one with dessert.
+- Serve the courses from Session 0's bonds: each hero's smell of home arrives under a silver cover, exactly right. He watches their faces, not the food. This is the payoff of a note you made months ago; let it land in silence.
+- He speaks of the Undertow as a host speaks of a guest who will not leave. He will not say "please". He will say what he offers: the cistern stair down to the font's lowest water, three nights with no wolves on the roads, and the valley's salt from his cellars. Write down exactly what they agree to.
+- If anyone mentions the Dutch Oven, he is quiet a moment. "The baker. The only man in this valley who never asked me for anything." He will not say more, and the Whim Die does not grow for anything said about Dutcher tonight.
+- His price comes later, named as a favour. If they press, give them one word of it, a name, and make it someone at the table.
+
+### If steel comes out
+- The wolves under the table stand first. The guests set down their glasses. He does not rise.
+- Raise the Gaze to 8. From now his voice charms a hero each round. The fight is about reaching the doors, which are exactly where they were.
+- If they get out, the carriage is waiting in the courtyard with its door open. He sends it. He is not angry. He is disappointed, which they will learn is worse.
+- ⚔ **The wolves under the table:** 3 × Count's Wolf (CR 1), 2 × Dinner Guest (CR 5)
+
+### The cistern
+- If they take his bargain, he walks them down himself, to floor 4. The black water of the cistern has a grey skin on it, and under the skin, singing.
+- The Seep has been in his water long enough to stand up, and to sing in parts: a Quill-Choir leads the rest. He stays on the stair and lets them fight it. If a hero is brave where he can see it, he claps once, and the Whim Die grows.
+- Under the water the stair keeps going down. He gives them the key to it. "When you are ready. Not before. I would not like to lose my guests."
+- ⚔ **In his water:** 2 × Seep-Husk (CR 2), 4 × Seepling (CR 1/2), 1 × Quill-Choir (CR 4)
+
+### Dawn
+- He never says goodnight. The carriage takes them back to Vallaki's gate at first light, and the salt, if they bargained for it, is already in the luggage box, sack after sack.
+- Ask each player what their hero promised, out loud or not. Write it under the session notes. The Count has.
+
+**Faces.** Strahd, the Count · Ireena Kolyana · The stranger in the Snug
+
+**Loot.** Their place cards. Torn, each is one free success on a social roll in the castle (he writes another) · The key to the cistern stair: the way down to the font's lowest water · The valley's salt, if they took his bargain (and his price, later)
+
+**Clocks.** The Count's patience +1 · Bloom tide +1
+
+**End on.** At Vallaki's gate the driver's seat is still empty. On it lies one more invitation in the same fine hand, sealed and addressed in silver ink: "To the Guest Beneath." He means to have it to dinner too.
+
+**Level.** Stay at 6.
+
+## Session 12 · The Wizard of Wines — The Sweet Rot
+
+*Level 6 · start at Gaze 4 · 3–4 hours*
+
+**Hook.** The vintner's last wagon never reached Vallaki. The road it took smells of fruit gone soft.
+
+The vineyard on the slope west of Vallaki is the valley's last good thing that is not a church, and the Bloom has got into the cellars. The vintner and his family are holding the press house with pitchforks. Save the vintage and Krezk, which opens its gate only for wine, will open it for the party. Lose it and the road to the abbey stays shut.
+
+**From your book.** Run the Wizard of Wines from your book for the family, the vineyard and what the book has gone wrong there. The app's Wizard of Wines template builds the slope and the press house (floor 1) and the cellars (floor 2).
+
+**Flood Edition.** The Bloom loves sugar. It came up the drainage from the old Svalich springs into the vats, and the must is fermenting into something that sings when it is stirred. Every barrel in the cellar is a choice: break it and lose the wine, or leave it and lose a cellar to the Bloom. One cask, the oldest, has not been touched. The Bloom will not go near it, and nobody yet knows why. (It was laid down the year Dutcher came out of the Mists, and it was salted the old way.)
+
+> Rows of dark vines run down the slope in the rain, tied to their stakes like penitents. The press house has every shutter barred. Someone inside is singing a drinking song very loudly, and badly, to keep from hearing the other singing, the one coming up through the floor.
+
+### The road and the wagon
+- The wagon is on its side in the ruts, two casks split and steaming in the cold. The driver is gone; his boots are not.
+- The Bloomed Wolves are drinking from the puddle of must. They are drunk, which makes them worse, not better.
+- Salt thrown on the spilled wine makes it hiss and go clear. Let a player notice.
+- ⚔ **At the wagon:** 3 × Bloomed Wolf (CR 1), 4 × Sporeling (CR 1/4), 1 × Bloom Stalker (CR 3)
+
+### The press house
+- The vintner opens the door with a pitchfork and closes it again with his shoulder. He has a wife, three grown children and one grandchild, and he will not leave without all of them.
+- He names every wine like a child and grieves the lost ones the same way. Let him list them while he bars the door.
+- Ask the table: who goes down to the cellar, and who stays to hold the door? Then do both at once.
+- ▦ **Dungeon:** The Wizard of Wines — Builds the vineyard and the press house (floor 1) and the cellars (floor 2). Start the party at the foot of the slope.
+
+### The cellars
+- Floor 2. The vats breathe. Cyst-nodes have rooted in the barrel staves; break a node and the barrel round it goes quiet.
+- The Bloom Stalker hangs among the racks with its knees folded wrong. It takes whoever carries the light.
+- The biggest vat has stood up. The Carrier Hulk inside it was the cellarman; it still wears his apron.
+- The old cask sits alone at the end of the last row. Nothing has grown within ten feet of it. The salt crusted round its bung is older than anyone alive.
+- ⚔ **In the vats:** 1 × Carrier Hulk (CR 5), 2 × Bloom Vessel (CR 2), 2 × Cyst Node (CR 1), 1 × Bloom Stalker (CR 3)
+
+### The good year
+- If they save the press house, the vintner gives them the old cask's last three bottles. "Not for drinking. For Krezk. They will open the gate for this year. They will open it for nothing else."
+- If they broke the vats to save the cellar, the family will remember both: the wine they lost and the lives they kept. Tick nothing. Let it sit.
+- The salt on the old cask is the first clue the party has that salt is a weapon and not just a ward. Let them work out the rest.
+
+**Faces.** The vintner
+
+**Loot.** Three bottles of the oldest vintage (the gate of Krezk opens for them) · A pruning knife that never rusts: once a day, cut a Seeded person's cyst out cleanly (1d6 slashing to them, Seeded ends) · The vintner's debt (he will hide one of them, once, and never tell)
+
+**Clocks.** Bloom tide +1 · The Undertow wakes +1
+
+**End on.** As they leave, the vintner pours a cup from a broken barrel onto the ground for the driver. The ground drinks it. Somewhere downhill, very faintly, something drinks it too.
+
+**Level.** Stay at 6.
+
+## Session 13 · Krezk and the Abbey — A Pool That Holds
+
+*Level 6 → 7 · start at Gaze 4 · 3–4 hours*
+
+**Hook.** Krezk's gate opens for wine. The abbey above it has been taking in the sick, and not giving them back.
+
+The walled village under the mountain, the pool by its chapel, and the abbey on the crag above. The pool's water is the one holy water in the valley the Seep cannot put a skin on, and the party will need barrels of it. The Abbot has been treating the Seeded with something worse than the Seep. The abbey's mercy clock is the real enemy here.
+
+**From your book.** Run Krezk, its burgomaster, its pool and the abbey from your book. The app's Krezk template builds the walled village, the chapel and the pool, and the road on up to the abbey.
+
+**Flood Edition.** The Abbot has learned that the Seep will not touch flesh it thinks is already dead. So he has been killing the Seeded, a little, and stitching them back: not cured, but no longer interesting to the Chorus. He calls it grace. His patients call it nothing; they cannot speak. The pool below the chapel is clean because of what was drowned in it long ago, and the Abbot wants to know why. If the party tells him, the abbey clock ticks.
+
+> Krezk's wall is older than its village, and its gate is shut in daylight. A face appears over it, looks at the bottles in your hands, and disappears. Then a chain runs somewhere inside the stone, and the gate opens exactly wide enough for one person at a time.
+
+### The gate and the burgomaster
+- Dmitri Krezkov takes the bottles, counts them twice and lets them in. He has buried a son this year and does not want strangers who might be the reason he buries another.
+- Krezk has had no Seeded. Everyone credits the pool. Everyone is right.
+- Ask what the party tells him about Vallaki. Whatever they say reaches the abbey by morning.
+- ▦ **Dungeon:** Krezk — Builds Krezk: the wall and gate, the houses, the chapel and the pool, and the road up the mountain. Start the party at the gate.
+
+### The pool
+- Clear, cold, very still. A hero who looks into it sees the bottom, and the bottom is further down than it should be.
+- A Seeded person dipped in it stops being Seeded, once. Water carried from it in a sealed cask stays holy for a month, and the Seep cannot skin it over. They will want several casks. The burgomaster wants a favour for every one.
+- Something rests at the bottom. Leave it there. It is the reason the water holds, and taking it out would make Krezk like everywhere else.
+
+### The abbey
+- Up the switchbacks in the cloud. The bell rings for no service. The Abbot meets them on the steps with clean hands and a kind face.
+- His patients are in the old dormitory, stitched and quiet, too many of them. One is someone the party rescued in Vallaki. Pick who would hurt most.
+- If they confront him, his first-made rises to stand between them. He does not order it to; it loves him.
+- Tick Abbey mercy +1 for every patient they leave. Tick it down by one if they carry a patient to the pool.
+- ⚔ **The Abbot's patients:** 1 × Flesh Golem (CR 5), 1 × Ogre Zombie (CR 2), 8 × Zombie (CR 1/4)
+
+### What the Abbot knows
+- He is the only one in the valley who has cut the Seep open on a table and watched it think. He knows it is one mind, and that it is afraid of being dry.
+- He will trade that, and the location of the thing it is most afraid of, for the reason the pool holds. Do not let it be an easy trade.
+
+**Faces.** Dmitri Krezkov, burgomaster of Krezk · The Abbot
+
+**Loot.** Casks of water from the pool of Krezk (holy for a month; the Seep cannot skin it) · The Abbot's notes: the Seep is one mind, and it fears being dry · Krezk's favour, or its grudge
+
+**Clocks.** Abbey mercy +1 · The Undertow wakes +1
+
+**End on.** That night, the pool in Krezk freezes in a perfect circle, and in the ice is the shape of a hand pressed up from underneath. It does not break through. Not yet.
+
+**Level.** Level 7 at the end of the session.
+
+## Session 14 · Berez — The Drowned Map
+
+*Level 7 · start at Gaze 5 · 3–4 hours*
+
+**Hook.** Every river in the valley runs to Berez in the end. So does the Undertow's water.
+
+The drowned village in the river marsh, its huts on islands and its causeways rotting, and the old woman who has lived there since before it drowned. She knows where every drop of water in Barovia goes, because she has been listening to it for centuries. The party needs her map of the deep drains: where the Undertow's water runs, and where it can be cut.
+
+**From your book.** Run Berez and its witch from your book (use the night hag's numbers here if you want her to survive a first meeting). The app's Berez template builds the marsh, the causeways and the walking hut.
+
+**Flood Edition.** The Seep came down the river and the marsh would not have it. The hag has kept it out of Berez for a year with a bargain nobody else would make: she feeds it. Not people, yet. Memories, drowned in jars. The jars are nearly empty, and the Seep is hungry. She will give the party her map if they bring her one thing: a memory she can feed it that it cannot digest. Only one kind will do. Something it never got.
+
+> The road ends in water. Grey huts sit on their islands like crows on fence posts, roofs fallen in, doors open to the reeds. Only one has smoke coming out of it. As you watch, it shifts its weight from one leg to the other.
+
+### The causeways
+- Every causeway gives under someone once. Let them choose who walks first.
+- The drowned of Berez still keep house below the waterline. Some have Seep in them, and some do not, and from the causeway you cannot tell which.
+- Something long and pale keeps pace under the water beside the causeway. The Hollowstalker waits for the causeway to give.
+- ⚔ **What lives in the reeds:** 4 × Grave Ghoul (CR 1), 4 × Seep-Husk (CR 2), 1 × Hollowstalker (CR 5)
+
+### The walking hut
+- It walks toward them, slowly, the way a dog comes to a stranger. If they run it follows. If they stand still it sits down.
+- Inside, shelves of jars, each with an inch of black water and a little light moving in it. A memory each. Most are nearly empty.
+- She is kind to them, the way a butcher is kind to a calf.
+- ▦ **Dungeon:** Berez — Builds the drowned village: the islands, the causeways and the hut that walks. Start the party where the road meets the water.
+
+### The bargain
+- She wants a memory the Seep cannot digest. Let the players work out that it means Dutcher: a hero who has eaten the Oven's bread, sat by its fire or stood at the cairn has one.
+- The memory is not lost, only copied. But the hero who gives it forgets the taste of that bread forever, and knows it.
+- If they will not pay, she has a second price, and it is a name from the dinner at the castle. The Count told her it would come to this.
+- Fight her and the marsh fights with her. Win and the map drowns with her, unless someone reads it first.
+- ⚔ **If they refuse her:** 1 × Night Hag (CR 5), 1 × Shambling Mound (CR 5), 4 × Grave Ghoul (CR 1)
+
+### The map
+- Drawn on a fish skin in river mud: every drain under the valley, and they all run to two places. The font beneath Saint Andral's, and the cistern under the Count's castle. Between them, under Lake Zarovich, is a knot where the water turns over. That is where the Undertow sleeps.
+- The hag laughs when they understand it. "He never told you he was sitting on its other end? Then he wanted you to hear it from me."
+
+**Faces.** The hag of Berez · Strahd, the Count
+
+**Loot.** The hag's fish-skin map of the drains (the Undertow sleeps under Lake Zarovich, where the water turns over) · A jar of someone's memory, unclaimed (Advantage on one check about Barovia's past) · The walking hut's regard: it will come when they whistle in the marsh, once
+
+**Clocks.** The Undertow wakes +1 · The Count's price +1
+
+**End on.** That night every hero dreams of bread, except the one who paid. They dream of water, and of someone very large, deep down, chewing something it cannot swallow.
+
+**Level.** Stay at 7.
+
+## Session 15 · The Lonely Tower — The Hunter's Last Notes
+
+*Level 7 → 8 · start at Gaze 5 · 3–4 hours*
+
+**Hook.** The last hunter has locked himself in his tower on the tarn. He is writing very fast, and he has stopped answering the door.
+
+The island tower south of the castle, the tarn round it, and the man inside. The last hunter has spent a year learning the Seep the way he learned every other monster: by letting it close. Now it is in him, and he is writing down what it thinks from the inside. His notes are the anatomy the party needs. Finishing them will cost him the rest of himself.
+
+**From your book.** Run the Lonely Tower and its door from your book, and the hunter's history (and whoever else in your book is looking for him). The app's Lonely Tower template builds the island, the workroom, the upper room and the roof.
+
+**Flood Edition.** The Seep took him slowly because he let it, and because it was curious too. The two of them have been interviewing each other through the walls of his body. He knows where its mind sits and how long it takes to move from one body of water to another; it knows everything about killing vampires. The Count wants the hunter alive and useful. The Seep wants the hunter finished and digested. The hunter wants one clean kill. They cannot all have what they want.
+
+> The tarn is black and perfectly flat, and the tower stands up out of it on its little island like a finger raised for quiet. One window high up is lit. Inside it, a man's shadow is writing, stops, holds its head in both hands for a long moment, and goes back to writing.
+
+### The tarn
+- The Count has sent for the hunter too, politely: two of his spawn wait on the shore to escort him to the castle. They offer to escort the party as well.
+- They will not cross running water, and the tarn is not running. Let a player wonder why the Count has not simply walked across it himself.
+- If the party fights them, the window upstairs goes dark, and stays dark until the last spawn falls.
+- ⚔ **The Count's hunters:** 2 × Vampire Spawn (CR 5), 1 × Night Spawn (CR 4)
+
+### The tower
+- The door is as stubborn as your book says, and the hunter will not open it. Let the party talk to him through it. He answers like a field report, sometimes in two voices.
+- Inside, the walls are papered with notes: diagrams of the Seep's body that is not a body, its pulse, its sleep. Some pages are in his hand. Some are in a hand that is not his and is getting neater.
+- ▦ **Dungeon:** The Lonely Tower — Builds the island and the workroom (floor 1), the upper room (floor 2) and the roof (floor 3). Start the party on the shore path.
+
+### The interview
+- He needs one more night to finish. By dawn the Seep will have him. He knows. He has done the sums.
+- Choice one: sit the night with him. Every hour, one hero hears the Seep speak through him and must answer one question honestly; the Chorus learns something true about each of them. By dawn the anatomy is finished.
+- Choice two: carry him to Krezk's pool tonight. He lives, clean, furious. The anatomy is half done, and he will spend the rest of the campaign trying to finish it the hard way.
+- Whatever they choose, he asks the same thing at the end: that if it comes to it, someone makes it a clean kill. Ask who promises.
+
+### What leaves him
+- If they sat the night, the Seep leaves him at dawn all at once, through the mouth, the eyes and the ink on the walls. It is not interested in him any more. It has what it came for.
+- The hunter, emptied, is still alive for a minute. That is the minute for the promise.
+- ⚔ **What leaves him at dawn:** 2 × Hollowstalker (CR 5), 4 × Seepling (CR 1/2)
+
+**Faces.** The last hunter · Strahd, the Count
+
+**Loot.** The last hunter's anatomy of the Seep (finished, or half finished and still being written) · His silvered kit: a crossbow, twenty bolts, a stake that has been sharpened very many times · Whatever the Seep learned about each of them that night (the DM keeps the list)
+
+**Clocks.** The Undertow wakes +1 · The Count's patience +1
+
+**End on.** On the roof, the party finds the hunter's last page weighted under a stone. It is in the neat hand. It says: "Thank you for the interview. Come and see me. I am under the lake."
+
+**Level.** Level 8 at the end of the session.
+
+## Session 16 · Argynvostholt — The Beacon
+
+*Level 8 · start at Gaze 6 · 3–4 hours*
+
+**Hook.** On the ridge north of the lake, the burned hall of a dead order. Its beacon has been dark for a long time.
+
+The ruined hall of the knights who rode against the Count and lost, and still have not stopped riding. Their beacon, lit, burns with a fire that does not care what it lands on: it burns wet. The party needs a lantern of it. The knights will not give their fire to anyone who will not swear to use it on the Count first.
+
+**From your book.** Run Argynvostholt, its knights, its dragon and what lighting the beacon takes from your book. The app's Argynvostholt template builds the courtyard and great hall, the upper galleries and the crypt.
+
+**Flood Edition.** The Seep tried the knights first. Dead men full of water, sitting in a cold hall: it should have been easy. It could not get in. They were already full of something: the one thing they have left, which is the oath. Purpose keeps the Seep out the way salt does. The knights know it, and are proud of it, and will not hear that there is anything in the valley worse than the Count. The Seep, shut out of the knights, has gone into the crypt instead, and is working at the dragon's bones.
+
+> The hall stands on its ridge with its roof gone, and snow falls straight into it. At the top of the broken tower is an iron cage, empty and black. Below, in the courtyard, a knight in burned armour stands at attention in the snow. He has been waiting a very long time. He does not look surprised to see you.
+
+### The courtyard and the hall
+- The last knight of the order takes them in. He is courteous, and has not slept since the order fell. He will tell them how it fell, in his own words, once.
+- The knights in the great hall sit at a long table with no food on it. They look up when anyone says the Count's name, all at once.
+- ▦ **Dungeon:** Argynvostholt — Builds the courtyard and great hall (floor 1), the upper galleries (floor 2) and the crypt of the knights (floor 3). Start the party at the gate.
+
+### The oath
+- The knights will give the beacon's fire to those who swear to turn it on the Count. The party needs it for the Undertow. They can lie, swear and mean it, or try to change the oath.
+- A lie works, but a hero who swore falsely here is seen by every revenant in the valley for the rest of the campaign, and the knights will come for them when the Undertow is done.
+- Changing the oath takes something the knights respect: a deed, a confession, or proof that the Seep is in their crypt. The proof is downstairs.
+- ⚔ **If they will not swear:** 3 × Revenant (CR 5)
+
+### The crypt
+- Floor 3. The Seep has built itself an Ossuary Bulwark out of the crypt's dead, and is pressing grey hands into the great bones at the back, trying to learn the shape of a dragon.
+- If the knights see it, they stop arguing. They come down the stairs together in the order they died.
+- ⚔ **In the dragon's crypt:** 1 × Ossuary Bulwark (CR 7), 2 × Husk-Templar (CR 4), 2 × Seep-Husk (CR 2)
+
+### The beacon
+- However they win the fire, lighting the beacon is a sight the whole valley sees. The Count sees it from his window, and the Gaze rises by one, and stays risen for a night.
+- The flame in a lantern lit from the beacon does not go out in rain, under water, or when the Seep is thrown on it. It burns the Seep like oil. It burns anything else as well; keep it shuttered.
+
+**Faces.** The last knight of Argynvostholt · Strahd, the Count
+
+**Loot.** A lantern lit from the beacon of Argynvostholt (fire that burns wet; shuttered, it keeps) · The order's blessing or its grudge, depending on the oath · A scale from the dragon's bones: resistance to necrotic damage while carried, and the Seep can find it anywhere
+
+**Clocks.** The Undertow wakes +1 · The Count's price +1
+
+**End on.** As they ride away, the beacon goes on burning on the ridge behind them. In its light, for the first time in a hundred years, the knights take their seats at the long table and begin to talk among themselves.
+
+**Level.** Stay at 8.
+
+## Session 17 · Yester Hill — The Green Heart
+
+*Level 8 → 9 · start at Gaze 6 · 3–4 hours*
+
+**Hook.** The singers on Yester Hill have stopped singing to the Count. They have found something new to sing to.
+
+The bare hill at the valley's western edge, its ring of stones and the tree in the middle that is not a tree. The singers, who have kept the hill for the Count for generations, have grafted the Bloom onto their tree and called it the land's answer to him. Under the graft, the tree's own heart is still green: the valley's life from before the Count and before the Bloom. The party needs it, and the singers will die to keep the graft.
+
+**From your book.** Run Yester Hill, its singers and its tree from your book for their numbers and what the book has them making. The app's Yester Hill template builds the hilltop, the ring and the fire.
+
+**Flood Edition.** The Bloom offered the singers what the Count never has: a reply. When they sing to it, it sings back, and the hill is greener than it has been in three hundred years. It is green the way a wound goes green. The singers love it. The tree is drowning in it. The green heart inside it is the one thing on the hill neither the Count nor the Bloom has touched, and if the party takes it out, the hill goes grey and the singers lose the only voice that ever answered them.
+
+> Yester Hill has been bare for as long as anyone remembers. It is not bare now. Grass up to the knee, flowers that open and close as you climb, and at the top, in the ring of stones, a tree that is breathing. The singers stand round it in a circle, hand in hand, and they are smiling.
+
+### The hillside
+- The grass closes over their boots and does not want to let go. Ask for a Constitution save every hundred feet; failure is a level of exhaustion that ends at the next long rest.
+- A singer comes down to meet them, gentle, joyful, half her face gone soft and green. She thanks them for coming to hear it sing.
+- ▦ **Dungeon:** Yester Hill — Builds the hilltop, the ring of stones, the singers' fire and the tree. Start the party at the foot of the slope.
+
+### The singers
+- They do not want to fight, and will not let anyone near the tree. Talk works on some; the first singer can be reached, the rest follow her.
+- If the party brings salt into the ring, the singing stops for a moment. In the silence, the tree makes a sound like someone waking up in pain.
+- ⚔ **The singers and their guard:** 4 × Druid (CR 2), 3 × Awakened Tree (CR 2), 4 × Bloomed Wolf (CR 1)
+
+### The grafted tree
+- Cut into the graft and the tree fights back with the Bloom's strength and its own anger. The Bloom Stalkers drop out of its crown.
+- The lantern from Argynvostholt, if they have it, burns the graft off clean. The tree screams in two voices, then one.
+- Inside, where the trunk splits, is a heart of green wood the size of a fist, warm, beating very slowly. It does not want to be taken. It will go with someone who promises to plant it somewhere it is needed.
+- ⚔ **The tree, waking:** 1 × Treant (CR 9), 2 × Bloom Stalker (CR 3), 6 × Sporeling (CR 1/4)
+
+### After
+- Without the heart the hill goes grey again in an hour. The singers sit in the dead grass and weep, or turn on the party, or turn on each other. Their first singer asks the party one question: "Now what will answer us?"
+- Somebody at the table might have a good answer. Let them give it. If it is the Count, the Count hears.
+
+**Faces.** The first singer of Yester Hill
+
+**Loot.** The green heart of Yester Hill (plant it where the water turns over) · A singer's torc: once a day, Speak with Plants, and the plants always tell the truth · The first singer's friendship, or her curse
+
+**Clocks.** The Undertow wakes +1 · Bloom tide -1
+
+**End on.** The heart beats once in its carrier's pack on the way down, out of time with theirs. Far off across the valley, under the lake, something feels it and turns over in its sleep.
+
+**Level.** Level 9 at the end of the session.
+
+## Session 18 · Lake Zarovich — The Water Turns Over
+
+*Level 9 · start at Gaze 7 · 3–4 hours*
+
+**Hook.** The fishermen of Lake Zarovich have stopped going out. The lake has started coming in.
+
+The black lake beside Vallaki, where the hag's map says the Undertow sleeps. The party comes to make ready: lay the salt, pour Krezk's water, mark the place where the water turns over. The lake knows they are coming. And on the shore, at sunset, the Count is waiting to name his price.
+
+**From your book.** Run the lake and its shore from your book for who fishes there and what the book keeps in the water. The app's Lake Zarovich template builds the shore, the jetty, the boathouse and the fisher's hut.
+
+**Flood Edition.** The Undertow is waking, and it is not ready either. It has been sending up pieces of itself to see who is on the shore: the Budding Mind, a thing that is mostly attention, rises in the reeds and watches. Everything the party does here tonight, it remembers in the morning. Everything they hide from it, it cannot plan for. A party that has the hunter's anatomy knows exactly how long it takes to learn.
+
+> The lake is so still it holds the whole sky, every star, the castle on its pillar and the lights of Vallaki along its edge. Then, a long way out, one of the stars goes out, and comes back, as if something very large has just breathed in under the surface.
+
+### The shore
+- The fisher's family will row them out for the price of the boat. They will not row back. They are leaving Barovia tonight, they say, and they believe it.
+- Laying the salt line takes the evening. Pouring Krezk's water marks a patch where the Chorus cannot sing. The hag's map shows them where the knot is: a boat's length across, a mile out, a thousand feet down.
+- ▦ **Dungeon:** Lake Zarovich — Builds the shore, the jetty, the boathouse and the fisher's hut. Start the party on the road from Vallaki.
+
+### What rises to look
+- The Budding Mind comes up out of the reeds with the Seeplings and the Husks around it like courtiers. It does not attack at once. It asks questions, in the voices of everyone the party has lost.
+- Every question it gets answered, it remembers. Kill it before it sinks and the Undertow wakes not knowing what they carry. Let it sink and it knows.
+- ⚔ **What rises to look:** 1 × The Budding Mind (CR 10), 6 × Seepling (CR 1/2), 4 × Seep-Husk (CR 2)
+
+### The price
+- At sunset the black carriage stops at the end of the jetty. He walks out over the water to meet them, and the water bears him up, because it is his.
+- Now he names his price for the salt, the stair and the quiet roads. It is a person: someone at his table, for one night or forever. He will take a different name if the party offers one, but only if it costs them as much.
+- If Ireena is with them, he asks her. He does not ask the party. Let her choose, and let the table live with it.
+- If they refuse, he goes. He is disappointed. Fill his patience; he will come for the price his own way after the lake.
+
+**Faces.** Strahd, the Count · Ireena Kolyana
+
+**Loot.** The salt line and the patch of Krezk water, laid and waiting · The place where the water turns over, marked with a buoy of the fisher's boat · Whatever the Count was paid
+
+**Clocks.** The Undertow wakes +2 · The Count's price +2
+
+**End on.** At midnight the lake turns over. Every well in Vallaki sings for an hour. When it stops, the surface is still again, and the stars are back, and in the middle of the lake there is a hole in the water that does not fill.
+
+**Level.** Stay at 9.
+
+## Session 19 · The Guest Beneath — Where the Water Turns Over
+
+*Level 9 → 10 · start at Gaze 8 · 4 hours*
+
+**Hook.** The hole in the lake goes all the way down. At the bottom, the Undertow is awake, and it has been expecting them since dinner.
+
+The end of Arc II. The party goes down through the hole in the lake to the knot where every drain in the valley meets, with whatever they gathered: salt, the pool's water, the hag's map, the hunter's anatomy, the beacon's fire, the green heart. Each one they have is a door the Undertow cannot close. Each one they lack is a door it can. The Count watches from his cistern, at the other end of the water.
+
+**From your book.** Nothing in your book. The Undertow's statblock is in the Bestiary. The app's Deep Caverns template builds the way down: open caverns, side passages, the black lake at the bottom.
+
+**Flood Edition.** The Undertow is not evil, any more than a flood is. It is one mind made of everyone it has drowned, and it wants what every mind wants: to go on. It will offer them that too. Each hero gets one offer, in the voice of someone they lost, and each offer is real. The party wins if they plant the green heart in the knot and hold it until the land takes the water back. They do not have to kill the Undertow. They have to make it somewhere else's weather.
+
+> The water stands up on either side of you like walls of black glass, and the hole goes down, and down, and the light from the lantern goes with you. Far below, something enormous is singing the song the singers on Yester Hill used to sing, and it has every one of their voices.
+
+### The way down
+- Floor by floor, the walls are the bottom of the lake: drowned boats, drowned trees, drowned people standing upright with their eyes open. They turn their heads to follow the lantern.
+- Each arm against the Undertow the party carries opens a way: salt makes a path it will not cross, Krezk's water a room it cannot sing in, the map a shortcut, the anatomy the knowledge of when it sleeps. For each arm they lack, add a floor's worth of Shift.
+- ▦ **Dungeon:** The Deep Caverns — Builds the way down under the lake: four floors of open caverns and side passages, the black lake at the bottom. Start the party on floor 1.
+
+### The Chorus
+- Floor 3. Everything the Seep ever took, built into a Reliquary Colossus, with Quill-Choirs singing it into motion. The beacon's fire is the fast answer here; the slow answer is to make it listen to the gap in the Chorus.
+- If a hero carries the Oven's bread, the Colossus stops for one round to look at them. The whole Chorus goes quiet, the way a room does when someone it remembers walks in.
+- ⚔ **The Chorus stands up:** 1 × Reliquary Colossus (CR 12), 2 × Quill-Choir (CR 4)
+
+### The knot
+- Floor 4. The Undertow fills the cavern like a held breath. It makes its offers first: one each, in a lost voice. Anyone who takes one leaves the fight, unharmed, and is never quite theirs again.
+- The hunter's anatomy says where its mind sits and when it moves. Strike there at the right moment for double damage, once a round.
+- Plant the green heart in the knot, where the water turns over. Then hold it for three rounds while the land wakes up around it. That is the fight. Whoever holds the heart cannot be moved by the Undertow while the salt line holds.
+- At the third round the water starts to run the right way: down and out, under the mountains, out of Barovia. The Undertow goes with it, singing, and is gone.
+- ⚔ **The Undertow:** 1 × The Undertow (CR 16)
+
+### The other end
+- Coming up, the party surfaces in the Count's cistern, not the lake. He is on the stair, clapping, once.
+- If he was paid, he thanks them for their company, and takes what he was promised before dawn. If he was not, he lets them go home, because he can wait, and he would like them to know he can.
+- This is the end of Arc II. The valley is his again, all of it, with nothing in it but him. Ask the table whether that is better.
+
+**Faces.** Strahd, the Count · Ireena Kolyana · The last hunter
+
+**Loot.** The Undertow's last offer, if anyone took it · A drop of the water that ran out of Barovia: once, it can carry one message past the Mists · The valley, ownerless of anything but him
+
+**Clocks.** The Undertow wakes -8 · Bloom tide -4 · The Count's patience +2
+
+**End on.** At dawn, for the first time since the iron thing fell out of the sky, the valley is quiet. No singing in the wells. No green light in the trees. The mist lies in the low places like a cat asleep. And from every window in the castle, a light comes on.
+
+**Level.** Level 10.
+
 ## Faces
 - **Strahd, the Count** — Tall, exact, always the most composed person in the room. *Want:* To be chosen, not merely survived. *Fear:* A story in his land that is not about him. *Lever:* Pride. Insult the Bloom and he will help you kill it — for a price he names later. (If he dies the domain does not get kinder. It gets ownerless.)
 - **Ireena Kolyana** — A burgomaster's daughter who has already buried one life. *Want:* A road that leaves the valley. *Fear:* Becoming a costume in someone else's romance. *Lever:* Protect the living in the village and she will walk into worse rooms with you. (Her death accelerates every clock. Do not spend her cheap.)
@@ -546,6 +976,10 @@ The Hand-Warrens, Saint Andral, and the first sight of the Undertow. This is the
 - **The vintner** — Purple under the nails, faith in the next harvest. *Want:* The vines to answer to people again. *Fear:* A season with no wedding and no wine. *Lever:* Protect a wagon and you own a bottle that matters. (Can die. The cellar becomes a Bloom pantry.)
 - **Marta Holloway (the Lantern & Ladle)** — Flour to the elbows, a ladle she holds like a sceptre. *Want:* Her salt, her regulars fed, and one winter without anyone she loves going missing. *Fear:* That the road is not safe any more, and never will be again. *Lever:* Feed her a true story and she will feed you for a month. (Session 0 only — she is outside the mists. Let her be the warm thing they remember.)
 - **The stranger in the Snug** — Pale, beautifully dressed, drinking nothing, tipping everyone. *Want:* To see which of them would follow a friend into the dark. *Fear:* Disappointing his master. *Lever:* He answers one question honestly, then leaves while they are looking at the door. (He is not the Count. He works for him. He is gone before anyone can roll.)
+- **Dmitri Krezkov, burgomaster of Krezk** — A big man gone quiet, with a dead son's coat over his own. *Want:* Krezk shut, clean and left alone. *Fear:* That the next stranger through the gate is the one who brings it in. *Lever:* The good year's wine opens the gate. Only a favour opens a cask of the pool's water. (Can die. The gate stays open the next night, and something walks in.)
+- **The hag of Berez** — A grandmother out of a winter story, wet to the knees, smelling of reeds and old honey. *Want:* To be the last one left in Berez when the water comes up. *Fear:* Running out of memories to feed it. *Lever:* She trades in memories, and she always wants the one you would least like to lose. (Can die. Her map drowns with her unless someone has read it.)
+- **The last knight of Argynvostholt** — Burned armour, a straight back, and no breath in the cold. *Want:* The oath kept: the Count brought down, whatever it costs anyone. *Fear:* That the order fell for nothing. *Lever:* Show him a deed the order would have honoured, or the Seep in his crypt. (He cannot die while the oath stands. He comes back in a week, angrier.)
+- **The first singer of Yester Hill** — A woman with flowers in her hair and half her face gone soft and green. *Want:* Something in the valley that answers when she sings. *Fear:* Silence. The old silence, after the Count stopped listening. *Lever:* Give her something else to sing to, and mean it. (Can die. The hill goes grey, and the singers who are left go to the castle and beg.)
 
 ## Omen
 1. A church bell rings thirteen and then is ashamed.
@@ -612,3 +1046,25 @@ The Hand-Warrens, Saint Andral, and the first sight of the Undertow. This is the
 10. If they ask the dead for help, the dead will help. The invoice arrives at dawn.
 11. Serve the wine first. People tell the truth while they are still flattered.
 12. A scarecrow that points is a map. Follow the finger once. Never twice.
+
+## Omen, later
+*Join the table once the clock reaches the number.*
+
+- **The Undertow wakes 1+.** Every bucket drawn tonight comes up a little warmer than the night.
+- **The Undertow wakes 2+.** A fisher's boat drifts in to the Vallaki shore with the nets out and nobody in it. The nets are full of keys.
+- **The Undertow wakes 3+.** Rain falls upward for a moment over Lake Zarovich, and the whole town sees it.
+- **The Undertow wakes 4+.** Puddles in the square hold the wrong sky: stars at noon, and one of them is moving.
+- **The Undertow wakes 5+.** In every house that keeps a basin, the water has turned to face the lake.
+- **The Undertow wakes 6+.** Someone hears their own name sung up out of a well in a voice they buried.
+- **The Count's price 2+.** A place is laid at a Vallaki table for a guest no one invited. The card on the plate has one of their names on it.
+
+## Rumor, later
+*Join the table once the clock reaches the number.*
+
+- **The Undertow wakes 1+.** The fishermen of the lake say the catch has started swimming toward the boats.
+- **The Undertow wakes 2+.** The well in the Vallaki square sang last night. The priest says it was the wind. There was no wind.
+- **The Undertow wakes 3+.** A drowned man walked home to Vallaki and sat down to supper. His family let him. They are not talking.
+- **The Undertow wakes 4+.** The rivers are all running to the lake now. The miller's wheel turns backward.
+- **The Undertow wakes 6+.** There is a hole in the middle of the lake that does not fill. People row out to look at it, and some of them stay.
+- **The Count's price 1+.** The Count has been asking the burgomaster which names in town would be missed.
+- **The Count's price 3+.** A black carriage waits outside one particular house every night now. It has not taken anyone. Yet.

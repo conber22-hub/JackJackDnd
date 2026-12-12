@@ -164,7 +164,7 @@ function turnedBack(t){
   setTimeout(() => {
     if (t.dead || !f.mistWall?.includes(t.y * f.W + t.x)) return;
     t.x = from.x; t.y = from.y; syncTokens(); updateVision();
-    showCard({ kind:'seep', title:`The Mists turn ${t.name} around`, flair:'You walk into the white, and keep walking, and walk out of it again: here, facing the way you came. Your boots are wet to the knee. It has been longer than it felt.',
+    showCard({ kind:'seep', place:'mists', title:`The Mists turn ${t.name} around`, flair:'You walk into the white, and keep walking, and walk out of it again: here, facing the way you came. Your boots are wet to the knee. It has been longer than it felt.',
       lines:['Constitution save <b>DC 20</b> or gain one level of exhaustion.', 'Nobody leaves Barovia this way. Not while he wants you here.'] });
     toPlayers({ t:'banner', text:`The Mists turn ${t.name} around` }, 'world');
     log(`🌫 The Mists turn ${t.name} back.`); changed();
@@ -199,10 +199,10 @@ function announceFound(fd){
   const f = state.floors[fd.floor];
   if (fd.what === 'trap'){
     const k = TRAP_KINDS[fd.obj.kind];
-    showCard({ kind:'', title:`${fd.who.name} spots a trap`, sub:`${k?.n || 'Trap'} · passive Perception ${fd.who.passive}`, flair:'Something about that flagstone is wrong.' });
+    showCard({ kind:'', title:`${fd.who.name} spots a trap`, sub:`${k?.n || 'Trap'} · passive Perception ${fd.who.passive}`, flair:'Something about that flagstone is wrong.', trap:{ k:k ? fd.obj.kind : 'pit', seed:(fd.obj.i || 0) >>> 0 } });
     log(`${fd.who.name} spots a ${k?.n || 'trap'} on ${f.name}.`);
   } else {
-    showCard({ kind:'', title:`${fd.who.name} finds a secret door`, sub:`passive Perception ${fd.who.passive}`, flair:'A seam in the stone that is a little too straight.' });
+    showCard({ kind:'', title:`${fd.who.name} finds a secret door`, sub:`passive Perception ${fd.who.passive}`, flair:'A seam in the stone that is a little too straight.', trap:{ k:'secret', s:1 } });
     log(`${fd.who.name} finds a secret door on ${f.name}.`);
   }
   buildFloor(fd.floor);
@@ -251,7 +251,7 @@ export function fall(t){
   t.floor++; const spot = nearestOpen(t.floor, t.x, t.y); if (spot){ t.x = spot.x; t.y = spot.y; }
   addCond(t, 'prone', 1);
   log(`${t.name} falls through to ${below.name}!`);
-  showCard({ kind:'', title:`${t.name} falls`, sub:below.name, flair:'Down through the dark, and the floor below comes up fast.' });
+  showCard({ kind:'', trap:{ k:'collapse', s:1, seed:t.x * 31 + t.y }, title:`${t.name} falls`, sub:below.name, flair:'Down through the dark, and the floor below comes up fast.' });
   updateVision(); rebuildFog(); syncTokens();
   if (ui.selected === t.id || (ui.role === 'dm' && !state.tokens.some(o => o.floor === ui.floor && o.kind !== 'monster' && !o.dead))) goFloor(t.floor);
   changed();
@@ -263,7 +263,7 @@ export function springSnare(t, s){
   s.armed = false; sfx('trap');
   const S = saveRoll(t, s.save || 'dex'), ok = S.tot >= s.dc, by = tokById(s.by);
   if (!ok && !immuneTo(t, s.cond || 'prone')) addCond(t, s.cond || 'prone', 1);
-  showCard({ kind:ok ? '' : 'crit', title:`${t.name} hits the tripline`, sub:by ? `${by.name}'s snare` : 'a snare',
+  showCard({ kind:ok ? '' : 'crit', trap:{ k:'wire', s:1, seed:t.x * 31 + t.y }, title:`${t.name} hits the tripline`, sub:by ? `${by.name}'s snare` : 'a snare',
     lines:[`${String(s.save || 'dex').toUpperCase()} save ${S.r}${S.tot - S.r >= 0 ? '+' : ''}${S.tot - S.r} = <b>${S.tot}</b> vs ${s.dc}: <b>${ok ? 'keeps their feet' : `falls ${esc(s.cond || 'prone')}`}</b>`] });
   log(`🪤 ${t.name} ${ok ? 'stumbles over' : 'is brought down by'} a tripline.`);
 }
@@ -284,7 +284,7 @@ export function triggerTrap(t, tr){
     if (dmg) applyDamage(o, dmg, k.type, null, true);
     if (!ok && k.fx?.includes('pit') && !o.dead) fallers.push(o);
   }
-  showCard({ kind:'crit', title:`${k.icon} ${k.n}!`, sub:`${t.name} sets it off`, flair:k.f, lines });
+  showCard({ kind:'crit', title:`${k.icon} ${k.n}!`, sub:`${t.name} sets it off`, flair:k.f, lines, trap:{ k:TRAP_KINDS[tr.kind] ? tr.kind : 'pit', s:1, seed:tr.i >>> 0 } });
   makeNoise(t.floor, x, y, tr.kind === 'bell' ? 2 : 1, `${k.n} goes off`);
   log(`${t.name} triggers a ${k.n} on ${f.name}.`);
   buildFloor(t.floor);
@@ -297,7 +297,7 @@ export function disarmTrap(actor, L, id){
   if (ui.role === 'player'){ sendHost({ t:'disarm', floor:L, id }); return; }
   const f = state.floors[L], tr = f.traps.find(t => t.id === id); if (!tr || !actor) return;
   const k = TRAP_KINDS[tr.kind], dc = k?.find ?? 13, r = d(20), tot = r + (actor.check || 0), ok = tot >= dc;
-  showCard({ kind:ok ? '' : 'miss', title:`${actor.name} works at the ${k?.n || 'trap'}`, sub:`Disarm · DC ${dc}`, lines:[`d20 <b>${r}</b> + ${actor.check || 0} = <b>${tot}</b> — <b>${ok ? 'DISARMED' : tot <= dc - 5 ? 'SET IT OFF' : 'not yet'}</b>`] });
+  showCard({ kind:ok ? '' : 'miss', trap:{ k:TRAP_KINDS[tr.kind] ? tr.kind : 'pit', s:!ok && tot <= dc - 5 ? 1 : 0, seed:tr.i >>> 0 }, title:`${actor.name} works at the ${k?.n || 'trap'}`, sub:`Disarm · DC ${dc}`, lines:[`d20 <b>${r}</b> + ${actor.check || 0} = <b>${tot}</b> — <b>${ok ? 'DISARMED' : tot <= dc - 5 ? 'SET IT OFF' : 'not yet'}</b>`] });
   log(`${actor.name} ${ok ? 'disarms' : 'fails to disarm'} a ${k?.n || 'trap'}.`);
   if (ok){ tr.armed = false; buildFloor(L); }
   else if (tot <= dc - 5) triggerTrap(actor, tr);
@@ -312,7 +312,7 @@ export function doorAction(actor, L, id, act){
   const before = dr.state, x = dr.i % f.W, y = (dr.i / f.W) | 0;
   if (act.startsWith('set:')) dr.state = act.slice(4);
   else if (act === 'toggle'){
-    if (dr.state === 'locked'){ showCard({ kind:'miss', title:'Locked', sub:`DC ${dr.dc} to pick or force`, flair:'The handle turns a quarter-inch and stops.' }); return; }
+    if (dr.state === 'locked'){ showCard({ kind:'miss', obj:{ a:'pick', m:'wood', ok:false }, title:'Locked', sub:`DC ${dr.dc} to pick or force`, flair:'The handle turns a quarter-inch and stops.' }); return; }
     if (dr.state === 'open' && tokenAt(L, x, y)){ toast('Someone is standing in the doorway.'); return; }
     dr.state = dr.state === 'open' ? 'closed' : 'open';
     if (actor) log(`${actor.name} ${dr.state === 'open' ? 'opens' : 'closes'} a door.`);
@@ -320,7 +320,7 @@ export function doorAction(actor, L, id, act){
   else if (act === 'pick' || act === 'force'){
     if (!actor) return;
     const r = d(20), mod = act === 'pick' ? (actor.check || 0) : saveBonus(actor, 'str') + 2, dc = act === 'pick' ? dr.dc : dr.dc + 2, tot = r + mod, ok = tot >= dc;
-    showCard({ kind:ok ? '' : 'miss', title:`${actor.name} ${act === 'pick' ? 'picks the lock' : 'throws a shoulder into the door'}`, sub:`DC ${dc}`,
+    showCard({ kind:ok ? '' : 'miss', obj:{ a:act === 'pick' ? 'pick' : 'force', m:'wood', ok }, title:`${actor.name} ${act === 'pick' ? 'picks the lock' : 'throws a shoulder into the door'}`, sub:`DC ${dc}`,
       lines:[`d20 <b>${r}</b> + ${mod} = <b>${tot}</b> — <b>${ok ? (act === 'pick' ? 'UNLOCKED' : 'IT GIVES') : 'it holds'}</b>`], flair:act === 'force' ? 'The sound carries a long way down here.' : '' });
     log(`${actor.name} ${ok ? (act === 'pick' ? 'unlocks' : 'forces open') : 'fails to open'} a door.`);
     if (ok) dr.state = act === 'pick' ? 'closed' : 'open';
@@ -337,7 +337,7 @@ export function search(actor){
   const f = state.floors[actor.floor], r = d(20), tot = r + ((actor.passive || 10) - 10), found = [];
   for (const tr of f.traps) if (tr.armed && !tr.found && cheb(actor.x, actor.y, tr.i % f.W, (tr.i / f.W) | 0) <= 3 && tot >= (TRAP_KINDS[tr.kind]?.find ?? 13)){ tr.found = true; found.push(TRAP_KINDS[tr.kind]?.n || 'a trap'); }
   for (const dr of f.doors) if (dr.state === 'secret' && cheb(actor.x, actor.y, dr.i % f.W, (dr.i / f.W) | 0) <= 3 && tot >= dr.dc){ dr.state = 'closed'; dr.found = true; found.push('a secret door'); }
-  showCard({ kind:found.length ? '' : 'miss', title:`${actor.name} searches`, sub:'Perception · 15 ft.', lines:[`d20 <b>${r}</b> ${tot - r >= 0 ? '+' : '−'} ${Math.abs(tot - r)} = <b>${tot}</b>`, found.length ? `Found: <b>${esc(found.join(', '))}</b>` : 'Nothing — or nothing they can find.'] });
+  showCard({ kind:found.length ? '' : 'miss', check:{ id:'skill:Perception', ok:found.length > 0 }, title:`${actor.name} searches`, sub:'Perception · 15 ft.', lines:[`d20 <b>${r}</b> ${tot - r >= 0 ? '+' : '−'} ${Math.abs(tot - r)} = <b>${tot}</b>`, found.length ? `Found: <b>${esc(found.join(', '))}</b>` : 'Nothing — or nothing they can find.'] });
   log(`${actor.name} searches${found.length ? ` and finds ${found.join(', ')}` : ''}.`);
   // containers next to the searcher open (one roll each on their table, data/loot.js, unless the DM wrote what's
   // inside); a locked one stays shut. Hidden stashes in the furniture beside them are found on a good enough roll.
@@ -377,7 +377,7 @@ export function setDread(n){
     if (state.dread > old){
       sfx('boom');
       if (state.dread >= 5) sendWhisper(pick(WHISPERS));
-      showCard({ kind:state.dread >= 7 ? 'crit' : '', title:`👁 Gaze ${state.dread} · ${D.n}`, flair:D.text, lines:dreadRulesLines(D) });
+      showCard({ kind:state.dread >= 7 ? 'crit' : '', title:`👁 Gaze ${state.dread} · ${D.n}`, flair:D.text, lines:dreadRulesLines(D), gaze:state.dread });   // (his eye, painted, opening wider)
     }
   }
   renderTop(); changed();

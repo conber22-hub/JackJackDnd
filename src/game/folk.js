@@ -9,6 +9,7 @@
        on the road (engine/nemesis.js pickAmbushers)
      · tapping one: what they say, and the rumour they pass on (to the players through the outbox, as any card);
        whether it's true, and who a spy reports to, on the DM's screen alone */
+import { courtFields } from '../engine/court-portrait.js';
 import { state, ui } from '../engine/state.js';
 import { populate, stepFolk, witnesses, tellTheCourt, greet, rumourFor } from '../engine/folk.js';
 import { TEMPLATES } from '../data/themes.js';
@@ -106,7 +107,8 @@ export function witnessed(L, event){
   const told = news.filter(n => n.who);
   if (told.length){
     const names = told.map(n => court().members.find(m => m.id === n.who)).filter(Boolean).map(m => `${m.name} ${m.epithet}`);
-    showCard({ kind:'seep', title:'👁 The Count\'s eyes saw that', sub:`Word goes to ${names.join(' and ')}`, lines:told.map(n => n.text) }, false);
+    const first = court().members.find(m => m.id === told[0].who);
+    showCard({ kind:'seep', ...(first ? { nem:courtFields(first) } : {}), title:'👁 The Count\'s eyes saw that', sub:`Word goes to ${names.join(' and ')}`, lines:told.map(n => n.text) }, false);
   }
   return news;
 }
@@ -115,12 +117,12 @@ export function witnessed(L, event){
    sees whether the rumour is true and whom a spy serves. A player who taps one asks the DM, like any action. */
 export function talkTo(p, { by = null } = {}){
   if (!p) return;
-  if (ui.role !== 'dm'){ sendHost({ t:'talk', L:ui.floor, id:p.id }); showCard({ kind:'', title:p.name || roleName(p), sub:p.name ? roleName(p) : '', flair:'You go over to them. (The DM tells you what they say.)' }, false); return; }
+  if (ui.role !== 'dm'){ sendHost({ t:'talk', L:ui.floor, id:p.id }); showCard({ kind:'', folk:{ r:p.role, n:p.name || '', s:p.id }, title:p.name || roleName(p), sub:p.name ? roleName(p) : '', flair:'You go over to them. (The DM tells you what they say.)' }, false); return; }
   const r = rng(), said = greet(p, { gaze:state.dread || 1, night:night() }, r), heard = p.role === 'dog' ? null : rumourFor(p, court(), { gaze:state.dread || 1 }, r);
   const rumour = heard && heard.text !== said ? heard : null;
   const trouble = openTroubleBy(p.id), life = state.floors[ui.floor]?.lives?.[p.id];
   const first = life && !p.met; if (first) p.met = true;   // (the first time: who they are, in a line or two)
-  showCard({ kind:'', title:p.name || roleName(p), sub:`${p.name ? roleName(p) : ''}${by ? `${p.name ? ' · ' : ''}${by} talks to them` : ''}`, flair:trouble ? trouble.text : first ? introduce(life, { night:night() }) : said, lines:rumour && !trouble ? [`“${rumour.text}”`] : [], cat:'world' });
+  showCard({ kind:'', folk:{ r:p.role, n:p.name || '', s:p.id }, title:p.name || roleName(p), sub:`${p.name ? roleName(p) : ''}${by ? `${p.name ? ' · ' : ''}${by} talks to them` : ''}`, flair:trouble ? trouble.text : first ? introduce(life, { night:night() }) : said, lines:rumour && !trouble ? [`“${rumour.text}”`] : [], cat:'world' });
   const m = p.spy && court().members.find(x => x.id === p.spy.for), about = rumour?.about && court().members.find(x => x.id === rumour.about);
   const notes = [
     ...(m ? [`👁 One of the Count's eyes: reports to ${m.name} ${m.epithet}${p.seen?.length ? ` (has seen: ${p.seen.map(s => s.kind).join(', ')})` : ''}`] : []),
@@ -163,6 +165,7 @@ setInterval(() => {
 const today = () => state.campaign?.valley?.day ?? 1;
 const speaker = () => { const sel = ui.selected && state.tokens.find(t => t.id === ui.selected && t.kind === 'pc'); return sel || state.tokens.find(t => t.kind === 'pc' && t.floor === ui.floor && !t.dead); };
 const APPROACH = { persuade:'🗣 Persuade', deceive:'🎭 Deceive', intimidate:'😠 Intimidate', bribe:'🪙 Bribe (5 gp)', perform:'🎻 Perform', insight:'🔍 Read them' };
+const faceOf = p => ({ r:p.role, n:p.name || '', s:p.id });   // what their painted face is drawn from (engine/folk-face.js)
 const FEEL = { friendly:'friendly 🙂', indifferent:'indifferent 😐', hostile:'hostile 😠', terrified:'terrified 😨' };
 function talkRow(p){
   p.day = today(); const feel = attitudeOf(p, { gaze:state.dread || 1 }), mem = recall(p).slice(-2);
@@ -174,13 +177,13 @@ export function influenceFolk(L, id, approach){
   const hero = who.charId ? state.characters?.[who.charId] : null;
   p.day = today();
   const offer = approach === 'bribe' ? 5 : 0;
-  if (offer && hero){ const paid = spendCoins(hero.coins || {}, offer); if (!paid){ showCard({ kind:'miss', title:`${who.name} can't pay`, sub:'5 gp' }, false); return; } hero.coins = paid; }
+  if (offer && hero){ const paid = spendCoins(hero.coins || {}, offer); if (!paid){ showCard({ kind:'miss', title:`${who.name} can't pay`, sub:'5 gp', talk:{ a:'broke', f:faceOf(p) } }, false); return; } hero.coins = paid; }
   const out = influence(p, { approach, hero:hero || { mods:{ cha:2, wis:1 } }, offer, rng:Math.random, gaze:state.dread || 1 });
   Object.assign(p, { memories:out.person.memories });
   if (out.cost?.witness) witnessed(L, { kind:'intimidation', x:p.x, y:p.y });
   const feel = attitudeOf(p, { gaze:state.dread || 1 });
   const lines = [out.roll ? `${who.name}: ${out.roll.raw} + ${out.roll.bonus} = <b>${out.roll.total}</b> against DC ${out.dc}` : '', esc(out.text), `Now: ${FEEL[feel] || feel}`].filter(Boolean);
-  showCard({ kind:out.ok ? 'good' : 'miss', title:`${APPROACH[approach]} · ${p.name || p.role}`, sub:who.name, lines, cat:'rolls' });
+  showCard({ kind:out.ok ? 'good' : 'miss', title:`${APPROACH[approach]} · ${p.name || p.role}`, sub:who.name, lines, cat:'rolls', talk:{ a:approach, ok:!!out.ok, f:faceOf(p), now:feel } });
   log(`🗣 ${who.name} tries to ${approach} ${p.name || p.role}: ${out.ok ? 'it works' : 'no good'} (now ${feel}).`);
 }
 

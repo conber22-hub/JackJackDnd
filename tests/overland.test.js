@@ -85,3 +85,16 @@ test('every place in the valley has a map to enter', () => {
     assert.ok(s.floors[0].rooms.some(r => r.name === VALLEY_PLACES.find(p => p.id === id).name));
   }
 });
+
+test('the Undertow\'s road events wait for its clock', async () => {
+  const { ROAD_EVENTS } = await import('../src/data/barovia-map.js');
+  const { BEST } = await import('../src/data/bestiary.js');
+  const water = ROAD_EVENTS.filter(e => e.undertow);
+  assert.ok(water.length >= 6);
+  for (const e of water) for (const [id] of e.enc || []) assert.ok(BEST[id], `${e.label}: ${id} is a real creature`);
+  const g = mulberry32(11);
+  for (let i = 0; i < 200; i++) assert.ok(!rollEvents(g, { gaze:10, bloom:true, undertow:0 }, 3).some(e => e.undertow));
+  for (let i = 0; i < 200; i++) assert.ok(!rollEvents(g, { gaze:10, bloom:true, undertow:2 }, 3).some(e => e.undertow > 2));
+  let seen = 0; for (let i = 0; i < 300; i++) seen += rollEvents(g, { gaze:10, bloom:true, undertow:8 }, 3).filter(e => e.undertow).length;
+  assert.ok(seen > 0, 'a full Undertow clock brings its events onto the road');
+});

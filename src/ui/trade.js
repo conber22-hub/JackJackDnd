@@ -5,6 +5,7 @@ import { state, ui, tokById } from '../engine/state.js';
 import { esc, $ } from '../util/core.js';
 import { itemInfo, coinValueGp, migrateSheet } from '../engine/inventory.js';
 import { stockOf, tradingHeroes, haggleFor, buyFrom, sellTo } from '../game/trade.js';
+import { folkBadgeSVG } from '../engine/folk-face.js';
 import { folkPlace, folkAt, roleName } from '../game/folk.js';
 
 let T = null;   // { L, pid, hero, deals:{ name:{ gp, line } } }
@@ -28,7 +29,7 @@ export function renderTrade(){
   const place = folkPlace(T.L), rows = stockOf(p, place), heroes = tradingHeroes(T.L), hero = tokById(T.hero);
   const sheet = hero && migrateSheet(state.characters[hero.charId]);
   const sellable = (sheet?.inv || []).filter(i => !i.equipped && !i.attuned && Number.isFinite(itemInfo(i)?.cost));
-  box.innerHTML = `<h1 style="font-size:24px">🛒 ${esc(p.name)} <span class="muted" style="font-size:15px">${esc(roleName(p))}</span></h1>
+  box.innerHTML = `<h1 style="font-size:24px"><span class="folk-badge">${folkBadgeSVG({ r:p.role, n:p.name, s:p.id })}</span> ${esc(p.name)} <span class="muted" style="font-size:15px">${esc(roleName(p))}</span></h1>
     <div class="row"><label class="muted">Buying: <select class="txt" style="width:auto" data-edit="tradeHero">${heroes.map(h => `<option value="${h.id}" ${h.id === T.hero ? 'selected' : ''}>${esc(h.name)}</option>`).join('') || '<option>no hero with a sheet</option>'}</select></label>
       ${sheet ? `<span class="muted">· ${+coinValueGp(sheet.coins).toFixed(2)} gp in their purse</span>` : ''}</div>
     ${heroes.length ? '' : '<div class="muted">Only heroes with a character sheet can trade (bring one to the table, or make one in the Tokens tab).</div>'}

@@ -2,7 +2,8 @@
    before anyone shuts their eyes, then the night (game/rest.js). "Just rest" keeps the old, no-questions long rest. */
 import { state } from '../engine/state.js';
 import { esc, $ } from '../util/core.js';
-import { REST_PLACES, guessPlace, sleepers, preview, sleep } from '../game/rest.js';
+import { REST_PLACES, guessPlace, sleepers, preview, sleep, restPic } from '../game/rest.js';
+import { restSceneSVG } from '../engine/rest-art.js';
 import { longRest } from '../game/resources.js';
 import { renderPanel } from './panels.js';
 
@@ -26,7 +27,9 @@ export function closeRest(){ $('#restModal')?.classList.add('hidden'); }
 function render(){
   const box = $('#restBox'); if (!box || !R) return;
   const q = preview(R.kind, [...R.watch]), heroes = sleepers();
+  const pic = restPic(R.kind, [...R.watch], q.comfort);
   box.innerHTML = `<h1 style="font-size:24px">🌙 A long rest</h1>
+    <div class="rest-art">${restSceneSVG({ kind:pic.k, sleep:pic.s, watch:pic.w, comfort:pic.c, colours:pic.col }, { w:480 })}</div>
     <div class="row"><label class="muted">Where <select class="txt" style="width:auto" data-rsf="kind">${Object.entries(REST_PLACES).map(([k, n]) => `<option value="${k}" ${k === R.kind ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
     <div class="muted" style="margin-top:6px">Who keeps watch</div>
     <div class="row" style="flex-wrap:wrap">${heroes.map(t => `<label class="muted"><input type="checkbox" data-rsf="watch" value="${t.id}" ${R.watch.has(t.id) ? 'checked' : ''}> ${esc(t.name)}</label>`).join('') || '<span class="muted">No heroes on the map.</span>'}</div>

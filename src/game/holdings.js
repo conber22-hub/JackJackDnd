@@ -16,6 +16,11 @@ import { buildFloor } from '../render/floors.js';
 import { court, dayHooks } from './court.js';
 import { canHire, hire as hireHand, payDay, moraleCheck, watchForEyes, week, defenders as handDefenders } from '../engine/hirelings.js';
 import { RATES, SKILL_OF } from '../data/hirelings.js';
+import { hashName } from '../engine/estate-art.js';
+// 🏰 the holding as a card's picture (engine/estate-art.js): what stands, what goes up, the hands, the wagons, a raid
+const estatePic = (h, more = {}) => ({ kind:h.kind, built:(h.modules || []).filter(p => p.built && p.hp > 0).map(p => p.module),
+  building:[...(h.modules || []).filter(p => !p.built).map(p => p.module), ...(h.projects || []).map(p => p.module)].slice(0, 24),
+  crew:(h.hired || []).length, wagons:(state.campaign?.transport || []).length, seed:hashName(h.name), ...more });
 
 export { KINDS, MODULES };
 export const KIND_NAMES = { camp:'⛺ Camp', house:'🏠 House', homestead:'🌾 Homestead', outpost:'🗼 Outpost', fort:'🏯 Fort', keep:'🏰 Keep' };
@@ -206,7 +211,7 @@ export function workDays(id, days = 1){
   if (spentAll) lines.push(`${spentAll} gp paid from the stores for materials and labour.`);
   if (!anyone) lines.push('Nobody worked: bring the party here, or hire hands (and keep gold in the stores for their wages).');
   h.log = [...(h.log || []), ...lines.map(t => `Day ${day() + 1}: ${t}`)].slice(-30);
-  if (lines.length) showCard({ kind:'', title:`🏰 ${h.name}`, lines }, false);
+  if (lines.length) showCard({ kind:'', title:`🏰 ${h.name}`, lines, estate:estatePic(h) }, false);
   draw(h); changed();
   return { finished:finishedAll };
 }
@@ -227,7 +232,7 @@ export function growTo(id, kind){
   Object.assign(h, r.holding);
   // the bigger bounds, kept on the map, around the old ones
   const f = floorOf(h); if (f){ const b = h.bounds; h.bounds = { ...b, x:Math.max(1, Math.min(f.W - 1 - b.w, b.x)), y:Math.max(1, Math.min(f.H - 1 - b.h, b.y)) }; }
-  log(`🏰 ${h.name} grows into a ${kind}.`); showCard({ kind:'', title:`🏰 ${h.name} is a ${kind} now`, lines:['More room, and more it can hold.'] }); changed();
+  log(`🏰 ${h.name} grows into a ${kind}.`); showCard({ kind:'', title:`🏰 ${h.name} is a ${kind} now`, lines:['More room, and more it can hold.'], estate:estatePic(h) }); changed();
 }
 
 /* Each new day: the hired hands build (the party too, if they're there), the week's upkeep and income, and the
@@ -242,7 +247,7 @@ function holdingsDay(){
       const w = h.hired.find(x => x.id === f.id), m = court()?.members.find(x => x.id === f.member);
       if (!w || w.exposed) continue;
       w.exposed = { member:f.member, tell:f.tell };
-      showCard({ kind:'', title:`👁 ${w.name} is one of the Count's eyes`, lines:[f.tell, `They watch for ${m ? `${m.name} ${m.epithet}` : 'his court'}.`, 'Dismiss them, or keep them and feed them lies (the 🏰 crew list).'] }, false);
+      showCard({ kind:'', folk:{ r:w.role, n:w.name || '', s:w.id }, title:`👁 ${w.name} is one of the Count's eyes`, lines:[f.tell, `They watch for ${m ? `${m.name} ${m.epithet}` : 'his court'}.`, 'Dismiss them, or keep them and feed them lies (the 🏰 crew list).'] }, false);
       log(`👁 ${w.name} at ${h.name} is found out: ${f.tell}`, true);
     }
     if ((day() - (h.founded || 0)) % 7 === 6){
@@ -255,13 +260,13 @@ function holdingsDay(){
       for (const w of h.hired){ const b = before.get(w.id); if (w.devoted && !b?.devoted) news.push(`${w.name} is devoted to the place now.`); if (w.turned && !b?.turned) news.push(`${w.name} has turned: they were the Count's eyes, and aren't any longer.`); }
       h.unpaidWeek = false; h.raidsWonWeek = 0;
       h.log = [...(h.log || []), ...news].slice(-30);
-      if (news.length > 1) showCard({ kind:'', title:`🏰 ${h.name}: the week`, lines:news }, false);
+      if (news.length > 1) showCard({ kind:'', title:`🏰 ${h.name}: the week`, lines:news, estate:estatePic(h) }, false);
     }
     if (!h.raid){
       const raid = raidCheck(h, court(), { gaze:state.dread || 1, day:day() }, rng());
       if (raid){
         h.raid = raid; const m = court().members.find(x => x.id === raid.member);
-        showCard({ kind:'', title:`⚔ ${h.name} is to be raided`, lines:[`${m?.name || 'One of the Count\'s court'} comes for it (strength ${raid.power}).`, 'Build tab → 🏰 A place of their own: meet it, or let it fall.'] }, false);
+        showCard({ kind:'', title:`⚔ ${h.name} is to be raided`, lines:[`${m?.name || 'One of the Count\'s court'} comes for it (strength ${raid.power}).`, 'Build tab → 🏰 A place of their own: meet it, or let it fall.'], estate:estatePic(h, { raid:true }) }, false);
         log(`⚔ ${m?.name || 'The court'} moves against ${h.name}.`, true);
       }
     }
@@ -287,7 +292,7 @@ export function meetRaid(id, defenders){
   for (const d of r.damage){ const p = h.modules.find(x => x.id === d.id); lines.push(`The ${MOD[p.module].n.toLowerCase()} is damaged (${d.amount})${p.hp <= 0 ? ' and falls' : ''}.`); }
   if (r.loot) lines.push(`${r.loot} gp taken from the stores.`);
   h.log = [...(h.log || []), ...lines.map(t => `Day ${day() + 1}: ${t}`)].slice(-30);
-  showCard({ kind:'', title:`⚔ The raid on ${h.name}`, lines });
+  showCard({ kind:'', title:`⚔ The raid on ${h.name}`, lines, estate:estatePic(h, { after:r.fate === 'fled' ? 'held' : 'fell' }) });
   draw(h); changed();
 }
 // the crew, and a hero keeping watch there (game/downtime.js) counts once more

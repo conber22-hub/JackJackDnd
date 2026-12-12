@@ -7,6 +7,8 @@
    animation driven by frames would never finish (rounds 13–14). Things appear at full strength at once:
    a CSS transition fade-in never advances on this box's slow compositor (round 14). */
 import { esc } from '../util/core.js';
+import { tokById } from '../engine/state.js';
+import { tokenFaceSVG, nameFaceSVG } from '../engine/token-face.js';
 import { sfx } from '../audio/sound.js';
 
 const fmt = n => (n == null || !Number.isFinite(+n)) ? '—' : `${+n}`;
@@ -49,6 +51,7 @@ function ensureStyle(){
 .df-heroes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .df-hero{width:96px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:rgba(255,246,232,.02)}
 .df-face{width:48px;height:48px;border-radius:50%;border:1px solid #555;object-fit:cover;margin:0 auto 6px;background:#1a1512;filter:grayscale(1) brightness(.7)}
+.df-face.art{overflow:hidden;padding:0}.df-face.art svg{width:100%;height:100%;display:block}
 .df-face.init{display:flex;align-items:center;justify-content:center;font-family:var(--regal);font-size:22px;color:#0b0d0a;background:#6f655d}
 .df-name{font-family:var(--regal);font-size:13.5px;color:var(--silver)}
 .df-nums{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.5}
@@ -76,7 +79,9 @@ function place(){
 
 const faceHtml = id => {
   const url = cur.faces?.[id], name = cur.names?.[id] || 'Hero', initial = (name.trim()[0] || '?').toUpperCase();
-  return url ? `<img class="df-face" src="${esc(url)}" alt="">` : `<div class="df-face init">${esc(initial)}</div>`;
+  if (url) return `<img class="df-face" src="${esc(url)}" alt="">`;
+  let art = ''; try { const t = tokById(id); art = t ? tokenFaceSVG(t) : nameFaceSVG(name, id); } catch {}
+  return art ? `<div class="df-face art">${art}</div>` : `<div class="df-face init">${esc(initial)}</div>`;   // 🎨 painted, greyed by the frame
 };
 const clearTimers = () => { for (const t of timers) clearTimeout(t); timers = []; };
 

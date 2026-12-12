@@ -3,6 +3,12 @@
    turn, a conversation, and the menu (travel, rest, save, leave). Input: a gamepad (engine/pad.js; the loop below
    reads it every frame), the keyboard, the handheld skin's touch buttons (ui/handheld.js), or taps on the map.
    The follow camera (below) eases after the hero and turns, cranes and cycles views with the right stick, L / R, [ ] - = V. */
+import { heroLook } from '../engine/look.js';
+import { heroBadgeSVG } from '../engine/hero-portrait.js';
+import { portraitSVG } from '../engine/portrait.js';
+import { questSealSVG } from '../engine/quest-art.js';
+import { momentSVG } from '../engine/moment-art.js';
+import { folkFaceSVG } from '../engine/folk-face.js';
 import { magicWord } from '../game/calling.js';
 import { emblemSvg } from './emblems.js';
 import { deathSaveOpen, deathSavePress, dyingBadge } from './deathsave.js';
@@ -84,7 +90,7 @@ export function renderWanderStart(){
   const list = myHeroes();
   box.innerHTML = cont + `<h3 class="th-h3">${w ? 'Or begin again with' : 'Who walks into the fog?'}</h3>
     <div class="th-heroes">${list.map(h => `<div class="th-hero">
-      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : esc((h.name || '?')[0])}</div>
+      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : heroBadgeSVG(heroLook(h), { name:h.name, id:h.id })}</div>
       <div class="nm">${esc(h.name || 'Unnamed')}</div><div class="meta">${esc(originLine(h))} ${esc(classLine(h))}</div>
       <div class="acts"><button class="btn small primary" data-act="wdBegin" data-id="${h.id}">Begin</button></div></div>`).join('')}
       <button class="th-hero new" data-act="wdNewHero"><b>+</b><span>Create a character</span></button></div>
@@ -151,7 +157,7 @@ export function renderHud(){
   // a conversation
   const tv = talkView(); show('wdTalk', !!tv);
   if (tv){ talkSel.i = Math.min(talkSel.i, tv.options.length - 1);
-    put('wdTalk', `<div class="wd-tt"><b>${esc(tv.title)}</b>${tv.sub ? `<span>${esc(tv.sub)}</span>` : ''}</div><div class="wd-tx">${esc(tv.text)}</div>
+    put('wdTalk', `${tv.scene ? `<div class="wd-talk-scene">${momentSVG(tv.scene.id, { k:tv.scene.k, w:640 })}</div>` : ''}${tv.face ? `<div class="wd-talk-face">${portraitSVG(tv.face, { w:150, plate:false })}</div>` : tv.folk ? `<div class="wd-talk-face">${folkFaceSVG(tv.folk, { w:150 })}</div>` : ''}<div class="wd-tt"><b>${esc(tv.title)}</b>${tv.sub ? `<span>${esc(tv.sub)}</span>` : ''}</div><div class="wd-tx">${esc(tv.text)}</div>
       <div class="wd-opts">${optList(tv.options.map(talkRow), talkSel.i, k => `data-act="wdSay" data-k="${esc(tv.options[k].k)}"`)}</div>`);  keepInView('wdTalk'); }
   // the menu
   show('wdMenuBox', menu.open); $('#wdMenuBox')?.classList.toggle('wd-dock', menu.open && !!state.combat.active && ['strike', 'actions', 'spells'].includes(menu.page));
@@ -174,7 +180,7 @@ function pageInfo(){
   if (menu.page === 'pack'){ const s = sheetOf(); return { sub:`${coinsGp()} gp${s?.coins?.sp ? ` · ${s.coins.sp} sp` : ''}` }; }
   if (menu.page === 'journal'){
     const q = journal(), w = W();
-    const quests = q.length ? q.map(j => `<div class="wd-q${j.done ? ' done' : ''}"><b>${j.done ? '✓ ' : '📜 '}${esc(j.title)}</b><span>${esc(j.step)}</span></div>`).join('') : '<div class="muted">No quests yet.</div>';
+    const quests = q.length ? q.map(j => `<div class="wd-q${j.done ? ' done' : ''}"><b>${questSealSVG(j.id, { w:22, done:j.done })}${esc(j.title)}</b><span>${esc(j.step)}</span></div>`).join('') : '<div class="muted">No quests yet.</div>';
     const pals = w.party.map(p => { const n = approvalOf(p.id); return `<div class="wd-q"><b>${esc(companionById(p.id)?.name || p.id)}</b><span>${loyalty(n).label} (${n > 0 ? '+' : ''}${n})</span></div>`; }).join('');
     const pages = pagesFound().map(p => `<div class="wd-q"><b>📜 ${esc(p.title)}</b><span>${esc(p.text)}</span></div>`).join('');
     return { sub:`Level ${partyLevel()} · ${w.xp} XP${nextLevelXp() ? ` · next at ${nextLevelXp()}` : ''}`, html:quests + (pals ? `<div class="wd-sep">Companions</div>${pals}` : '') + (pages ? `<div class="wd-sep">Pages found</div>${pages}` : '') };

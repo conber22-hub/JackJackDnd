@@ -1,5 +1,8 @@
 /* COMBAT — initiative, attacks, damage, death hooks, the fx language, and the Dread's round-end tide. */
 import { walk } from '../engine/tiles.js';
+import { blowKind } from '../engine/blow-art.js';
+import { seepSeed } from '../engine/seep-art.js';
+import { plateFor } from '../engine/monster-moment.js';
 import { buildFloor } from '../render/floors.js';
 import { state, ui, tokById, tokenAt, side, makeMonster, log, dreadLevel, isDM } from '../engine/state.js';
 import { freeTilesNear, randomRoomTile, updateVision, spotFor, seenNow, reach, pathTo } from '../engine/grid.js';
@@ -11,6 +14,7 @@ import { syncTokens, tokenViews, actOn } from '../render/minis.js';
 import { burst, showReach, clearReach, flashArea } from '../render/effects.js';
 import { showCard, toast, banner, sendWhisper } from '../ui/hud.js';
 import { showDeathSave } from '../ui/deathsave.js';
+import { tokenFaceSVG } from '../engine/token-face.js';
 import { chorusSpeaks } from './rot.js';
 import { faceOf } from './night.js';
 import { WHISPERS } from '../data/dread.js';
@@ -59,7 +63,7 @@ function dyingCard(t, r, title, extra = [], moment = null){
   // filling; the turn waits for it (game/wander.js deathSaveOpen); anything else (a drop, a hit while down) a card
   if (moment && typeof document !== 'undefined'){
     let face = null; try { face = faceOf(t); } catch {}
-    showDeathSave({ name:t.name, face, before:moment.before, after:moment.after, d20:moment.d20, outcome:r.outcome, words,
+    showDeathSave({ name:t.name, face, art:face ? '' : tokenFaceSVG(t), before:moment.before, after:moment.after, d20:moment.d20, outcome:r.outcome, words,
       mine:t.id === ui.myToken || (!!ui.wander && t.id === state.campaign?.wander?.heroTok) });
   } else showCard({ kind:r.outcome === 'dead' ? 'miss' : r.outcome === 'rise' ? 'crit' : 'seep', title, flair:words, lines:extra }, false);
   log(`💀 ${t.name}: ${title}${r.rolled ? ` (d20 ${r.rolled})` : ''}.`);
@@ -205,7 +209,7 @@ export function checkVictory(){
   c.won = true;
   if (ui.wander) return;   // 🗡 the Wanderer counts its own (game/wander.js finishFight)
   const xp = fightXp(c.order, tokById, BEST), heroes = c.order.map(tokById).filter(t => t?.kind === 'pc').length || 1;
-  showCard({ kind:'crit', title:'The fight is won', sub:`Round ${c.round}`, lines:[xp ? `<b>${xp} XP</b> — ${Math.floor(xp / heroes)} each for ${heroes} hero${heroes === 1 ? '' : 'es'}` : 'Nothing worth counting.'], flair:'For now. Somewhere below, something heard all of that.' });
+  showCard({ kind:'crit', journey:'won', seed:c.round | 0, title:'The fight is won', sub:`Round ${c.round}`, lines:[xp ? `<b>${xp} XP</b> — ${Math.floor(xp / heroes)} each for ${heroes} hero${heroes === 1 ? '' : 'es'}` : 'Nothing worth counting.'], flair:'For now. Somewhere below, something heard all of that.' });
   log(`⚔ The fight is won (${xp} XP).`); changed();
   // 🏆 every player's phone gets the victory screen (Muse's ui/victory.js): the fight's scorecard, and their share of the XP
   const sum = fightEnds(true, { xp:Math.floor(xp / heroes), order:[...c.order] });
@@ -271,7 +275,7 @@ function dragBody(w, body){
   const at = nearestOpen(w.floor, w.x, w.y);   // (an open square, nobody on it)
   if (!at) return;
   body.x = at.x; body.y = at.y; syncTokens();
-  showCard({ kind:'seep', title:`${w.name} drags ${body.name} away`, flair:'Jaws closed on a collar, and the body slides over the stones after it.' });
+  showCard({ kind:'seep', creature:plateFor(BEST[w.bid], w), title:`${w.name} drags ${body.name} away`, flair:'Jaws closed on a collar, and the body slides over the stones after it.' });
   log(`${w.name} drags ${body.name} away.`); changed();
 }
 export function nextTurn(){
@@ -309,7 +313,7 @@ export function startTurn(){
   }
   if (t.flags.rising){
     t.dead = false; t.hp = 1; t.flags.rising = false; t.flags.rose = true;
-    showCard({ kind:'seep', title:`${t.name} gets back up`, flair:'The tendrils pull the body upright by the collarbones. It was never finished dying.', lines:['Unfinished Death — it returns at 1 HP. Radiant or fire damage keeps it down.'] });
+    showCard({ kind:'seep', seep:{ k:'rise', s:seepSeed(t.id) }, title:`${t.name} gets back up`, flair:'The tendrils pull the body upright by the collarbones. It was never finished dying.', lines:['Unfinished Death — it returns at 1 HP. Radiant or fire damage keeps it down.'] });
     syncTokens(); burst(t.floor, t.x, t.y, '#9cc23c');
   }
   // ⛨ a Ward comes back whole at the start of its bearer's turn, if nothing touched them since their last one
@@ -461,7 +465,9 @@ export function doAttack(aId, tId, i, mode = 'normal', { d20 = null, at = null }
   if (hits.length) setTimeout(() => animate(tg.id, 'hit', self ? null : a.id, { r:shareOf(total, tg.maxHp), crit, kill:!!tg.dead || tg.hp <= 0, el, n:total, ranged, w, wt, sz }), 330);
   else if (!self) setTimeout(() => animate(tg.id, 'miss', a.id, { ranged, el, block, fumble:R0?.r === 1 }), 330);   // (n, ranged: for the players' screens, which draw the number and the arrow: ui/fightfx.js remoteBlow)
   // (the Wanderer's card waits for the blow to land, so it doesn't cover the swing: one hero, one camera, on them)
-  const card = { kind:crit ? 'crit' : hits.length ? '' : 'miss', title:`${a.name} → ${tg.name}`, sub:atk.n, flair, lines, big:hits.length ? `${total} ${atk.t}` : '', die };
+  // ⚔ the blow painted on the card (engine/blow-art.js): what struck, in its damage's colour, and how it went
+  const blow = { w:blowKind(atk.wn || atk.n, atk.t, !!el), t:atk.t || '', o:crit ? 'crit' : hits.length ? 'hit' : R0?.r === 1 ? 'fumble' : block ? 'block' : 'miss' };
+  const card = { kind:crit ? 'crit' : hits.length ? '' : 'miss', title:`${a.name} → ${tg.name}`, sub:atk.n, flair, lines, big:hits.length ? `${total} ${atk.t}` : '', die, blow };
   if (ui.wander) setTimeout(() => showCard(card), 700); else showCard(card);
   log(`${a.name} ${atk.n} → ${tg.name}: ${hits.length ? `${total} ${atk.t}${crit ? ' (crit)' : ''}` : 'miss'}`);
   for (const x of hits){ critNext = !!x.crit; applyDamage(tg, x.dmg, atk.t, a, true); }   // already through its defences (above); 💀 a crit on one down is two failures
@@ -504,7 +510,7 @@ export function applyDamage(t, n, type = '', by = null, defended = false){
   if (t.hp > 0 && !t.flags.bloodied && t.hp <= t.maxHp / 2){
     t.flags.bloodied = true; crossed = true;
     const hooks = BEST[t.bid]?.hooks?.onBloodied;
-    if (hooks){ showCard({ kind:'seep', title:`${t.name} is bloodied`, flair:'Something changes in the way it holds itself.' }); for (const fx of hooks) runFx(t, fx); }
+    if (hooks){ showCard({ kind:'seep', creature:plateFor(BEST[t.bid], t), cm:'bloodied', title:`${t.name} is bloodied`, flair:'Something changes in the way it holds itself.' }); for (const fx of hooks) runFx(t, fx); }
   }
   // ⚙ a Calling's: held at 1 hit point (the Hollowed's packed wound), once a rest — not against a blow that kills outright
   if (t.hp <= 0 && t.kind !== 'monster' && n - before < (t.maxHp || 1)){ const r = autoLeft(t, 'holdAtOne');
@@ -534,7 +540,7 @@ export function applyDamage(t, n, type = '', by = null, defended = false){
     if (t.dead) endConc(t, 'goes down');
     else {   // a Constitution save to keep hold of it: DC 10 or half the damage (2024 rules)
       const dc = concDC(n), S = saveRoll(t, 'con'), r = S.r, tot = S.tot, held = tot >= dc;
-      showCard({ kind:held ? '' : 'miss', title:`${t.name} ${held ? 'holds on' : 'loses concentration'}`, sub:`${t.conc.shown || t.conc.n} · Constitution save DC ${dc}`, lines:[`d20 <b>${r}</b> ${signed(tot - r)} = <b>${tot}</b>`] });
+      showCard({ kind:held ? '' : 'miss', check:{ id:'save:Con', ok:held }, title:`${t.name} ${held ? 'holds on' : 'loses concentration'}`, sub:`${t.conc.shown || t.conc.n} · Constitution save DC ${dc}`, lines:[`d20 <b>${r}</b> ${signed(tot - r)} = <b>${tot}</b>`] });
       if (!held) endConc(t, 'loses concentration');
     }
   }
@@ -577,7 +583,7 @@ export function kill(t, type, by){
       const bloom = (seed && BEST[seed.src]?.fam === 'bloom') || (latched && BEST[latcher.bid]?.fam === 'bloom') || hasTag(by || {}, 'bloom');
       t.flags.seeded = true; t.flags.riser = bloom && BEST['bloom-vessel'] ? 'bloom-vessel' : 'husk';
       const what = BEST[t.flags.riser].name;
-      showCard({ kind:'seep', title:`${t.name} has been seeded`, flair:bloom ? 'Green-black threads bloom under the skin. Something is already using the bones.' : 'The Seepling stops feeding and starts burrowing.',
+      showCard({ kind:'seep', seep:{ k:'seeded', s:seepSeed(t.id) }, title:`${t.name} has been seeded`, flair:bloom ? 'Green-black threads bloom under the skin. Something is already using the bones.' : 'The Seepling stops feeding and starts burrowing.',
         lines:[`<b>Seeded:</b> rises as a ${what} at the start of the next round unless they get magical healing (or Lesser Restoration) first. Fire or radiant on the body stops it.`] });
     }
   }
@@ -585,7 +591,7 @@ export function kill(t, type, by){
   const hooks = BEST[t.bid]?.hooks?.onDeath || [];
   if (hooks.includes('unfinished') && !t.flags.rose && !radiant){
     t.flags.rising = true;
-    showCard({ kind:'seep', title:`${t.name} drops…`, flair:'…and keeps twitching. Something under the skin is still deciding.', lines:['Unfinished Death: it rises at 1 HP on its next turn unless the corpse takes radiant or fire damage or is destroyed.'] });
+    showCard({ kind:'seep', seep:{ k:'twitch', s:seepSeed(t.id) }, title:`${t.name} drops…`, flair:'…and keeps twitching. Something under the skin is still deciding.', lines:['Unfinished Death: it rises at 1 HP on its next turn unless the corpse takes radiant or fire damage or is destroyed.'] });
     return;
   }
   t.flags.rising = false;
@@ -600,11 +606,11 @@ export function kill(t, type, by){
     if (fx === 'unfinished') continue;
     if (fx === 'divide'){
       const r = d(6);
-      if (r >= 5){ runFx(t, 'spawn:handswarm:2'); showCard({ kind:'', title:'Endless Division', flair:'The hands fall apart — and the earth answers. More claw up through the floor.', lines:[`d6 = <b>${r}</b>: two more Hand-Swarms.`] }); }
+      if (r >= 5){ runFx(t, 'spawn:handswarm:2'); showCard({ kind:'', creature:plateFor(BEST.handswarm), cm:'special', title:'Endless Division', flair:'The hands fall apart — and the earth answers. More claw up through the floor.', lines:[`d6 = <b>${r}</b>: two more Hand-Swarms.`] }); }
       else toast(`Endless Division d6 = ${r}: the hands stay down… for now.`);
       continue;
     }
-    if (fx.startsWith('aoeall')) showCard({ kind:'seep', title:`${t.name} bursts`, flair:'The membrane gives. Everything inside it comes out at once.' });
+    if (fx.startsWith('aoeall')) showCard({ kind:'seep', seep:{ k:'burst', s:seepSeed(t.id) }, title:`${t.name} bursts`, flair:'The membrane gives. Everything inside it comes out at once.' });
     runFx(t, fx);
   }
 }
@@ -614,7 +620,7 @@ function seedRises(t){
     const h = spawnAt(t.flags.riser || 'husk', t.floor, t.x, t.y, true);
     if (h){ h.name = `${t.flags.riser === 'bloom-vessel' ? 'Vessel' : 'Husk'} of ${t.name}`; h.flags.from = t.id; if (state.art[t.id]) state.art[h.id] = state.art[t.id]; }
     const i = state.combat.order.indexOf(t.id); if (i >= 0){ state.combat.order.splice(i, 1); if (i < state.combat.idx) state.combat.idx--; }
-    showCard({ kind:'seep', title:`${t.name} stands up`, flair:`It is ${t.name}'s face. It is not ${t.name}.`, lines:['The Seep has taken the body. Restore them from the Tokens tab if the table rules otherwise.'] });
+    showCard({ kind:'seep', seep:{ k:'mimic', s:seepSeed(t.id) }, title:`${t.name} stands up`, flair:`It is ${t.name}'s face. It is not ${t.name}.`, lines:['The Seep has taken the body. Restore them from the Tokens tab if the table rules otherwise.'] });
     log(`☣ ${t.name} is taken by the Seep.`);
   } else infest(t, 'The seed has finished growing.', t.flags.riser);
 }
@@ -675,33 +681,34 @@ export function runFx(src, fx, quiet){
     const [rad, save, dc, dice, type, cond] = p;
     const targets = state.tokens.filter(t => t.floor === L && !t.dead && !t.flags.gone && t.id !== src.id &&
       cheb(t.x, t.y, src.x, src.y) <= +rad && (kind === 'aoeall' || side(t) !== side(src)));
-    const base = rollDice(dice).total, lines = [];
+    const base = rollDice(dice).total, lines = []; let savedN = 0;
     for (const t of targets){
       let dmg = base, ok = false, r = 0;
-      if (save !== 'none'){ const S = saveRoll(t, save); r = saveTxt(S); ok = S.tot >= +dc; if (ok) dmg = Math.floor(dmg / 2); }
+      if (save !== 'none'){ const S = saveRoll(t, save); r = saveTxt(S); ok = S.tot >= +dc; if (ok){ dmg = Math.floor(dmg / 2); savedN++; } }
       const df = defend(t, dmg, type);
       lines.push(`${esc(t.name)}${save !== 'none' ? ` — ${save.toUpperCase()} save ${r} vs ${dc}: <b>${ok ? 'saved' : 'failed'}</b> →` : ' →'} <b>${df.n}</b>${defNote(df, dmg)}${!ok && cond ? condTxt(t, cond) : ''}`);
       if (cond && !ok && CONDITIONS[cond]) addCond(t, cond, 1);
       applyDamage(t, df.n, type, src, true);
     }
     if (!targets.length) lines.push('No one was close enough.');
-    showCard({ kind:'seep', title:`${src.name}: ${type}`, sub:`${dice} ${type}${save !== 'none' ? ` · DC ${dc} ${save.toUpperCase()}` : ''} · ${+rad * 5} ft.`, lines });
+    showCard({ kind:'seep', burst:{ ty:String(type || ''), ft:+rad * 5, n:targets.length, s:savedN }, title:`${src.name}: ${type}`, sub:`${dice} ${type}${save !== 'none' ? ` · DC ${dc} ${save.toUpperCase()}` : ''} · ${+rad * 5} ft.`, lines });
     log(`${src.name} area effect: ${targets.length} caught.`);
   }
   else if (kind === 'party' || kind === 'save'){
     // party:<save>:<dc>:<dice>:<type>:<cond|pit|->:<all|random>   save:<save>:<dc>:<cond>[:all|random]
     const [save, dc, dice, type, cond, who] = kind === 'save' ? [p[0], p[1], '0', 'psychic', p[2], p[3] || 'all'] : p;
     let targets = partyOn(L); if (who === 'random' && targets.length) targets = [pick(targets)];
-    const base = dice && dice !== '0' ? rollDice(dice).total : 0, lines = [];
+    const base = dice && dice !== '0' ? rollDice(dice).total : 0, lines = [], held = [];
     for (const t of targets){
-      const S = saveRoll(t, save), r = saveTxt(S), ok = S.tot >= +dc, raw = ok ? Math.floor(base / 2) : base, df = defend(t, raw, type), dmg = df.n;
+      const S = saveRoll(t, save), r = saveTxt(S), ok = S.tot >= +dc; held.push(ok); const raw = ok ? Math.floor(base / 2) : base, df = defend(t, raw, type), dmg = df.n;
       lines.push(`${esc(t.name)} — ${String(save).toUpperCase()} ${r} vs ${dc}: <b>${ok ? 'saved' : 'failed'}</b>${raw ? ` → ${dmg} ${type}${defNote(df, raw)}` : ''}${!ok && cond && cond !== '-' ? (cond === 'pit' ? ' + dragged down' : condTxt(t, cond)) : ''}`);
       if (dmg) applyDamage(t, dmg, type, src, true);
       if (!ok && cond === 'pit' && !t.dead) setTimeout(() => fall(t), 500);
       else if (!ok && cond && CONDITIONS[cond]) addCond(t, cond, 1);
     }
     if (!targets.length) lines.push('No one is on this floor.');
-    if (!quiet) showCard({ kind:'', title:`${String(save).toUpperCase()} save · DC ${dc}`, sub:src.name, lines });
+    const ab = String(save).slice(0, 3).toLowerCase(), all = held.length && held.every(Boolean), none = held.length && !held.some(Boolean);   // 🎲 the ability's emblem, like any roll asked of the table
+    if (!quiet) showCard({ kind:'', ...(['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(ab) ? { check:{ id:`save:${ab[0].toUpperCase()}${ab.slice(1)}`, ok:all ? true : none ? false : null } } : {}), title:`${String(save).toUpperCase()} save · DC ${dc}`, sub:src.name, lines });
   }
   else if (kind === 'condall'){
     const [tag, cond, rounds] = p, hit = state.tokens.filter(t => t.floor === L && !t.dead && hasTag(t, tag));
@@ -734,7 +741,7 @@ export function runFx(src, fx, quiet){
     Object.assign(src, { bid:nb.id, name:src.name.startsWith(BEST[src.bid]?.name || '\u0000') ? nb.name + src.name.slice(BEST[src.bid].name.length) : nb.name, ac:nb.ac, maxHp:avgDice(nb.hp), speed:nb.speed, attacks:nb.attacks.map(a => ({ ...a })), size:nb.size || 1, init:nb.init, color:nb.color });
     src.hp = Math.max(1, Math.round(src.maxHp * ratio));
     burst(src.floor, src.x, src.y, '#9cc23c'); log(`It reshapes into ${nb.name}.`);
-    showCard({ kind:'seep', title:`${nb.name}`, flair:nb.look });
+    showCard({ kind:'seep', creature:plateFor(nb), title:`${nb.name}`, flair:nb.look });
     syncTokens();
   }
   else if (kind === 'note'){ /* rules text only — useSpecial shows the card */ }
@@ -761,6 +768,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
   const lib = base0.mon ? null : spellInfo(key), level = !base0.l ? 0 : slot === '' ? Math.max(base0.l, at || 0) : (c.castAt || base0.l);
   const sp = { ...base0, n:key, d:base0.d && diceAt({ ...base0, hl:lib?.hl, up:base0.up || lib?.up }, level) }, conc = !!(base0.conc || lib?.conc);
   if (conc && base0.l && !reuse) startConc(c, key, nm);
+  const sigil = { n:key, s:lib?.school || '', ty:sp.ty || '', l:level, k:sp.k || '' };   // ✨ its painted sigil on the card (engine/spell-sigil.js)
   const paid = [...(base0.recharge ? [`<span class="muted">Recharge ${base0.recharge}–6: spent until it comes back</span>`] : []), ...(slot ? [`<span class="muted">${esc(slot)}${level > base0.l ? ` · cast at level ${level}${sp.d !== base0.d ? ` (${esc(sp.d)})` : ''}` : ''}</span>`] : []), ...(conc && base0.l ? [`<span class="muted">🌀 ${esc(c.name)} is concentrating on it</span>`] : [])];
   sfx('roll'); animate(c.id, 'cast', tg.id !== c.id ? tg.id : null);
   // ✨ the spell seen (render/spellfx.js), here and on every screen at the table
@@ -771,7 +779,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
     const who = sp.multi ? [tg, ...state.tokens.filter(t => t.id !== tg.id && t.floor === tg.floor && !t.flags.gone && !(t.dead && t.kind === 'monster') && side(t) === side(c) && cheb(t.x, t.y, tg.x, tg.y) <= (sp.rad || 6))].slice(0, sp.multi) : [tg];
     const got = who.map(t => { const n = Math.max(0, rollDice(sp.d).total + (sp.healMod || 0)); heal(t, n); return [t, n]; });
     for (const [t] of got) seen({ at:t.id, k:'heal' });
-    showCard({ kind:'', title:`${c.name}: ${nm}`, sub:who.length > 1 ? `${who.length} healed` : `on ${tg.name}`, flair:'Warmth, and the wound closes a little.',
+    showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:who.length > 1 ? `${who.length} healed` : `on ${tg.name}`, flair:'Warmth, and the wound closes a little.',
       lines:[...(who.length > 1 ? got.map(([t, n]) => `${esc(t.name)} <b>+${n} HP</b>`) : []), ...paid], big:who.length > 1 ? '' : `+${got[0][1]} HP` });
     log(`${c.name} casts ${nm}: ${got.map(([t, n]) => `${t.name} +${n}`).join(', ')}.`); changed(); return true;
   }
@@ -779,7 +787,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
     const evil = sp.smite && (hasTag(tg, 'undead') || hasTag(tg, 'fiend'));
     const raw = rollDice(sp.d).total + (evil ? d(8) : 0), df = defend(tg, raw, sp.ty), n = df.n;
     seen({ at:tg.id, darts:/missile/i.test(sp.n) ? 3 + Math.max(0, level - 1) : 1 });
-    showCard({ kind:'', title:`${c.name}: ${nm}`, sub:`on ${tg.name}${evil ? ` · +1d8 against the ${hasTag(tg, 'fiend') ? 'fiend' : 'undead'}` : ''}`, lines:[...(df.why ? [`<span class="muted">${esc(tg.name)} is ${df.why} to ${esc(sp.ty)}: ${raw} → ${n}</span>`] : []), ...paid], big:`${n} ${sp.ty}` });
+    showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:`on ${tg.name}${evil ? ` · +1d8 against the ${hasTag(tg, 'fiend') ? 'fiend' : 'undead'}` : ''}`, lines:[...(df.why ? [`<span class="muted">${esc(tg.name)} is ${df.why} to ${esc(sp.ty)}: ${raw} → ${n}</span>`] : []), ...paid], big:`${n} ${sp.ty}` });
     log(`${c.name} casts ${nm} on ${tg.name}: ${n} ${sp.ty}.`); applyDamage(tg, n, sp.ty, c, true); if (n) setTimeout(() => animate(tg.id, 'hit', c.id, { r:shareOf(n, tg.maxHp), kill:!!tg.dead, el:sp.ty, n }), 500); changed(); return true;
   }
   if (sp.k === 'buff' || sp.k === 'util'){
@@ -788,7 +796,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
     seen({ at:tg.id });
     const ef = GIVES.has(sp.n) && SPELL_EFFECTS[sp.n];
     if (ef?.cond){ const tm = timingFor(ef, { src:c.id }); addCond(tg, ef.cond, conc ? -1 : tm.rounds, conc ? `conc:${c.id}` : null, false, tm.extra); }
-    showCard({ kind:'', title:`${c.name}: ${nm}`, sub:tg.id === c.id ? 'on themself' : `on ${tg.name}`, lines:[...(sp.note ? [esc(sp.note)] : []), ...paid, '<span class="muted">The DM rules how it plays out.</span>'] });
+    showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:tg.id === c.id ? 'on themself' : `on ${tg.name}`, lines:[...(sp.note ? [esc(sp.note)] : []), ...paid, '<span class="muted">The DM rules how it plays out.</span>'] });
     // Lesser Restoration: blinded, paralyzed, poisoned · Greater: charmed, petrified · both burn out the Seep's seed
     const cures = sp.n === 'Lesser Restoration' ? ['blinded', 'paralyzed', 'poisoned', 'seeded'] : sp.n === 'Greater Restoration' ? ['charmed', 'petrified', 'seeded'] : null;
     if (cures){ tg.conds = (tg.conds || []).filter(x => !cures.includes(x.n)); if (tg.flags.seeded) heal(tg, 0); }
@@ -825,7 +833,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
   }
   if (!targets.length) lines.push('<span class="muted">No one is caught in it.</span>');
   if (/thunder|fire/.test(sp.ty || '') && (area || sp.rad)) makeNoise(c.floor, origin ? Math.floor(origin.x) : tg.x, origin ? Math.floor(origin.y) : tg.y, 2, nm);
-  showCard({ kind:'', title:`${c.name}: ${nm}`, sub:`DC ${sp.dc} ${String(sp.sv).toUpperCase()}${where}${base ? ` · ${sp.d} ${sp.ty}` : ''}`, lines:[...lines, ...paid] });
+  showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:`DC ${sp.dc} ${String(sp.sv).toUpperCase()}${where}${base ? ` · ${sp.d} ${sp.ty}` : ''}`, lines:[...lines, ...paid] });
   log(`${c.name} casts ${nm}: ${targets.length} caught.`);
   changed(); return true;
 }
@@ -846,14 +854,14 @@ export function payLegend(t, i){
 }
 export function useLegendary(t, i){
   const act = legendOf(t)?.legendary?.acts[i]; if (!act || act.atk != null || !payLegend(t, i)) return;
-  showCard({ kind:'', title:`${t.name}: ${act.n}`, sub:`Legendary action${act.cost > 1 ? ` (costs ${act.cost})` : ''} · ${t.legend} left`, flair:act.f || '' });
+  showCard({ kind:'', creature:plateFor(BEST[t.bid], t), cm:'legend', title:`${t.name}: ${act.n}`, sub:`Legendary action${act.cost > 1 ? ` (costs ${act.cost})` : ''} · ${t.legend} left`, flair:act.f || '' });
   if (act.fx && act.fx !== 'note') runFx(t, act.fx);
   log(`${t.name} — legendary: ${act.n}.`); changed();
 }
 export function useResistance(t){
   if (resistLeft(t) <= 0){ toast(`${t.name} has no Legendary Resistance left today.`); return; }
   t.lres = resistLeft(t) - 1;
-  showCard({ kind:'', title:`${t.name} refuses to fail`, sub:`Legendary Resistance · ${t.lres} left today`, flair:'The spell takes hold — and then simply doesn\'t.' });
+  showCard({ kind:'', creature:plateFor(BEST[t.bid], t), cm:'resist', title:`${t.name} refuses to fail`, sub:`Legendary Resistance · ${t.lres} left today`, flair:'The spell takes hold — and then simply doesn\'t.' });
   log(`${t.name} uses Legendary Resistance.`); changed();
 }
 // The creature whose lair this is, if it is in the current fight and its lair hasn't acted this round.
@@ -865,14 +873,14 @@ export function lairAction(){
   const t = lairCreature(); if (!t) return;
   const list = legendOf(t).lair, opts = list.filter(a => a.n !== state.combat.lairLast), act = pick(opts.length ? opts : list);
   state.combat.lairRound = state.combat.round; state.combat.lairLast = act.n;
-  showCard({ kind:'seep', title:`Initiative 20 — ${act.n}`, sub:`${t.name}'s lair`, flair:act.f || '' });
+  showCard({ kind:'seep', creature:plateFor(BEST[t.bid], t), cm:'lair', title:`Initiative 20 — ${act.n}`, sub:`${t.name}'s lair`, flair:act.f || '' });
   if (act.fx && act.fx !== 'note') runFx({ ...t, name:`${t.name}'s lair` }, act.fx);
   log(`🏰 Lair action: ${act.n}.`); changed();
 }
 
 export function useSpecial(t, s){
   if (/toll|bell/i.test(s.n) || s.fx === 'dread+1') sfx('toll');
-  if (s.f) showCard({ kind:'seep', title:`${t.name}: ${s.n}`, flair:s.f });
+  if (s.f) showCard({ kind:'seep', ...(t.kind === 'monster' ? { creature:plateFor(BEST[t.bid], t), cm:'special' } : {}), title:`${t.name}: ${s.n}`, flair:s.f });   // 👹 its plate, stirred
   runFx(t, s.fx); changed();
 }
 export function infest(t, why, as = 'husk'){
@@ -880,7 +888,7 @@ export function infest(t, why, as = 'husk'){
   Object.assign(t, { kind:'monster', bid:nb.id, name:his ? `Risen ${base}` : `${nb.id === 'husk' ? 'Husk' : 'Vessel'} of ${base}`, color:nb.color, ac:nb.ac, maxHp:avgDice(nb.hp), speed:nb.speed,
     attacks:nb.attacks.map(a => ({ ...a })), dead:false, flags:{}, conds:[], size:1, init:nb.init });
   t.hp = t.maxHp;
-  showCard({ kind:his ? '' : 'seep', title:his ? 'The dead are his' : 'The Seep takes the body', flair:why || `Grey-green threads stitch through what used to be ${base}. It stands.` });
+  showCard({ kind:his ? '' : 'seep', seep:{ k:his ? 'his' : 'takes', s:seepSeed(base) }, title:his ? 'The dead are his' : 'The Seep takes the body', flair:why || `Grey-green threads stitch through what used to be ${base}. It stands.` });
   if (state.combat.active && state.combat.floor === t.floor) addToInit(t);
   syncTokens(); riseFrom(t); changed();
 }
@@ -941,7 +949,7 @@ export function shove(aId, tId, choice = 'push'){
   animate(a.id, 'attack', tg.id, {});
   setTimeout(() => { if (out === 'resisted') animate(tg.id, 'miss', a.id, { block:true }); else animate(tg.id, 'hit', a.id, { r:out === 'pushed' ? .35 : .2 }); syncTokens(); }, 330);
   const said = { pushed:`${tg.name} is pushed back.`, prone:`${tg.name} is knocked prone.`, resisted:`${tg.name} stands firm.`, stuck:`${tg.name} staggers, but there's nowhere to go.` }[out];
-  showCard({ kind:out === 'resisted' ? 'miss' : '', title:`${a.name} shoves ${tg.name}`, sub:choice === 'prone' ? 'Shove: prone' : 'Shove: push',
+  showCard({ kind:out === 'resisted' ? 'miss' : '', shove:{ o:out }, title:`${a.name} shoves ${tg.name}`, sub:choice === 'prone' ? 'Shove: prone' : 'Shove: push',
     lines:[`${esc(tg.name)}: ${ab.toUpperCase()} save ${saveTxt(S)} vs DC ${dc} — <b>${esc(said)}</b>`] });
   bus.emit('shove', { actor:a, target:tg, out, choice });
   log(`🤚 ${a.name} shoves ${tg.name}: ${said}`);

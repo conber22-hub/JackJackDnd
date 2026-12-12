@@ -2,14 +2,19 @@
    (ui/screen.js): opens it, says what it shows (the map following the action, lights out, a read-aloud, a face
    and a name, a handout, a turn timer), and points its camera. Also: real dice — players roll their own d20s
    and the app takes the number (combat.doAttack's d20 option, the request queue, the die prompt). */
+import { BEST } from '../data/bestiary.js';
 import { state, ui, tokById, log } from '../engine/state.js';
+import { placeById } from '../engine/overland.js';
+import { placeMood } from '../engine/place-mood.js';
 import { $, esc } from '../util/core.js';
 import { camera, controls } from '../render/scene.js';
 import { toScreens, screens, sendToSeat, inviteLink, net } from '../net/table.js';
 import { setStage, portrait, portraitOfObject } from '../render/forge/studio.js';
 import { buildFigure, forgeLook } from '../render/minis.js';
-import { toast } from '../ui/hud.js';
+import { toast, showCard } from '../ui/hud.js';
 import { changed } from './session.js';
+import { toPlayers } from './outbox.js';
+import { HANDOUTS } from '../engine/handouts.js';
 
 // What the screen is showing, so a screen that (re)connects shows the same.
 const N = { mode:'map', follow:true, timer:0, over:null };
@@ -29,6 +34,9 @@ export const screenLink = code => { const u = new URL(location.href.split('#')[0
 
 const over = m => { N.over = m.off ? null : m; toScreens(m); changed(); };
 export function narrate(title, text){ if (!String(text || '').trim()) { toast('Nothing to read yet.'); return; } over({ t:'narrate', title, text }); }
+// 🎬 a session's painted title card, full screen on the TV (the screen draws it from the session number)
+export function showPoster(n){ over({ t:'poster', n }); }
+export function showPlace(id){ over({ t:'poster', place:String(id), mood:placeMood(placeById(String(id)), state.campaign) }); }   // 🏞 a place in the valley, painted, on the TV
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
 export function showJoin(){ if (!net.code){ toast('Open the table first (Table tab).'); return; } over({ t:'joinCard', code:net.code, url:inviteLink() }); }
@@ -50,9 +58,36 @@ export function faceOf(t){
 // Introduce someone: their face, their name, and a line.
 export function introduce(id, line = ''){
   const t = tokById(id); if (!t) return;
+  const b = t.kind === 'monster' && !state.art?.[t.id] && !state.art?.[t.bid] && BEST[t.bid];
+  if (b) return revealCreature({ ...b, name:t.name }, line);   // 👹 a creature with no art of its own: its painted plate
   introduceAs(t, line);
 }
 // Introduce a figure that needn't be on the map (one of the Count's court): its face, its name, a line.
+// 🎭 a face of the campaign steps in: its painted portrait big on the TV (each screen draws it from the id), and a card on the players' phones
+export function introduceFace(id, name, line = ''){
+  over({ t:'intro', name, line:String(line || '').trim(), face:id });
+  const c = { kind:'', title:name, flair:String(line || ''), face:id };
+  showCard(c, false);                       // the DM's own screen
+  toPlayers({ t:'card', c }, 'dm');          // the DM pressed it for the table: it goes at once (the TV has its own, bigger)
+}
+/* 👹 a horror revealed: its painted plate big on the TV and as a card on the players' phones. Only the few fields
+   the plate is drawn from travel (no challenge rating: that is the DM's), so the DM's own and imported creatures work too. */
+// 👑 one of the Count's court steps in: their painted portrait (engine/court-portrait.js) big on the TV, and a card on the phones
+export function introduceCourt(nem, name, line = ''){
+  over({ t:'intro', name, line:String(line || '').trim(), nem });
+  const c = { kind:'seep', title:name, flair:String(line || ''), nem };
+  showCard(c, false);
+  toPlayers({ t:'card', c }, 'dm');
+}
+export const plateOf = b => b && { id:b.id, name:b.name, shape:b.shape, color:b.color, eye:b.eye, fam:b.fam, size:b.size };
+export function revealCreature(b, line = ''){
+  const cr = plateOf(b); if (!cr) return;
+  line = String(line || '').trim();
+  over({ t:'creature', cr, line });
+  const c = { kind:'', title:b.name, flair:line, creature:cr };
+  showCard(c, false);
+  toPlayers({ t:'card', c }, 'dm');
+}
 export function introduceAs(t, line = ''){ over({ t:'intro', name:t.name, line:String(line || '').trim(), img:faceOf(t) }); }
 
 /* A note for one player's eyes (passed across the table): it buzzes their phone and waits there to be read.
@@ -92,6 +127,22 @@ export function showHandout(file, title = ''){
     };
     r.readAsDataURL(file);
   });
+}
+// 📜 A handout drawn in code (engine/handouts.js): made into a picture here, then sent like a photo handout, to the
+// TV and the players' phones (held in the outbox if the DM holds world cards).
+export function sendArtHandout(id){
+  const H = HANDOUTS.find(h => h.id === id); if (!H) return;
+  const im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    const h = { title:H.title, img:cv.toDataURL('image/jpeg', .88) };
+    (ui.handouts ||= []).unshift(h); ui.handouts = ui.handouts.slice(0, 8);
+    toPlayers({ t:'handout', ...h, text:`📜 Handout: ${H.title}` }, 'world');
+    log(`📜 Handout sent to the table: ${H.title}.`, true); toast(`📜 ${H.title}: on the TV and the players' phones.`);
+  };
+  im.onerror = () => toast('That handout could not be drawn on this device.');
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(H.draw());
 }
 export const reshowHandout = i => { const h = ui.handouts?.[i]; if (h) over({ t:'handout', ...h }); };
 // The room the party's leader is standing in, for "read this room".

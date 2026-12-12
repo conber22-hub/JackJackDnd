@@ -44,6 +44,11 @@ function inputs(kind, watchIds){
 }
 
 /* Sleep: roll the night, apply what comes of it to every hero, and move the clock on. → { quality, night, outcome } */
+// 🌙 the night painted on its card (engine/rest-art.js): where, who sleeps and who keeps watch, in their colours
+export function restPic(kind, watchIds, comfort){
+  const w = new Set(watchIds || []), all = sleepers(), asleep = all.filter(t => !w.has(t.id)), watching = all.filter(t => w.has(t.id));
+  return { k:kind, s:asleep.length, w:watching.length, c:comfort || '', col:[...asleep, ...watching].map(t => /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '') };
+}
 export function sleep(kind, watchIds, { passHours = true, quiet = false } = {}){
   const inp = inputs(kind, watchIds), quality = restQuality(inp), r = rng();
   const night = rollNight(quality, { party:inp.party, gaze:inp.gaze }, r);
@@ -69,7 +74,7 @@ export function sleep(kind, watchIds, { passHours = true, quiet = false } = {}){
   const card = [head, ...(ev?.text ? [ev.text] : []), ...outcome.lines, ...lines];
   if (ev?.severity === 'fight') card.push('(DM: run the fight. The rest is broken; a short rest after, or another try.)');
   if (night.dream){ const who = state.tokens.find(t => t.id === night.dream.id); card.push(`${who?.name || 'One of them'} dreams: ${night.dream.text}`); }
-  if (!quiet) showCard({ kind:'', title:`🌙 The night: ${REST_PLACES[kind].replace(/^\S+ /, '')}`, sub:`${Math.round(quality.chance * 100)}% a disturbance · ${quality.comfort} comfort`, lines:card }, false);
+  if (!quiet) showCard({ kind:'', title:`🌙 The night: ${REST_PLACES[kind].replace(/^\S+ /, '')}`, sub:`${Math.round(quality.chance * 100)}% a disturbance · ${quality.comfort} comfort`, lines:card, rest:restPic(kind, watchIds, quality.comfort) }, false);
   log(`🌙 A night's rest (${kind}): ${head.replace(/^\S+ /, '')}`, true);
   state.campaign.lastRest = { kind, severity:ev?.severity || null, broken:ev?.severity === 'fight', comfort:quality.comfort };   // (what the last night brought: the Valley tab, a test)
   if (passHours && state.campaign?.valley) passTime(8);

@@ -13,6 +13,7 @@
      · travel and rest from the menu; it saves in its own slot (game/session.js), never over the DM's campaign
    The run lives in state.campaign.wander, so it saves and loads with everything else. */
 import { heroLook } from '../engine/look.js';
+import { tokenFaceSVG } from '../engine/token-face.js';
 import { startOffset } from '../engine/wander-cam.js';
 import { classLine, spellReading, rulesMode } from './calling.js';
 import { deathSaveOpen } from '../ui/deathsave.js';
@@ -28,6 +29,7 @@ import { migrateSheet, itemInfo, canEquip } from '../engine/inventory.js';
 import { mirrorGear } from '../engine/gear.js';
 import { TEMPLATES } from '../data/themes.js';
 import { BEST } from '../data/bestiary.js';
+import { plateFor } from '../engine/monster-moment.js';
 import { newHero, heroStats, SP } from '../engine/hero.js';
 import { hitOdds, expectedDamage, pct, edgeWords } from '../engine/odds.js';
 import { greet, rumourFor } from '../engine/folk.js';
@@ -61,6 +63,10 @@ import { faceOf } from './night.js';
 import { syncTokens, tokenViews, faceStep } from '../render/minis.js';
 import { camTo, wx, wz, floorY } from '../render/scene.js';
 import * as THREE from 'three';
+import { findKinds } from '../engine/find-art.js';
+import { ROAD_EVENT_ART } from '../engine/road-event-art.js';
+// 🧭 what an event on the Wanderer's road shows: the road's own painting for it, where it has one
+const evArt = e => ROAD_EVENT_ART.includes(e.label) ? { roadev:e.label } : {};
 
 export const W = () => state?.campaign?.wander || null;
 export const wandering = () => !!(ui.wander && W());
@@ -116,7 +122,7 @@ export function startWander(sheet){
   t.floor = 0; t.x = at.x; t.y = at.y;
   placeCompanions();
   enterView(); syncTokens();
-  showCard({ kind:'seep', ...WAKE, ...(ui.handheld ? { lines:WAKE_HANDHELD } : {}), stay:true }, false);   // (it waits to be read: it says how to play)
+  showCard({ kind:'seep', ...WAKE, ...(ui.handheld ? { lines:WAKE_HANDHELD } : {}), journey:'wake', stay:true }, false);   // (it waits to be read: it says how to play)
   log(`🗡 ${t.name} wakes in the Village of Barovia.`);
   addQuest('west', true);
   changed(); saveNow();
@@ -192,7 +198,7 @@ function join(c){
   if (npc) removeToken(npc.id);
   W().party.push({ id:c.id, tok:t.id });
   W().approval[c.id] ??= 10;   // (they came: they think something of you already)
-  showCard({ kind:'', title:`${c.name} joins you`, flair:c.join }, false);
+  showCard({ kind:'', title:`${c.name} joins you`, flair:c.join, face:c.id }, false);   // 🎭 their painted face
   log(`🗡 ${c.join}`); syncTokens(); changed(); saveNow();
 }
 
@@ -217,7 +223,7 @@ function leaves(id){
   const t = tokById(p.tok); if (t) removeToken(t.id);
   w.met[id] = { seen:true, refused:w.fights };
   w.approval[id] = 0;
-  showCard({ kind:'seep', title:`${c.name} leaves you`, flair:MOOD[id]?.leaving || '' }, false);
+  showCard({ kind:'seep', title:`${c.name} leaves you`, flair:MOOD[id]?.leaving || '', face:c.id }, false);
   log(`🗡 ${c.name} leaves the party.`); syncTokens(); changed();
 }
 
@@ -225,7 +231,7 @@ function leaves(id){
 export function addQuest(id, quiet = false){
   const w = W(), d = questById(id); if (!d || w.quests.some(q => q.id === id)) return false;
   w.quests.push({ id, step:0, n:0, done:false });
-  if (!quiet) showCard({ kind:'', title:`New quest: ${d.title}`, flair:d.text, lines:[`<b>${esc(d.steps[0].say)}</b>`] }, false);
+  if (!quiet) showCard({ kind:'', title:`New quest: ${d.title}`, flair:d.text, lines:[`<b>${esc(d.steps[0].say)}</b>`], quest:{ id, s:0 } }, false);   // 📜 the scroll, painted
   log(`🗡 Quest: ${d.title}.`); changed(); return true;
 }
 // Something happened (engine/wander-life.js advanceQuests): the quests it moves on, and the rewards of those it ends.
@@ -238,7 +244,7 @@ export function questEvent(ev){
     if (rw.xp){ w.xp += rw.xp; lines.push(`<b>${rw.xp} XP</b>`); }
     if (rw.gp || rw.item){ gainLoot({ gp:rw.gp || 0, items:rw.item ? [rw.item] : [] }); if (rw.gp) lines.push(`${rw.gp} gp`); if (rw.item) lines.push(esc(rw.item)); }
     for (const [cid, n] of Object.entries(rw.approve || {})){ approve(cid, n); lines.push(`▲ ${esc(companionById(cid)?.name || cid)} thinks more of you`); }
-    showCard({ kind:'', title:`Quest done: ${d.title}`, flair:rw.text || '', lines }, false);
+    showCard({ kind:'', title:`Quest done: ${d.title}`, flair:rw.text || '', lines, quest:{ id, s:d.steps.length, d:1 } }, false);   // 📜 stamped done
     achieve({ t:'quest', id, done:true });
     log(`🗡 Quest done: ${d.title}.`);
   }
@@ -255,22 +261,22 @@ export const journal = () => (W()?.quests || []).map(q => { const d = questById(
    One of the folk: what they say. */
 export function talkView(){
   const tk = rt.talk; if (!tk) return null;
-  if (tk.folk) return { title:tk.title, sub:tk.sub, text:tk.text, options:[{ k:'bye', label:'Leave' }] };
+  if (tk.folk) return { title:tk.title, sub:tk.sub, text:tk.text, folk:tk.who || null, options:[{ k:'bye', label:'Leave' }] };   // 🎭 their painted face
   if (tk.moment){
-    const m = momentById(tk.moment); if (tk.done) return { title:m.title, sub:'', text:tk.text, options:[{ k:'bye', label:'Go on' }] };
+    const m = momentById(tk.moment); if (tk.done) return { title:m.title, sub:'', text:tk.text, scene:{ id:m.id, k:tk.k || '' }, options:[{ k:'bye', label:'Go on' }] };   // 🎨 the scene, as your choice left it
     const gp = coinsGp();
-    return { title:m.title, sub:'On the road', text:m.text, options:m.options.map(o => ({ k:o.k, label:`${o.label}${o.check ? ` (${o.check.skill}, ${o.check.dc})` : ''}`, off:o.need?.gp > gp ? `You have ${gp} gp.` : '' })) };
+    return { title:m.title, sub:'On the road', text:m.text, scene:{ id:m.id, k:'' }, options:m.options.map(o => ({ k:o.k, label:`${o.label}${o.check ? ` (${o.check.skill}, ${o.check.dc})` : ''}`, off:o.need?.gp > gp ? `You have ${gp} gp.` : '' })) };
   }
   const c = companionById(tk.id);
   if (tk.party){
     const n = approvalOf(c.id), lo = loyalty(n), qd = QUESTS.find(q => q.from === c.id), can = questOpen(qd, W());
-    return { title:c.name, sub:`${c.title} · ${lo.label} (${n})`, text:tk.text || MOOD[c.id]?.[lo.k] || c.ask,
+    return { face:c.id, title:c.name, sub:`${c.title} · ${lo.label} (${n})`, text:tk.text || MOOD[c.id]?.[lo.k] || c.ask,
       options:[...(can ? [{ k:'quest', label:'"Is there something you need?"' }] : []), { k:'ask', label:'"What keeps you going?"' }, { k:'bye', label:'Leave' }] };
   }
   const met = (W().met[c.id] ||= {});
   const waiting = met.refused !== undefined && W().fights <= met.refused;
   const ch = c.check;
-  return { title:c.name, sub:c.title, text:tk.text || (met.seen ? c.ask : c.hello),
+  return { face:c.id, title:c.name, sub:c.title, text:tk.text || (met.seen ? c.ask : c.hello),
     options:[
       { k:'pitch', label:`${c.pitch}${ch ? ` (${ch.skill} or ${ch.alt}, ${ch.dc})` : ''}`, off:waiting ? 'Not until you have done something.' : '' },
       { k:'ask', label:'"What keeps you here?"' },
@@ -285,7 +291,7 @@ export function talkTo(id){
 }
 export function folkTalk(p){
   const r = Math.random, said = greet(p, { gaze:state.dread || 1, night:night() }, r), heard = p.role === 'dog' ? null : rumourFor(p, court(), { gaze:state.dread || 1 }, r);
-  rt.talk = { folk:true, title:p.name || 'Someone of the valley', sub:'', text:`${said}${heard && heard.text !== said ? `\n\n${heard.text}` : ''}` };
+  rt.talk = { folk:true, who:{ r:p.role, n:p.name || '', s:p.id }, title:p.name || 'Someone of the valley', sub:'', text:`${said}${heard && heard.text !== said ? `\n\n${heard.text}` : ''}` };
   // the first of the village's folk to talk has a job for anyone who'll take it
   if (valley().at === 'village' && !onRoad() && addQuest('wolves', true)) rt.talk.text += `\n\n${questById('wolves').text}\n\n📜 New quest: ${questById('wolves').title}.`;
 }
@@ -325,7 +331,7 @@ function choose(k){
   if (out.hurt){ const h = hero(); h.hp = Math.max(1, h.hp - out.hurt); lines.push(`${h.name} −${out.hurt} HP`); }
   if (out.gaze) setDread((state.dread || 1) + out.gaze);
   lines.push(...react(o.tags || []));
-  tk.done = true; tk.text = `${out.text || ''}${lines.length ? `\n\n${lines.join('\n')}` : ''}`;
+  tk.done = true; tk.k = k; tk.text = `${out.text || ''}${lines.length ? `\n\n${lines.join('\n')}` : ''}`;
   log(`🗡 ${m.title}: ${o.label}.`);
   syncTokens(); checkLevels(); changed(); saveNow();
   return 'chose';
@@ -367,7 +373,7 @@ export function usePotion(itemId = null, onId = null){
   const n = rollDice(POTION[it.n] || '2d4+2').total;
   editSheet(h => { const x = h.inv.find(i => i.id === it.id); x.qty = (x.qty ?? 1) - 1; if (x.qty <= 0) h.inv = h.inv.filter(i => i !== x); });
   const tok = tokById(on.id); heal(tok, n); if (state.combat.active) rt.bonus = true;
-  showCard({ kind:'', title:`${t.name}: ${it.n}`, sub:tok.id === t.id ? 'drunk' : `poured into ${tok.name}`, big:`+${n} HP` }, false);
+  showCard({ kind:'', find:findKinds(it.n), title:`${t.name}: ${it.n}`, sub:tok.id === t.id ? 'drunk' : `poured into ${tok.name}`, big:`+${n} HP` }, false);
   log(`🗡 ${tok.name} drinks a ${it.n}: +${n} HP.`); syncTokens(); changed(); return n;
 }
 // Where potions are sold: the valley's towns, at the book's price.
@@ -385,7 +391,7 @@ export const levelReady = () => { const s = sheetOf(); return !!s && partyLevel(
 export function checkLevels(){
   const w = W(), L = levelFor(w.xp);
   for (const m of members().slice(1)){ const sh = state.characters[m.charId]; if (sh && (+sh.lvl || 1) < L){ applyCharacter(autoLevel(sh, L), { place:false }); m.hp = m.maxHp; toast(`${m.name} is level ${L} now.`); } }
-  if (levelReady() && w.lvlSeen < L){ w.lvlSeen = L; showCard({ kind:'', title:`Level ${L}!`, flair:'You feel the road in your bones, and something more than the road. Open the menu (☰) to level up.' }, false); }
+  if (levelReady() && w.lvlSeen < L){ w.lvlSeen = L; showCard({ kind:'', journey:'level', seed:L, title:`Level ${L}!`, flair:'You feel the road in your bones, and something more than the road. Open the menu (☰) to level up.' }, false); }
   syncTokens();
 }
 // Level the hero up: the game's choices (auto), or a sheet the player made in the creator.
@@ -396,8 +402,8 @@ export function levelUpHero(sheet = null){
   const t = applyCharacter(next, { place:false }); if (t) t.hp = t.maxHp;
   // ✦ the fanfare (Muse's ui/levelup.js): the new level, the hit points climbing, and what it brings
   const gains = levelGains(s, next);
-  if (typeof document !== 'undefined') openLevelUp({ name:t.name, face:(() => { try { return faceOf(t); } catch { return null; } })(), from, to:next.lvl, hp:{ before:hpWas, after:t.maxHp }, gains });
-  else showCard({ kind:'', title:`${t.name} is level ${next.lvl}`, sub:classLine(t), lines:[`${t.maxHp} HP`] }, false);
+  if (typeof document !== 'undefined') openLevelUp({ name:t.name, face:(() => { try { return faceOf(t); } catch { return null; } })(), art:tokenFaceSVG(t), from, to:next.lvl, hp:{ before:hpWas, after:t.maxHp }, gains });
+  else showCard({ kind:'', journey:'level', seed:next.lvl, title:`${t.name} is level ${next.lvl}`, sub:classLine(t), lines:[`${t.maxHp} HP`] }, false);
   achieve({ t:'level', n:+next.lvl });
   log(`🗡 ${t.name} reaches level ${next.lvl}.`); syncTokens(); changed(); saveNow(); return true;
 }
@@ -545,7 +551,7 @@ function direct(t){
     if (e.done || e.sprung || cheb(e, t) > 3) continue;
     const key = `${state.meta.mapId}:${L}:${e.id}`;
     if (e.enc){ springEvent(L, e.id); beginFight('none', [], { title:e.label, flair:e.text }); return; }
-    if (!rt.seen.has(key) && !w.seen.includes(key)){ rt.seen.add(key); w.seen.push(key); showCard({ kind:'', title:e.label, flair:e.text }, false); }
+    if (!rt.seen.has(key) && !w.seen.includes(key)){ rt.seen.add(key); w.seen.push(key); showCard({ kind:'', ...evArt(e), title:e.label, flair:e.text }, false); }
   }
   // off the end of the road, back off its start, or out of a place by one of its ways (game/ways.js)
   if (wayAfterStep(t, rt.step)) return;
@@ -701,7 +707,7 @@ export function fightTick(now = performance.now()){
     rt.unseen = rt.hpWas === hp ? (rt.unseen || 0) + 1 : 0; rt.hpWas = hp;
     const left = all.filter(o => o.kind === 'monster' && !o.dead && o.hp > 0 && !o.flags?.gone);
     if (rt.unseen >= 3 && left.length){ for (const o of left) o.flags.gone = true; rt.unseen = 0; syncTokens();
-      showCard({ kind:'', title:'They slip away', flair:`${left.map(o => o.name).join(', ')} ${left.length === 1 ? 'is' : 'are'} gone into the trees. For now.` }, false); } }
+      showCard({ kind:'', creature:plateFor(BEST[left[0].bid], left[0]), title:'They slip away', flair:`${left.map(o => o.name).join(', ')} ${left.length === 1 ? 'is' : 'are'} gone into the trees. For now.` }, false); } }
   const lost = partyDown(members()), won = c.won || !c.order.some(id => { const o = tokById(id); return o?.kind === 'monster' && !o.dead && o.hp > 0 && !o.flags?.gone; });
   if (won || lost){ if (!rt.endAt) rt.endAt = now + 2300;   // (the last blow runs slow: render/punch.js)
     else if (now >= rt.endAt) finishFight(!lost); return; }
@@ -747,7 +753,7 @@ function finishFight(won){
     openVictory(summary, { party, names, faces:{}, callings:Object.fromEntries(order.map(tokById).filter(o => o?.calling).map(o => [o.id, { calling:o.calling, color:o.callColor }])), xp:{ before:xpWas, after:w.xp, next:nextWas || w.xp, level:lvlWas },
       onClose:() => { if (moods.length) showCard({ kind:'', title:'The party', lines:moods }, false); if (levelReady()) bus.emit('levelReady'); } });   // (how the companions took it; a level to take: straight to it)
     setTimeout(() => { for (const m of members()){ try { const f = faceOf(m); if (f) setVictoryFace(m.id, f); } catch {} } }, 60);
-  } else showCard({ kind:'', title:'The fight is over', flair:pick(WON), lines }, false);
+  } else showCard({ kind:'', title:'The fight is over', flair:pick(WON), lines, journey:'won', seed:W().fights | 0 }, false);
   Object.assign(rt, { endAt:0, acting:'', heroKey:'', target:null, cast:false, bonus:false });
   const V = valley();
   if (xp) questEvent({ k:'win', road:onRoad(), from:V.journey?.from, to:V.journey?.to, place:onRoad() ? null : V.at });
@@ -761,7 +767,7 @@ function finishFight(won){
 function fallen(summary = null, order = []){
   rt.endAt = 0;
   const wake = () => { if (!continueWander({ safe:true })){ for (const m of members()){ m.dead = false; m.dying = null; if (m.flags) m.flags.slain = false; m.hp = m.maxHp; } syncTokens(); changed(); } else wakeAtOven(); };
-  if (!summary || typeof document === 'undefined'){ showCard({ kind:'seep', ...LOST }, false); setTimeout(wake, 2600); return; }
+  if (!summary || typeof document === 'undefined'){ showCard({ kind:'seep', ...LOST, journey:'lost' }, false); setTimeout(wake, 2600); return; }
   const party = members().map(m => m.id);
   const names = Object.fromEntries([...party, ...order].map(tokById).filter(Boolean).map(o => [o.id, o.name]));
   openDefeat(summary, { party, names, faces:{}, from:wakePlace(), onClose:wake });
@@ -815,7 +821,7 @@ export function hereAction(){
   const st = onStairs(t);
   if (st && !onRoad()) return { label:st === 'down' ? `Go down to ${state.floors[L + 1].name}` : `Go up to ${state.floors[L - 1].name}`, run:() => { takeStairs(t); rt.trail = []; goFloor(t.floor, false); follow(t, .8); saveNow(); } };
   const ev = (f.events || []).find(e => !e.done && cheb(e, t) <= 1);
-  if (ev) return { label:`Look: ${ev.label}`, run:() => showCard({ kind:'', title:ev.label, flair:ev.text }, false) };
+  if (ev) return { label:`Look: ${ev.label}`, run:() => showCard({ kind:'', ...evArt(ev), title:ev.label, flair:ev.text }, false) };
   const fd = findNear(t); if (fd && fd.kind !== 'read') return { label:findLabel(fd), run:() => useFind(fd) };
   if (signpostNear(t)) return { label:'Read the signpost', run:() => readSignpost(t) };
   if (fd) return { label:findLabel(fd), run:() => useFind(fd) };
@@ -839,7 +845,7 @@ export function setOut(to, { quiet = false } = {}){
   if (!onRoad()) return false;
   W().quiet = 0; fresh(); enterView();
   const p = placeById(to);
-  if (!quiet) showCard({ kind:'', title:`The road to ${p.name}`, sub:clockText(), flair:'The last house falls behind. The fog closes in, and the trees come right down to the road.' }, false);
+  if (!quiet) showCard({ kind:'', place:to, title:`The road to ${p.name}`, sub:clockText(), flair:'The last house falls behind. The fog closes in, and the trees come right down to the road.' }, false);
   changed(); saveNow(); return true;
 }
 // The menu's Travel, as a crossing (the screen fogs over, the road's name slides in)

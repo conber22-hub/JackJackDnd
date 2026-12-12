@@ -3,8 +3,12 @@
 import { state, ui, makeMonster, log, tokenAt } from '../engine/state.js';
 import { randomRoomTile, freeTilesNear, reachSight, passMove } from '../engine/grid.js';
 import { BEST } from '../data/bestiary.js';
-import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT } from '../data/campaign.js';
+import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT, FORTUNE } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
+import { armsReport } from '../engine/arms.js';
+import { nightKindOf, hashText } from '../engine/night-art.js';
+import { dinnerCourses } from '../engine/bonds.js';
+import { pickNight } from '../engine/night-pool.js';
 import { rollDice, pick, clamp } from '../util/core.js';
 import { syncTokens } from '../render/minis.js';
 import { showCard, toast, sendWhisper } from '../ui/hud.js';
@@ -56,12 +60,12 @@ export function placeSessionEncounter(n, k){
   toast(`${enc.label} — ${placed.length} on the map`);
   changed();
 }
-export function readAloud(title, text){ showCard({ kind:'', title, flair:text }); }
+export function readAloud(title, text, extra = {}){ showCard({ kind:'', title, flair:text, ...extra }); }
 export function tickClock(id, d){
   const c = CLOCKS.find(c => c.id === id); if (!c) return;
   const C = camp(), before = C.clocks[id] || 0;
   C.clocks[id] = clamp(before + d, 0, c.max);
-  if (C.clocks[id] === c.max && before < c.max){ showCard({ kind:'crit', title:`${c.label} — full`, flair:c.full }, false); log(`⏱ ${c.label} is full.`, true); }
+  if (C.clocks[id] === c.max && before < c.max){ showCard({ kind:'crit', title:`${c.label} — full`, flair:c.full, clock:c.id }, false); log(`⏱ ${c.label} is full.`, true); }
   // the Bloom tide offends him: each quarter filled raises his Gaze
   if (id === 'bloom' && d > 0 && Math.floor(C.clocks[id] / 2) > Math.floor(before / 2)) setDread(state.dread + 1);
   changed();
@@ -72,17 +76,42 @@ export function applyTicks(n){
   toast('Suggested clock ticks applied.');
 }
 export function rollNight(kind){
-  const C = camp(), list = kind === 'counsel' ? NIGHT.counsel : NIGHT[kind]; if (!list) return;
-  const txt = pick(list);
+  const C = camp(); if (!NIGHT[kind]) return;
+  const txt = pickNight(NIGHT, kind, C.clocks);   // omens and rumours grow with the Undertow and the Count's price
   if (kind === 'counsel') C.counsel = txt; else C.lastNight = `${kind[0].toUpperCase() + kind.slice(1)}: ${txt}`;
   changed(); renderPanel();
 }
-export function shareNight(){ const C = camp(); if (!C.lastNight) return; if (/^Omen/.test(C.lastNight)) sendWhisper(C.lastNight.replace(/^Omen:\s*/, '')); else showCard({ kind:'', title:'The valley', flair:C.lastNight.replace(/^\w+:\s*/, '') }); }
+// 🃏 the fortune's spread on the TV and phones: the cards turned so far, pictures only (the DM reads them aloud)
+export function showFortune(){
+  const C = camp(), up = FORTUNE.filter(f => String(C.fortune?.[f.id] || '').trim()).map(f => f.id);
+  showCard({ kind:'', title:'The cards are read', sub:up.length ? `${up.length} of ${FORTUNE.length} turned` : 'Five cards, face down', fortune:up, cat:'world' });
+}
+export function shareNight(){ const C = camp(); if (!C.lastNight) return; if (/^Omen/.test(C.lastNight)) sendWhisper(C.lastNight.replace(/^Omen:\s*/, '')); else showCard({ kind:'', title:'The valley', flair:C.lastNight.replace(/^\w+:\s*/, ''), night:nightKindOf(C.lastNight) || undefined, seed:hashText(C.lastNight) }); }   // 🌙 with its scene painted
 export function setSessionGaze(n){ const s = sessionById(n); if (s) setDread(s.gaze); }
 export function markBeat(n, key, on){ const C = camp(); (C.done[n] ||= {})[key] = on; changed(); }
+// Arc II: which arms against the Undertow the party holds (Story tab)
+export function markArm(id, on){
+  const C = camp(), was = !!C.arms?.[id]; (C.arms ||= {})[id] = !!on; changed();
+  // 🏺 won: the relic on its velvet, for the table (the DM sends it on, as with any card)
+  const a = on && !was ? CAMPAIGN.arms?.find(x => x.id === id) : null;
+  if (a){ const r = armsReport(CAMPAIGN.arms, C.arms); showCard({ kind:'crit', title:`${a.name}: in hand`, relic:a.id, flair:a.does, lines:[r.line], cat:'world' }); }
+}
 
 /* ---------- a printable session guide ---------- */
 const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+// What this table has written down that the printed session needs: the silver covers at dinner (11), the arms going into the finale (19)
+function tableNotes(s){
+  const C = state?.campaign; if (!C) return '';
+  if (s.n === 11){
+    const courses = dinnerCourses(state.tokens.filter(t => t.kind === 'pc').map(t => t.name), C.bonds || {});
+    return courses.length ? `<p class="enc">🍷 <b>Under the silver covers:</b> ${courses.map(c => `${esc(c.name)}: ${esc(c.home)}`).join(' · ')}</p>` : '';
+  }
+  if (s.n === 19 && CAMPAIGN.arms?.length){
+    const r = armsReport(CAMPAIGN.arms, C.arms || {});
+    return `<p class="enc">🌊 <b>Against the Undertow:</b> ${r.have.length ? r.have.map(a => esc(a.name)).join(' · ') : 'none in hand'}. ${esc(r.line)}</p>`;
+  }
+  return '';
+}
 export function sessionHTML(s){
   const enc = e => e ? `<p class="enc">⚔ <b>${esc(e.label)}:</b> ${e.group.map(([b, n]) => `${n} × ${esc(BEST[b]?.name || b)} (CR ${esc(BEST[b]?.cr || '?')})`).join(', ')}</p>` : '';
   const del = d => d ? `<p class="enc">▦ <b>Dungeon:</b> ${esc((TEMPLATES.find(t => t.id === d.template) || {}).name || d.template)} — ${esc(d.note || '')}</p>` : '';
@@ -92,6 +121,7 @@ export function sessionHTML(s){
     <p><b>From your book.</b> ${esc(s.book)}</p><p><b>Flood Edition.</b> ${esc(s.flood)}</p>
     <blockquote>${esc(s.open)}</blockquote>
     ${s.scenes.map(sc => `<h3>${esc(sc.t)}</h3><ul>${sc.beats.map(b => `<li>${esc(b)}</li>`).join('')}</ul>${del(sc.delve)}${enc(sc.enc)}`).join('')}
+    ${tableNotes(s)}
     ${s.loot?.length ? `<p><b>Loot.</b> ${s.loot.map(esc).join(' · ')}</p>` : ''}
     <p><b>Clocks.</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'}</p>
     <p><b>End on.</b> ${esc(s.ending)}</p><p><b>Level.</b> ${esc(s.levelUp)}</p></section>`;

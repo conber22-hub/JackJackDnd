@@ -9,6 +9,7 @@ import { bestMelee } from '../engine/movement.js';
 import { MOVE_DC, DEBRIS } from '../data/objects.js';
 import { PROPS } from '../data/props.js';
 import { SEARCHABLE, rollLoot } from '../data/loot.js';
+import { findKinds } from '../engine/find-art.js';
 import { d, rollDice, esc } from '../util/core.js';
 import { buildFloor, animateProp } from '../render/floors.js';
 import { burst } from '../render/effects.js';
@@ -44,13 +45,14 @@ export function reveal(actor, p, how){
   if (what.startsWith('DM:')){
     showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:'Something about it is not right…' });
     showCard({ kind:'seep', title:`For you: the ${name}`, sub:'only you see this', lines:[esc(what.slice(3).trim())] }, false);
-  } else { p.found = what; showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:what }); }
+  } else { p.found = what; const find = findKinds(what); showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:what, ...(find.length ? { find } : {}) }); }   // 💰 painted on the table
   log(`${actor?.name || 'Someone'} ${how} the ${name}: ${what}`, what.startsWith('DM:'));
 }
 function revealStash(actor, p, how){
   if (!p.stash || p.stash.found) return;
   p.stash.found = true;
-  showCard({ kind:'', title:`${actor?.name || 'Someone'} finds a hiding place`, sub:`in the ${propName(p)}${how ? ` · ${how}` : ''}`, flair:p.stash.text });
+  const find = findKinds(p.stash.text);
+  showCard({ kind:'', title:`${actor?.name || 'Someone'} finds a hiding place`, sub:`in the ${propName(p)}${how ? ` · ${how}` : ''}`, flair:p.stash.text, ...(find.length ? { find } : {}) });
   log(`${actor?.name || 'Someone'} finds a hidden stash in the ${propName(p)}: ${p.stash.text}`);
 }
 // The secret door behind a piece shows itself when the piece is moved, toppled or smashed.
@@ -73,7 +75,7 @@ export function propAction(actor, L, id, act){
   if (act === 'open' || act === 'close'){
     if (act === 'open' && o?.heavy && actor){
       const c = check(actor, strMod(actor), o.heavy, 'Strength');
-      showCard({ kind:c.ok ? '' : 'miss', title:`${actor.name} heaves at the lid`, sub:`Strength DC ${o.heavy}`, lines:[c.line], flair:c.ok ? 'Stone grinds on stone.' : 'It shifts a finger\'s width, and settles back.' });
+      showCard({ kind:c.ok ? '' : 'miss', obj:{ a:'lid', m:o.m, ok:c.ok }, title:`${actor.name} heaves at the lid`, sub:`Strength DC ${o.heavy}`, lines:[c.line], flair:c.ok ? 'Stone grinds on stone.' : 'It shifts a finger\'s width, and settles back.' });
       if (!c.ok){ done(L, p); return; }
     }
     p.open = act === 'open'; sfx('door');
@@ -84,7 +86,7 @@ export function propAction(actor, L, id, act){
   if (act === 'pick' || act === 'force'){
     if (!actor){ delete p.lock; done(L, p); return; }
     const pick = act === 'pick', dc = pick ? p.lock : p.lock + 2, c = check(actor, pick ? (actor.check || 0) : strMod(actor) + 2, dc, pick ? 'picking the lock' : 'forcing it');
-    showCard({ kind:c.ok ? '' : 'miss', title:`${actor.name} ${pick ? 'picks the lock' : 'forces the lock'} on the ${name}`, sub:`DC ${dc}`, lines:[c.line], flair:pick ? '' : 'Wood splits round the hasp.' });
+    showCard({ kind:c.ok ? '' : 'miss', obj:{ a:pick ? 'pick' : 'force', m:o?.m, ok:c.ok }, title:`${actor.name} ${pick ? 'picks the lock' : 'forces the lock'} on the ${name}`, sub:`DC ${dc}`, lines:[c.line], flair:pick ? '' : 'Wood splits round the hasp.' });
     log(`${actor.name} ${c.ok ? (pick ? 'unlocks' : 'forces open') : 'fails to open'} the ${name}.`);
     if (c.ok){ delete p.lock; if (!pick){ p.open = true; reveal(actor, p, 'forces open'); } }
     if (!pick) makeNoise(L, p.x, p.y, 1, `A ${name} is forced`);
@@ -93,19 +95,19 @@ export function propAction(actor, L, id, act){
   if (act === 'push'){
     if (!dir) return;
     const dc = MOVE_DC[o.move] || 0, c = dc && check(actor, strMod(actor), dc, 'Strength (Athletics)');
-    if (c && !c.ok){ showCard({ kind:'miss', title:`${actor.name} puts a shoulder to the ${name}`, sub:`DC ${dc}`, lines:[c.line], flair:'It does not move.' }); return; }
+    if (c && !c.ok){ showCard({ kind:'miss', obj:{ a:'push', m:o.m, ok:false }, title:`${actor.name} puts a shoulder to the ${name}`, sub:`DC ${dc}`, lines:[c.line], flair:'It does not move.' }); return; }
     const to = pushTarget(f, p, dir.dx, dir.dy, state.tokens.filter(t => t.floor === L));
     if (to.why){ showCard({ kind:'miss', title:`The ${name} won't go`, sub:to.why }); return; }
-    if (c) showCard({ kind:'', title:`${actor.name} shoves the ${name}`, lines:[c.line] });
+    if (c) showCard({ kind:'', obj:{ a:'push', m:o.m, ok:true }, title:`${actor.name} shoves the ${name}`, lines:[c.line] });
     const from = { x:p.x, y:p.y };
     movedTo(f, p, to); sfx('grind'); log(`${actor.name} pushes the ${name}.`);
-    if (exposeDoor(L, p)) showCard({ kind:'', title:'A door!', flair:`Behind where the ${name} stood, a door no one was meant to see.` });
+    if (exposeDoor(L, p)) showCard({ kind:'', trap:{ k:'secret', s:1, seed:p.x * 31 + p.y }, title:'A door!', flair:`Behind where the ${name} stood, a door no one was meant to see.` });
     done(L, p, { slide:{ dx:from.x - to.x, dy:from.y - to.y } }); return;
   }
   if (act === 'topple'){
     if (!dir) return;
     const dc = o.move === 'heavy' ? 13 : 0, c = dc && check(actor, strMod(actor), dc, 'Strength (Athletics)');
-    if (c && !c.ok){ showCard({ kind:'miss', title:`${actor.name} heaves at the ${name}`, sub:`DC ${dc}`, lines:[c.line], flair:'It rocks, and rights itself.' }); return; }
+    if (c && !c.ok){ showCard({ kind:'miss', obj:{ a:'topple', m:o.m, ok:false }, title:`${actor.name} heaves at the ${name}`, sub:`DC ${dc}`, lines:[c.line], flair:'It rocks, and rights itself.' }); return; }
     const at = toppleTarget(f, p, dir.dx, dir.dy); if (at.why) return;
     lieDown(f, p, dir.dx, dir.dy, at);
     const fd = fallDamage(p), lines = c ? [c.line] : [];
@@ -114,10 +116,10 @@ export function propAction(actor, L, id, act){
       if (sv.ok) lines.push(`${sv.line} — dives clear`);
       else { const dmg = rollDice(fd.dice).total; applyDamage(t, dmg, fd.type, actor?.id); addCond(t, 'prone', -1); lines.push(`${sv.line} — <b>${dmg}</b> ${fd.type}, knocked prone`); }
     }
-    showCard({ kind:'crit', title:`${actor.name} topples the ${name}`, lines, flair:'It goes over like a felled tree.' });
+    showCard({ kind:'crit', obj:{ a:'topple', m:o.m, ok:true }, title:`${actor.name} topples the ${name}`, lines, flair:'It goes over like a felled tree.' });
     log(`${actor.name} topples the ${name}.`); sfx('boom');
     makeNoise(L, p.x, p.y, 2, `Something heavy crashes down`);
-    if (exposeDoor(L, p)) showCard({ kind:'', title:'A door!', flair:'Where it stood, a door no one was meant to see.' });
+    if (exposeDoor(L, p)) showCard({ kind:'', trap:{ k:'secret', s:1, seed:p.x * 31 + p.y }, title:'A door!', flair:'Where it stood, a door no one was meant to see.' });
     done(L, p, 'topple'); return;
   }
   if (act === 'smash'){
@@ -130,19 +132,19 @@ export function propAction(actor, L, id, act){
       line = `${esc(a.n)}: d20 <b>${r}</b> + ${a.b || 0} = <b>${tot}</b> vs AC ${ac} — ${hit ? `<b>${dmg}</b> damage` : 'glances off'}`;
     }
     const broke = damageObject(f, p, dmg);
-    showCard({ kind:broke ? 'crit' : dmg ? '' : 'miss', title:`${who.name} ${broke ? 'smashes' : 'hits'} the ${name}`, lines:[line, broke ? `<b>It breaks.</b> ${DEBRIS[o?.m] || ''}` : `${objHp(p)} HP left`] });
+    showCard({ kind:broke ? 'crit' : dmg ? '' : 'miss', obj:{ a:'smash', m:o?.m, ok:broke, h:!!dmg }, title:`${who.name} ${broke ? 'smashes' : 'hits'} the ${name}`, lines:[line, broke ? `<b>It breaks.</b> ${DEBRIS[o?.m] || ''}` : `${objHp(p)} HP left`] });
     log(`${who.name} ${broke ? 'smashes' : 'hits'} the ${name}.`);
     sfx(broke ? 'burst' : 'hit'); makeNoise(L, p.x, p.y, broke ? 2 : 1, `Something is being smashed`);
     if (broke){
       burst(L, p.x, p.y, o?.m === 'stone' ? '#bdb6aa' : o?.m === 'iron' ? '#9aa0aa' : '#a8865a');
       reveal(actor, p, 'smashes open'); revealStash(actor, p, 'among the pieces');
-      if (exposeDoor(L, p)) showCard({ kind:'', title:'A door!', flair:'Behind the wreckage, a door no one was meant to see.' });
+      if (exposeDoor(L, p)) showCard({ kind:'', trap:{ k:'secret', s:1, seed:p.x * 31 + p.y }, title:'A door!', flair:'Behind the wreckage, a door no one was meant to see.' });
     }
     done(L, p, broke ? 'break' : 'shake'); return;
   }
   if (act === 'swing'){
     p.swung = true; f.propsV = (f.propsV || 0) + 1; sfx('grind');
-    showCard({ kind:'', title:`The ${name} swings aside`, flair:'On hinges no one has oiled in years. Cold air breathes out of the dark behind it.' });
+    showCard({ kind:'', obj:{ a:'swing', m:o?.m }, title:`The ${name} swings aside`, flair:'On hinges no one has oiled in years. Cold air breathes out of the dark behind it.' });
     log(`${who.name} swings the ${name} aside.`);
     done(L, p, 'swing'); return;
   }
