@@ -1,5 +1,6 @@
 /* MULTIPLAYER — peer-to-peer over PeerJS. The DM hosts; players join with a 4-letter code.
    Players only send requests (move, stairs, door, search, disarm, ping, end turn); the DM's app decides. */
+import { prepSVG } from '../engine/prep-art.js';
 import { showWhisper as chorusSays, showRotStage } from '../ui/chorus.js';
 import { takeChorus } from '../game/rot.js';
 import { remoteBlow, remoteHeal } from '../ui/fightfx.js';
@@ -592,7 +593,8 @@ export function onClientMsg(m){
   else if (m.t === 'ask') askPrompt(m);
   else if (m.t === 'note') notePrompt(m);
   else if (m.t === 'askDone') askClosed(m);
-  else if (m.t === 'prep'){ const v = $('#prepVeil'); if (v){ v.classList.toggle('hidden', !m.on); v.querySelector('.t').textContent = m.text || ''; } }
+  else if (m.t === 'prep'){ const v = $('#prepVeil'); if (v){ v.classList.toggle('hidden', !m.on); v.querySelector('.t').textContent = m.text || '';
+    const art = v.querySelector('.art'); if (m.on && art && !art.innerHTML) art.innerHTML = prepSVG({ seed:Date.now() % 997, heroes:4 }, { w:560 }); } }   // 🕯 the table being set, behind the mist
   else if (m.t === 'sfx') sfx(m.name, false);
   else if (m.t === 'model'){ if (m.buf) putModel(m.key, m.buf, m.name, false).catch(() => {}); else deleteModel(m.key); }
   else if (m.t === 'art'){ if (state){ state.art = m.art || {}; syncTokens(); } else pendingArt = m.art; }

@@ -1,10 +1,10 @@
 /* The few small fields a card's picture is drawn from (a session number, a place id and its mood, a creature,
-   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding, a hidden refuge, a signpost, a roadside horror, a side road's place, what the road shows, a word with the folk, the Whim Die, a blast, a shove, a class feature's crest, a room read aloud, something carved or written, the halls shifting, a garrison raised).
+   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding, a hidden refuge, a signpost, a roadside horror, a side road's place, what the road shows, a word with the folk, the Whim Die, a blast, a shove, a class feature's crest, a room read aloud, something carved or written, the halls shifting, a garrison raised, the scene being set).
    The Chronicle keeps these with each card it records, so the record is illustrated, and each device paints the
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate', 'refuge', 'sign', 'horror', 'site', 'roadev', 'talk', 'whim', 'burst', 'shove', 'feat', 'room', 'read', 'shift', 'alarm'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate', 'refuge', 'sign', 'horror', 'site', 'roadev', 'talk', 'whim', 'burst', 'shove', 'feat', 'room', 'read', 'shift', 'alarm', 'prep'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
@@ -35,6 +35,7 @@ export function artFields(c){
   if (typeof c.read === 'string' && isId(c.read)) out.read = c.read;   // 🪦 something carved, pinned or written
   if (c.shift && typeof c.shift === 'object' && isId(c.shift.k)) out.shift = { k:c.shift.k, c:(Array.isArray(c.shift.c) ? c.shift.c : []).slice(0, 4).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') };   // ⟲ the halls shift
   if (c.alarm && typeof c.alarm === 'object'){ const k = v => Math.max(0, Math.min(9, v | 0)); out.alarm = { g:k(c.alarm.g), w:k(c.alarm.w), r:k(c.alarm.r), c:(Array.isArray(c.alarm.c) ? c.alarm.c : []).slice(0, 3).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') }; }   // 🔔 the site hears the fight
+  if (Number.isFinite(c.prep) && c.prep > 0) out.prep = Math.min(6, Math.round(c.prep));   // 🕯 the DM setting the scene: how many heroes wait
   if (c.feat && typeof c.feat === 'object' && isId(c.feat.id)) out.feat = { id:c.feat.id, left:Math.max(0, Math.min(20, c.feat.left | 0)), max:Math.max(0, Math.min(20, c.feat.max | 0)) };   // 🛡 a class feature spent
   if (c.shove && typeof c.shove === 'object' && ['pushed', 'prone', 'resisted', 'stuck'].includes(c.shove.o)) out.shove = { o:c.shove.o };   // 🤚 a shove and how it went
   if (c.burst && typeof c.burst === 'object'){   // 💥 a blast: its damage, its reach, how many it caught, how many saved

@@ -433,6 +433,7 @@ body.screen #turnBanner{font-size:52px;top:46%}
 #prepVeil.hidden{display:none}
 #prepVeil .t{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:32px;color:var(--candle);text-shadow:0 0 18px #000;animation:veil 3s ease-in-out infinite}
 #prepVeil .s{color:#bfb3a6;font-size:14px}
+#prepVeil .art svg{width:min(560px,92vw);height:auto;border-radius:12px;box-shadow:0 0 0 1px #3a2a1a,0 18px 50px #000}
 @keyframes veil{50%{opacity:.55}}
 .card.prep{border-color:#8b6a2a;background:#1d160c}
 #cardLayer{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
@@ -1121,7 +1122,7 @@ body.hh #cardLayer .pop .t{font-size:17px}body.hh #cardLayer .pop .f{font-size:1
   <div id="scOver" class="hidden"></div>
   <div class="sc-btns"><span class="sc-hint">📺 The table screen: the DM runs it from their own device</span><button class="btn small" data-act="scFull" title="Full screen">⛶</button><button class="btn small" data-act="scSound" title="Let the screen play sound (browsers need one tap first)">🔊</button><button class="btn small" data-act="scLook" title="How this screen looks: quality (up to ultra), style, sound">🎨</button><button class="btn small" data-act="scLeave" title="Leave the table screen">✕ Leave</button></div>
 </div>
-<div id="prepVeil" class="hidden"><div class="t"></div><div class="s">Your hero is safe where you left them. Hold on.</div></div>
+<div id="prepVeil" class="hidden"><div class="art"></div><div class="t"></div><div class="s">Your hero is safe where you left them. Hold on.</div></div>
 <div id="toasts"></div>
 
 <div class="modal threshold" id="startModal">

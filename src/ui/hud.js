@@ -68,6 +68,7 @@ import { roomSVG, ROOM_ART } from '../engine/room-art.js';
 import { readSVG, READ_ART } from '../engine/read-art.js';
 import { shiftSVG, SHIFT_ART } from '../engine/shift-art.js';
 import { alarmSVG } from '../engine/alarm-art.js';
+import { prepSVG } from '../engine/prep-art.js';
 import { SESSIONS, CLOCKS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -128,6 +129,7 @@ export function cardPoster(c, w = 960){
     : c.wagon && typeof c.wagon === 'object' ? wagonSVG(c.wagon.p || {}, { dmg:+c.wagon.d || 0, event:String(c.wagon.e || ''), seed:7 }, { w })   // 🛞 the wagon, and trouble on the road
     : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : ''), mode:['long', 'short'].includes(c.rest.m) ? c.rest.m : 'night' }, { w })   // 🌙 the night's rest
     : c.puzzle && typeof c.puzzle === 'object' && c.puzzle.kind ? puzzleArtSVG(c.puzzle, { w, tap:false })   // 🧩 a puzzle, as it stood when it gave
+    : Number.isFinite(c.prep) && c.prep > 0 ? prepSVG({ seed:c.prep * 7, heroes:c.prep }, { w })   // 🕯 the scene being set
     : c.alarm && typeof c.alarm === 'object' ? alarmSVG({ g:c.alarm.g, w:c.alarm.w, r:c.alarm.r, c:Array.isArray(c.alarm.c) ? c.alarm.c.map(String) : [] }, { w })   // 🔔 the site hears the fight
     : c.shift && typeof c.shift === 'object' && SHIFT_ART.includes(c.shift.k) ? shiftSVG({ k:c.shift.k, c:Array.isArray(c.shift.c) ? c.shift.c.map(String) : [] }, { w })   // ⟲ the halls shift
     : typeof c.read === 'string' && READ_ART.includes(c.read) ? readSVG(c.read, { w })   // 🪦 something carved, pinned or written
