@@ -2,6 +2,7 @@
    (ui/screen.js): opens it, says what it shows (the map following the action, lights out, a read-aloud, a face
    and a name, a handout, a turn timer), and points its camera. Also: real dice — players roll their own d20s
    and the app takes the number (combat.doAttack's d20 option, the request queue, the die prompt). */
+import { BEST } from '../data/bestiary.js';
 import { state, ui, tokById, log } from '../engine/state.js';
 import { $, esc } from '../util/core.js';
 import { camera, controls } from '../render/scene.js';
@@ -55,6 +56,8 @@ export function faceOf(t){
 // Introduce someone: their face, their name, and a line.
 export function introduce(id, line = ''){
   const t = tokById(id); if (!t) return;
+  const b = t.kind === 'monster' && !state.art?.[t.id] && !state.art?.[t.bid] && BEST[t.bid];
+  if (b) return revealCreature({ ...b, name:t.name }, line);   // 👹 a creature with no art of its own: its painted plate
   introduceAs(t, line);
 }
 // Introduce a figure that needn't be on the map (one of the Count's court): its face, its name, a line.

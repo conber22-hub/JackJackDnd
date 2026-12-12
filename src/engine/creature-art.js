@@ -390,7 +390,8 @@ export function creatureSVG(b, { w = 640, h, plate = true, lite = false } = {}){
   const kin = /dragon|wyrm|wyvern|drake/.test(nm) ? 'dragon' : /\b(raven|owl|eagle|hawk|vulture|blood hawk|crow|roc|griffon|hippogriff)\b/.test(nm) ? 'bird' : null;
   const shape = kin || (b.shape === 'hand' ? null : (D[b.shape] ? b.shape : 'humanoid'));
   if (/\b(giant|ogre|troll|ettin|cyclops)\b/.test(nm) && shape === 'humanoid') c.bulk = 1.35;
-  const fig = shape ? D[shape](c) : handSwarm(c);
+  let fig = shape ? D[shape](c) : handSwarm(c);
+  if (lite) fig = fig.replace(/ filter="url\(#[^)]*\)"/g, '');   // (no blur filters in a long list: the figure stands without its glow)
   const big = kin === 'dragon' ? .9 : b.size >= 3 ? .92 : b.size === 2 ? 1.05 : 1, sc = SCALE[b.size] || 1;
   const defs = `<defs>
     <linearGradient id="${P}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${B.top}"/><stop offset=".85" stop-color="${B.low}"/></linearGradient>
@@ -414,5 +415,17 @@ export function creatureSVG(b, { w = 640, h, plate = true, lite = false } = {}){
   }
   s += `<rect x="3" y="3" width="634" height="474" fill="none" stroke="#2a2018" stroke-width="6"/><rect x="9" y="9" width="622" height="462" fill="none" stroke="#b8904a" stroke-width="1.2" opacity=".6"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="${w}" height="${h}" role="img" aria-label="${esc(b.name || 'A creature')}">${s}</svg>`;
+}
+/* A round badge of the creature for small places (the TV's turn order): its plate without the nameplate, cropped to
+   the figure. Kept per creature, since the turn order is redrawn with every change. */
+const BADGES = new Map();
+export function creatureBadgeSVG(b){
+  const k = JSON.stringify([b?.id, b?.name, b?.shape, b?.color, b?.eye, b?.fam, b?.size]);
+  if (!BADGES.has(k)){
+    if (BADGES.size > 200) BADGES.clear();
+    const crop = (b?.size || 1) >= 2 || ['mind', 'undertow', 'handmass', 'bulwark', 'colossus', 'swarm', 'wolf', 'weaver', 'stalker', 'seepling', 'hand'].includes(b?.shape) ? '80 40 480 400' : '150 80 340 340';
+    BADGES.set(k, creatureSVG({ ...b, cr:undefined }, { w:64, h:64, plate:false, lite:true }).replace('viewBox="0 0 640 480"', `viewBox="${crop}" preserveAspectRatio="xMidYMid slice"`));
+  }
+  return BADGES.get(k);
 }
 export const CREATURE_SHAPES = Object.keys(D).filter(k => !['rat', 'werewolf', 'hand0', 'dragon', 'bird'].includes(k)).concat('hand');

@@ -33,3 +33,13 @@ test('ids differ between creatures and sizes, so a page can hold many plates', (
   const b = ALL[0];
   assert.notEqual(creatureSVG(b, { w:480 }).match(/id="(cr[^"]+?)sky"/)[1], creatureSVG(b).match(/id="(cr[^"]+?)sky"/)[1]);
 });
+test('a badge for the TV turn order: cropped, no nameplate, no filters it cannot find', async () => {
+  const { creatureBadgeSVG } = await import('../src/engine/creature-art.js');
+  for (const b of ALL){
+    const s = creatureBadgeSVG(b);
+    assert.ok(!s.includes('<text'), `${b.id} badge has text`);
+    assert.ok(!/filter="url/.test(s), `${b.id} badge points at a filter`);
+    assert.match(s, /viewBox="\d+ \d+ \d+ \d+" preserveAspectRatio="xMidYMid slice"/);
+    assert.equal(s, creatureBadgeSVG(b));
+  }
+});
