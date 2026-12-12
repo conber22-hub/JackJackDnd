@@ -591,7 +591,7 @@ function storyTab(){
     <div class="trait"><b>Clocks (suggested).</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'} ${Object.keys(s.tick || {}).length ? `<button class="btn small" data-act="sessTicks" data-k="${s.n}">Apply</button>` : ''}</div>
     <div class="trait"><b>End on.</b> ${esc(s.ending)} <button class="btn small" data-act="readEnd" data-k="${s.n}">📜 Read</button></div>
     <div class="trait"><b>Level.</b> ${esc(s.levelUp)}</div>
-    ${bondsDesk(C, s.n)}${safetyDesk(C, s.n)}
+    ${bondsDesk(C, s.n)}${beaconDesk(s.n)}${safetyDesk(C, s.n)}
     <textarea class="txt" placeholder="Session notes — what changed, who saw them, what the Count now knows…" data-edit="sessNotes" data-k="${s.n}">${esc(C.notes[s.n] || '')}</textarea>
     <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button><button class="btn small" data-act="printLedger" data-id="${s.n}" title="One page to fill in by hand while this session is played: who came, where the Gaze began and ended, the clocks to pencil in, faces met, places gone, and a line of last time for next week">🖨 Night's ledger</button></div>
     ${handoutsFor(s.n).length ? `<div class="row"><button class="btn small" data-act="printHandouts" data-id="${s.n}" title="This session's handouts alone, one to a landscape page with nothing of yours on it, to pass across the table">🖨 Handouts for the players</button><button class="btn small" data-act="printHandouts" data-k="sofar" data-id="${s.n}" title="Every handout from Session 0 up to this one">🖨 Every handout so far</button></div>` : ''}
@@ -633,6 +633,13 @@ function safetyDesk(C, n){
   return `<details class="card" ${n === 0 ? 'open' : ''}><summary><b>🤚 Lines and veils</b> <span class="muted">${T.phones ? `from ${T.phones} phone${T.phones > 1 ? 's' : ''}, no names` : 'players mark them on their phones'}</span></summary>
     ${marked.length ? marked.map(r => `<div class="trait">${tag(r)} ${esc(r.label)}</div>`).join('') : `<div class="muted">${T.phones ? 'Everything is marked fine so far.' : 'Nothing marked yet. Each player has a private list under their hero; it reaches you with no name on it.'}</div>`}
     <div class="row"><button class="btn small" data-act="ntSafety" title="The lines struck through and the veils behind a drape, on the TV. No names, no counts">📺 Show the table</button><button class="btn small" data-act="printSafety" data-k="agreed" title="The X-cards and the sheet with the table's marks already ticked">🖨 As agreed</button></div></details>`;
+}
+
+// Session 16's beacon, for the TV: the three paintings of the night the dead order's fire is lit (engine/beacon-art.js)
+function beaconDesk(n){
+  if (n !== 16) return '';
+  return `<div class="card"><div class="hd"><span class="nm">🔥 The beacon</span></div><div class="muted">On the TV when the moment comes: the cage dark on its ridge, the fire that burns wet, and the whole valley seeing it from the lake.</div>
+    <div class="row"><button class="btn small" data-act="ntBeacon" data-k="dark" title="The burned hall on its ridge in falling snow, the iron cage at the top of the tower empty and black">📺 The beacon is dark</button><button class="btn small" data-act="ntBeacon" data-k="lit" title="The cage blazing white-gold and blue, the snow turning to sparks in the light, a beam thrown out over the valley. Logged">📺 The beacon burns</button><button class="btn small" data-act="ntBeacon" data-k="afar" title="From the lake shore: the beacon a star on the far ridge, its light laid across the water, the castle far off (its eye open from Gaze 6)">📺 Seen across the valley</button></div></div>`;
 }
 
 function bondsDesk(C, n){
