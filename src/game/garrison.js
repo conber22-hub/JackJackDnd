@@ -11,6 +11,7 @@
 import { state, ui, log, tokById, makeMonster } from '../engine/state.js';
 import { stock, raise, calm } from '../engine/garrison.js';
 import { split, value } from '../engine/hoard.js';
+import { hoardFinds } from '../engine/find-art.js';
 import { siteGraph } from '../engine/sitegraph.js';
 import { BEST, bestList } from '../data/bestiary.js';
 import { freeFootprint, roomAt, roomById } from '../engine/generator.js';
@@ -116,6 +117,8 @@ export function giveHoard(L, roomId){
   h.given = true;
   const his = (h.items || []).find(it => it.counts || it.gazeOnTake);
   log(`💰 The party takes the hoard in ${r.name}: ${value(h)} gp in all.`);
+  // the moment at the table: the hoard laid out on a candle-lit table, its worth, and who carries the things
+  showCard({ kind:'', title:`💰 The hoard in ${r.name}`, sub:`${value(h)} gp in all${(h.items || []).length + (h.keys || []).length + (h.art || []).length ? ` · ${heroes[0].name} carries the things` : ''}`, flair:(h.notes || [])[0] || '', find:hoardFinds(h) });
   if (his){ setDread((state.dread || 1) + (his.gazeOnTake || 1)); log(`👁 ${his.n} was his. The Count notices.`, true); }
   changed(); renderPanel();
 }

@@ -9,6 +9,7 @@ import { bestMelee } from '../engine/movement.js';
 import { MOVE_DC, DEBRIS } from '../data/objects.js';
 import { PROPS } from '../data/props.js';
 import { SEARCHABLE, rollLoot } from '../data/loot.js';
+import { findKinds } from '../engine/find-art.js';
 import { d, rollDice, esc } from '../util/core.js';
 import { buildFloor, animateProp } from '../render/floors.js';
 import { burst } from '../render/effects.js';
@@ -44,13 +45,14 @@ export function reveal(actor, p, how){
   if (what.startsWith('DM:')){
     showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:'Something about it is not right…' });
     showCard({ kind:'seep', title:`For you: the ${name}`, sub:'only you see this', lines:[esc(what.slice(3).trim())] }, false);
-  } else { p.found = what; showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:what }); }
+  } else { p.found = what; const find = findKinds(what); showCard({ kind:'', title:`${actor?.name || 'Someone'} ${how} the ${name}`, flair:what, ...(find.length ? { find } : {}) }); }   // 💰 painted on the table
   log(`${actor?.name || 'Someone'} ${how} the ${name}: ${what}`, what.startsWith('DM:'));
 }
 function revealStash(actor, p, how){
   if (!p.stash || p.stash.found) return;
   p.stash.found = true;
-  showCard({ kind:'', title:`${actor?.name || 'Someone'} finds a hiding place`, sub:`in the ${propName(p)}${how ? ` · ${how}` : ''}`, flair:p.stash.text });
+  const find = findKinds(p.stash.text);
+  showCard({ kind:'', title:`${actor?.name || 'Someone'} finds a hiding place`, sub:`in the ${propName(p)}${how ? ` · ${how}` : ''}`, flair:p.stash.text, ...(find.length ? { find } : {}) });
   log(`${actor?.name || 'Someone'} finds a hidden stash in the ${propName(p)}: ${p.stash.text}`);
 }
 // The secret door behind a piece shows itself when the piece is moved, toppled or smashed.

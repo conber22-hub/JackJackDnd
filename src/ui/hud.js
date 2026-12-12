@@ -31,6 +31,7 @@ import { posterForNumber, placePoster } from '../engine/poster.js';
 import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { creatureSVG } from '../engine/creature-art.js';
+import { findSVG, itemFind } from '../engine/find-art.js';
 import { SESSIONS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -81,7 +82,8 @@ function renderCard(c, share, calm){
   el.className = 'pop ' + (c.kind || '');
   const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 })
     : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540 })
-    : c.creature ? creatureSVG(c.creature, { w:960 }) : '';   // 👹 a creature revealed, its plate painted here   // 🏞 or a place in the valley, painted   // 🎬 a session's title card, drawn here
+    : c.creature ? creatureSVG(c.creature, { w:960 })
+    : c.find?.length ? findSVG(c.find, { w:960 }) : '';   // 💰 what was found, laid out on a candle-lit table   // 👹 a creature revealed, its plate painted here   // 🏞 or a place in the valley, painted   // 🎬 a session's title card, drawn here
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');
@@ -356,10 +358,12 @@ export function renderFightSetup(){
 // Read something from the DM's books (or any rules text): the whole of it, in the pick dialog.
 export function readCard(x){
   const paras = String(x.text || '').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
-  $('#pickBox').innerHTML = `<h3>${esc(x.n)}</h3><div class="muted">${esc([x.kind, x.sub].filter(Boolean).join(' · '))}</div><div class="readtext">${paras || '<p class="muted">No text came with it.</p>'}</div>
-    <div class="row"><button class="btn" data-read="close">Close</button></div>`;
+  const art = x.item ? findSVG([itemFind(x.item)], { w:520 }) : '';   // 💎 a magic item, painted on the table, glowing its rarity
+  $('#pickBox').innerHTML = `${art ? `<div class="read-art">${art}</div>` : ''}<h3>${esc(x.n)}</h3><div class="muted">${esc([x.kind, x.sub].filter(Boolean).join(' · '))}</div><div class="readtext">${paras || '<p class="muted">No text came with it.</p>'}</div>
+    <div class="row">${art && ui.role === 'dm' ? '<button class="btn" data-read="show" title="The table sees it: the TV and the players\' phones">💎 Show the table</button>' : ''}<button class="btn" data-read="close">Close</button></div>`;
   $('#pickModal').classList.remove('hidden');
-  $('#pickBox').onclick = e => { if (e.target.closest('[data-read]')){ $('#pickModal').classList.add('hidden'); $('#pickBox').onclick = null; } };
+  $('#pickBox').onclick = e => { const b = e.target.closest('[data-read]'); if (b){ $('#pickModal').classList.add('hidden'); $('#pickBox').onclick = null;
+    if (b.dataset.read === 'show') showCard({ kind:'', title:`💎 ${x.n}`, sub:String(x.item.rarity || '').replace(/\s*\(.*$/, ''), find:[itemFind(x.item)] }); } };
 }
 export function pickSlot(t, lvl, name, cb){
   const levels = lvl && t.sustain !== name ? slotLevels(t, lvl) : [];   // a sustained spell used again costs no slot
