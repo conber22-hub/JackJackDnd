@@ -256,11 +256,11 @@ export const journal = () => (W()?.quests || []).map(q => { const d = questById(
    One of the folk: what they say. */
 export function talkView(){
   const tk = rt.talk; if (!tk) return null;
-  if (tk.folk) return { title:tk.title, sub:tk.sub, text:tk.text, options:[{ k:'bye', label:'Leave' }] };
+  if (tk.folk) return { title:tk.title, sub:tk.sub, text:tk.text, folk:tk.who || null, options:[{ k:'bye', label:'Leave' }] };   // 🎭 their painted face
   if (tk.moment){
-    const m = momentById(tk.moment); if (tk.done) return { title:m.title, sub:'', text:tk.text, options:[{ k:'bye', label:'Go on' }] };
+    const m = momentById(tk.moment); if (tk.done) return { title:m.title, sub:'', text:tk.text, scene:{ id:m.id, k:tk.k || '' }, options:[{ k:'bye', label:'Go on' }] };   // 🎨 the scene, as your choice left it
     const gp = coinsGp();
-    return { title:m.title, sub:'On the road', text:m.text, options:m.options.map(o => ({ k:o.k, label:`${o.label}${o.check ? ` (${o.check.skill}, ${o.check.dc})` : ''}`, off:o.need?.gp > gp ? `You have ${gp} gp.` : '' })) };
+    return { title:m.title, sub:'On the road', text:m.text, scene:{ id:m.id, k:'' }, options:m.options.map(o => ({ k:o.k, label:`${o.label}${o.check ? ` (${o.check.skill}, ${o.check.dc})` : ''}`, off:o.need?.gp > gp ? `You have ${gp} gp.` : '' })) };
   }
   const c = companionById(tk.id);
   if (tk.party){
@@ -286,7 +286,7 @@ export function talkTo(id){
 }
 export function folkTalk(p){
   const r = Math.random, said = greet(p, { gaze:state.dread || 1, night:night() }, r), heard = p.role === 'dog' ? null : rumourFor(p, court(), { gaze:state.dread || 1 }, r);
-  rt.talk = { folk:true, title:p.name || 'Someone of the valley', sub:'', text:`${said}${heard && heard.text !== said ? `\n\n${heard.text}` : ''}` };
+  rt.talk = { folk:true, who:{ r:p.role, n:p.name || '', s:p.id }, title:p.name || 'Someone of the valley', sub:'', text:`${said}${heard && heard.text !== said ? `\n\n${heard.text}` : ''}` };
   // the first of the village's folk to talk has a job for anyone who'll take it
   if (valley().at === 'village' && !onRoad() && addQuest('wolves', true)) rt.talk.text += `\n\n${questById('wolves').text}\n\n📜 New quest: ${questById('wolves').title}.`;
 }
@@ -326,7 +326,7 @@ function choose(k){
   if (out.hurt){ const h = hero(); h.hp = Math.max(1, h.hp - out.hurt); lines.push(`${h.name} −${out.hurt} HP`); }
   if (out.gaze) setDread((state.dread || 1) + out.gaze);
   lines.push(...react(o.tags || []));
-  tk.done = true; tk.text = `${out.text || ''}${lines.length ? `\n\n${lines.join('\n')}` : ''}`;
+  tk.done = true; tk.k = k; tk.text = `${out.text || ''}${lines.length ? `\n\n${lines.join('\n')}` : ''}`;
   log(`🗡 ${m.title}: ${o.label}.`);
   syncTokens(); checkLevels(); changed(); saveNow();
   return 'chose';
