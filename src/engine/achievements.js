@@ -32,7 +32,7 @@ export function track(progress,event){
   else if(e.t==='cast'&&str(e.by)&&str(e.spell)&&e.level===0)inc('cantrips');
   else if(e.t==='act'&&str(e.who)&&e.k==='dodge')inc('dodges');
   else if(e.t==='down'&&str(e.who)&&e.hero===true)inc('downs');else if(e.t==='death')inc('deaths');
-  const unlocked=[];for(const a of ACHIEVEMENTS)if(!p.got.includes(a.id)&&(n[a.metric]||0)>=a.goal){p.got.push(a.id);const {id,name,text,icon,tier}=a;unlocked.push({id,name,text,icon,tier});}
+  const unlocked=[];for(const a of ACHIEVEMENTS)if(!p.got.includes(a.id)&&(n[a.metric]||0)>=a.goal){p.got.push(a.id);const {id,name,text,icon,tier,group}=a;unlocked.push({id,name,text,icon,tier,group});}
   return {progress:p,unlocked};
 }
 export function shelf(progress=fresh()){return ACHIEVEMENTS.map(a=>{const got=(progress.got||[]).includes(a.id),n=Math.min(a.goal,progress.n?.[a.metric]||0);return {id:a.id,name:a.hidden&&!got?'???':a.name,text:a.hidden&&!got?a.hint:a.text,icon:a.icon,tier:a.tier,group:a.group,got,n,goal:a.goal,pct:Math.min(100,n/a.goal*100),hidden:a.hidden};});}

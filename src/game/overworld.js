@@ -3,6 +3,8 @@
    place's own map. Kept in state.campaign.valley, so it travels with the campaign from delve to delve. */
 import { achieve } from './record.js';
 import { state, ui, makeMonster, log } from '../engine/state.js';
+import { moonLine } from '../engine/valley-calendar.js';
+import { placeMood } from '../engine/place-mood.js';
 import { freeTilesNear } from '../engine/grid.js';
 import { walk } from '../engine/tiles.js';
 import { planJourney, placeById, rollEvents } from '../engine/overland.js';
@@ -18,6 +20,8 @@ import { syncTokens } from '../render/minis.js';
 import { buildFloor } from '../render/floors.js';
 import { focusTile } from '../render/scene.js';
 import { toast, showCard } from '../ui/hud.js';
+import { plateFor } from '../engine/monster-moment.js';
+import { ROAD_EVENT_ART } from '../engine/road-event-art.js';
 import { renderPanel } from '../ui/panels.js';
 import { addToInit, riseFrom } from './combat.js';
 import { newDelve } from './build.js';
@@ -25,6 +29,7 @@ import { goFloor } from './actions.js';
 import { changed } from './session.js';
 import { longRest } from './resources.js';
 import { applyWeather } from './weather.js';
+import { pickNight } from '../engine/night-pool.js';
 
 export function valley(){
   const C = state.campaign;
@@ -49,7 +54,7 @@ export function travel(to, { quiet = false } = {}){   // (quiet: the Wanderer sl
   const pace = state.campaign.wx?.travel || 1;   // on foot, the day's mud, snow or fog slows them (the wagon has its own reckoning)
   const hours = byWagon ? byWagon.hours : Math.round(legs.reduce((h, l) => h + l.walk, 0) / pace);
   V.journey = { from:V.at, to, path:plan.path, hours, left:{ day:V.day, hour:V.hour } };
-  const journey = { from:V.at, to, seed:V.seed, n:V.journeys, gaze:state.dread, bloom:bloomLoose(), trailSeed:V.seed };   // trailSeed: the road may fork (game/trails.js)
+  const journey = { from:V.at, to, seed:V.seed, n:V.journeys, gaze:state.dread, bloom:bloomLoose(), undertow:state.campaign?.clocks?.undertow || 0, trailSeed:V.seed };   // trailSeed: the road may fork (game/trails.js)
   V.trail = null;
   newDelve({ name:`The road to ${dest.name}`, seed:`${V.seed}|road|${V.journeys}`, floors:plan.stretches.length, size:40, template:'journey', journey }, true, { kind:'road', key:`road:${V.journeys}` });
   if (plantAmbushes(plan.path).length) state.floors.forEach((_, L) => buildFloor(L));   // the Count's court waits on the road
@@ -64,10 +69,10 @@ export function arrive({ quiet = false } = {}){   // (quiet: the Wanderer slides
   const V = valley(); if (!V.journey) return;
   const p = placeById(V.journey.to);
   passTime(V.journey.hours || 0);
-  V.at = p.id; V.arrivals = (V.arrivals || 0) + 1; if (!V.visited.includes(p.id)) V.visited.push(p.id); V.journey = null;   // (arrivals: a visit's count, for what comes once a visit: the Dutch Oven's cure)
+  V.at = p.id; V.arrivals = (V.arrivals || 0) + 1; if (!V.visited.includes(p.id)) V.visited.push(p.id); V.journey = null; (V.days ||= {})[V.day || 1] = p.id;   // (days: where they arrived each day, for the calendar on paper) (arrivals: a visit's count, for what comes once a visit: the Dutch Oven's cure)
   achieve({ t:'arrive', place:p.id, day:V.day || 0 });   // 🏆 (the Wanderer's run only: game/record.js)
   ui.valleySel = p.id;
-  if (!quiet) showCard({ kind:'', title:p.name, sub:clockText(), flair:p.blurb, lines:V.hour >= 21 || V.hour < 5 ? ['<span class="muted">They arrive after dark. Doors stay shut; something is always awake.</span>'] : [] });
+  if (!quiet) showCard({ kind:'', title:p.name, sub:clockText(), flair:p.blurb, place:p.id, mood:placeMood(p, state.campaign), lines:V.hour >= 21 || V.hour < 5 ? ['<span class="muted">They arrive after dark. Doors stay shut; something is always awake.</span>'] : [] });
   log(`🧭 The party reaches ${p.name} (${clockText()}).`);
   changed(); renderPanel();
 }
@@ -90,6 +95,7 @@ export const placeMaps = p => (p.maps || (p.map ? [p.map] : [])).map(id => ({ id
 export const hourHooks = [];   // run after the valley clock moves (ui/ledger.js: supply runs arrive)
 export function passTime(h){ const V = valley(), d0 = V.day; V.hour += h; while (V.hour >= 24){ V.hour -= 24; V.day++; } state.campaign.day = `Day ${V.day}, ${timeOfDay(V.hour)}`;
   if (V.day > d0) courtDay(`Day ${V.day}`);   // a new day: the Count's court moves
+  if (V.day > d0 && (V.day - 1) % 28 === 14) log(`🌕 Day ${V.day}: ${moonLine(V.day)}. Tonight the moon is full${state.dread >= 6 ? ', and red as blood' : ''}.`);
   applyWeather({ newDay:V.day > d0 }); for (const f of hourHooks) try { f(); } catch (e){ console.warn(e); } }      // and the sky with the hours (game/weather.js)
 // The DM sets the hour (dawn, midday, dusk, midnight, or an hour on): always forward, so a new day comes round
 // properly (and the Count's court moves with it). The sky, the light, the windows and the folk follow (engine/daylight.js).
@@ -104,8 +110,9 @@ export const clockText = () => { const V = valley(); return `Day ${V.day} · ${t
 export function makeCamp(L = ui.floor){
   // the night itself (game/rest.js): a camp, with the party taking turns on watch; a wagon's bunks make it the road
   const night = sleep(wagonOut()?.bunks ? 'road' : 'camp', sleepers().map(t => t.id), { quiet:true });
-  const omen = pick(NIGHT.omen);
-  showCard({ kind:'', title:'The night on the road', sub:clockText(), flair:omen, lines:[...night.card, 'If the Gaze is 3 or more, something comes to the fire (added to this stretch).', ...wagonNight()] }, false);
+  const omen = pickNight(NIGHT, 'omen', state.campaign?.clocks);   // the Undertow's omens join as its clock fills
+  const who = sleepers(), col = who.map(t => /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '');   // 🌙 the camp painted: one on watch at a time, the rest asleep
+  showCard({ kind:'', title:'The night on the road', sub:clockText(), flair:omen, rest:{ k:wagonOut()?.bunks ? 'road' : 'camp', s:Math.max(0, who.length - 1), w:who.length ? 1 : 0, c:night.quality?.comfort || '', col:[...col.slice(1), ...col.slice(0, 1)] }, lines:[...night.card, 'If the Gaze is 3 or more, something comes to the fire (added to this stretch).', ...wagonNight()] }, false);
   log(`🧭 They make camp. ${clockText()}.`);
   if (state.dread >= 3) newRoadEvent(L);
   changed(); renderPanel();
@@ -113,7 +120,10 @@ export function makeCamp(L = ui.floor){
 
 /* ---------- what happens on the road ---------- */
 const eventOn = (L, id) => state.floors[L]?.events?.find(e => e.id === id);
-export function readEvent(L, id){ const e = eventOn(L, id); if (e) showCard({ kind:'', title:e.label, flair:e.text }); }
+// 🧭 its picture: the creature that comes (its own plate), or what the road shows (engine/road-event-art.js)
+export function readEvent(L, id){ const e = eventOn(L, id); if (!e) return;
+  const b = Array.isArray(e.enc) && e.enc.length ? BEST[e.enc[0]?.[0]] : null;
+  showCard({ kind:'', title:e.label, flair:e.text, ...(b ? { creature:plateFor(b) } : ROAD_EVENT_ART.includes(e.label) ? { roadev:e.label } : {}) }); }
 export function springEvent(L, id){
   const e = eventOn(L, id);
   if (e?.nem){ springNemesis(L, e); e.sprung = true; buildFloor(L); changed(); return; }   // one of the Count's court
@@ -133,7 +143,7 @@ export function doneEvent(L, id){ const e = eventOn(L, id); if (!e) return; e.do
 // Something new on the road, somewhere on this stretch the party has not reached yet.
 export function newRoadEvent(L = ui.floor){
   const f = state.floors[L]; if (!f) return;
-  const [ev] = rollEvents(Math.random, { gaze:state.dread, bloom:bloomLoose() }, 1); if (!ev) return;
+  const [ev] = rollEvents(Math.random, { gaze:state.dread, bloom:bloomLoose(), undertow:state.campaign?.clocks?.undertow || 0 }, 1); if (!ev) return;
   const party = state.tokens.filter(t => t.floor === L && t.kind !== 'monster' && !t.dead);
   const spots = []; for (let i = 0; i < f.grid.length; i++) if (walk(f.grid[i])){ const x = i % f.W, y = (i / f.W) | 0; if (!party.some(t => Math.abs(t.x - x) + Math.abs(t.y - y) < 6)) spots.push({ x, y }); }
   const at = pick(spots.length ? spots : [{ x:f.rooms[0].cx, y:f.rooms[0].cy }]);

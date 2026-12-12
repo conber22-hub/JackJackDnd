@@ -1,4 +1,5 @@
 /* THE VALLEY TAB — the map of Barovia (SVG), the chosen place, the way there, and the journey in progress. */
+import { placeMood } from '../engine/place-mood.js';
 import { state, ui } from '../engine/state.js';
 import { esc, mulberry32 } from '../util/core.js';
 import { VALLEY_PLACES, VALLEY_ROADS, WAY_HOURS, timeOfDay } from '../data/barovia-map.js';
@@ -6,14 +7,18 @@ import { PLACE_STATES } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
 import { route, planJourney, placeById, roadBetween } from '../engine/overland.js';
 import { valley, onJourney, placeMaps, clockText } from '../game/overworld.js';
+import { moonSVG, moonPhase, moonLine } from '../engine/valley-calendar.js';
 import { BEST } from '../data/bestiary.js';
 import { mapStatus } from '../game/maps.js';
 import { trailChoices, trailPlaceName } from '../game/trails.js';
 import { trailsForPlayers } from '../engine/road-exploration.js';
 import { transport } from '../game/workshop.js';
 import { wagonOut, wagonHours, describeWagon, EVENT_KINDS } from '../game/wagons.js';
+import { wagonSVG, wagonPic } from '../engine/wagon-art.js';
 import { mountAtlas } from '../render/atlas.js';
 import { gfx } from '../render/gfx.js';
+import { mapIcon } from '../engine/map-icons.js';
+import { placePoster } from '../engine/poster.js';   // 🏞 each place painted   // ink drawings for the places, not emoji
 
 // The 3D view needs its models (loaded from beside the app): no button in the offline
 // file or on a device with models off — the SVG is the map there.
@@ -54,7 +59,7 @@ function mapSVG(V, sel, onRoute, player = false){
     const cls = [p.id === V.at ? 'here' : '', V.visited.includes(p.id) ? 'seen' : 'unseen', p.id === sel ? 'sel' : ''].join(' ');
     if (player && !V.visited.includes(p.id)) return `<g class="vplace unseen" transform="translate(${p.x} ${p.y})"><circle r="1.7" class="dot"/><text class="glyph" y=".7">?</text></g>`;
     return `<g class="vplace ${cls}" ${player ? '' : `data-act="valleySel" data-k="${p.id}"`} transform="translate(${p.x} ${p.y})"><title>${esc(p.name)}</title>
-      <circle r="2.6" class="halo"/><circle r="1.7" class="dot"/><text class="glyph" y=".7">${GLYPH[p.kind] || '•'}</text>
+      <circle r="2.6" class="halo"/><circle r="1.7" class="dot"/>${mapIcon(p.kind, { ink:'#f0e2c0' })}
       <text class="nm" ${p.lab === 'n' ? 'y="-3.1"' : p.lab === 'w' ? 'x="-2.6" y=".8" text-anchor="end"' : 'y="4.4"'}>${esc(p.name.replace(/^The /, ''))}</text></g>`;
   }).join('');
   // Castle Ravenloft: always on the map, for everyone, whether or not they have been near it. Its glow and the red line
@@ -108,9 +113,12 @@ export function valleyTab(){
   let h = `<h3>The Valley of Barovia <button class="btn small" style="float:right" data-act="valleyMap">⤢ Enlarge</button>${can3d() ? `<button class="btn small ${ui.atlas3d ? 'on' : ''}" style="float:right" data-act="valleyAtlas">🗺 3D</button>` : ''}</h3>
     <div class="muted">${V.journey ? `On the road to <b>${esc(placeById(V.journey.to).name)}</b>.` : `The party is at <b>${esc(here.name)}</b>.`} ${V.visited.length} of ${VALLEY_PLACES.length} places seen · ${V.journeys} journey${V.journeys === 1 ? '' : 's'}.</div>
     <div class="trait">🕯 <b>${esc(clockText())}</b>${V.weather ? ` · ${esc(V.weather)}` : ''}</div>
+    ${V.day ? `<div class="trait" title="The valley's calendar: thirteen moons of 28 days, new on the first, full on the fifteenth">${moonSVG(moonPhase(V.day), { r:7 })} ${esc(moonLine(V.day))}</div>` : ''}
     ${ui.atlas3d ? '<div id="atlasBox"></div>' : mapSVG(V, sel, onRoute)}
-    <div class="card sel"><div class="hd"><span class="nm">${GLYPH[p.kind] || ''} ${esc(p.name)}</span>${V.visited.includes(p.id) ? '' : '<span class="muted">not yet seen</span>'}</div>
+    <div class="row"><button class="btn small" data-act="printValley" title="The valley as an ink map on old parchment, every place, on one page and then across four pages to tape up as a poster">🖨 Print the map</button><button class="btn small" data-act="printValley" data-k="players" title="The players' copy: only where they have been, a question mark where a road leads somewhere they have only heard of">🖨 Players' map</button><button class="btn small" data-act="ntRoad" title="The party's way across the valley, day by day, in red ink on their own map, on the TV: a dashed line from stop to stop, boot prints, each day's number in a wax dot">📺 The road so far</button><button class="btn small" data-act="printValley" data-k="route" title="The same, printed: the players' map with the road they took drawn on it">🖨 The road so far</button><button class="btn small" data-act="printCalendar" title="This moon as a calendar page: each day with its moon, its sky painted, where the party arrived and lines to pencil in, today ringed, and the next three days' likely weather faded">🖨 Calendar</button><button class="btn small" data-act="printCalendar" data-k="players" title="The players' calendar: the days so far and where they were, with no weather to come">🖨 Their calendar</button><button class="btn small" data-act="printRoadDeck" title="Every road event as a playing card with its picture, nine to a page, and a page of backs. Shuffle the ones the Gaze allows and turn one over when they take to the road">🖨 Road deck</button><button class="btn small" data-act="printPrices" title="For the players: the smith's, the peddler's and the priest's goods painted on their tables with a price list under each, priced at the Count's Gaze as it stands">🖨 Prices</button><button class="btn small" data-act="printCrier" title="The Valley Crier: a broadsheet for the players from the town where the party last stopped. The headline follows the Gaze; rumours the story has reached, the town's notices, market prices, today's sky, and a woodcut of the town">🖨 The Crier</button><button class="btn small" data-act="ntCrier" title="Extra! This week's Crier spins in on the TV like an old film's newspaper: the headline, the town's woodcut and three things overheard. The same words as the printed page">📺 Extra!</button></div>
+    <div class="card sel"><div class="poster-thumb" data-act="placeTv" data-k="${p.id}" title="Show this place on the TV">${placePoster(p, { w:640, h:360, mood:placeMood(p, state.campaign) })}</div><div class="hd"><span class="nm">${GLYPH[p.kind] || ''} ${esc(p.name)}</span>${V.visited.includes(p.id) ? '' : '<span class="muted">not yet seen</span>'}</div>
       <div class="look">${esc(p.blurb)}</div>
+      <div class="row"><button class="btn small" data-act="placeTv" data-k="${p.id}">🏞 Show on the TV</button></div>
       ${p.sessions.length ? `<div class="trait"><b>Sessions here.</b> ${p.sessions.map(n => `<span class="chip" data-act="session" data-k="${n}">${n}</span>`).join('')}</div>` : ''}
       ${p.state ? `<div class="row"><label>Mood</label><select class="txt" style="width:auto" data-edit="place" data-k="${p.state}">${PLACE_STATES.map(st => opt(st, st, (state.campaign.places[p.state] || 'quiet') === st)).join('')}</select></div>` : ''}`;
   if (plan && !V.journey) h += `<div class="trait"><b>The way.</b> ${plan.path.map(id => esc(placeById(id).name)).join(' → ')} · ${plan.stretches.length} stretch${plan.stretches.length === 1 ? '' : 'es'} of road · about ${plan.stretches.reduce((h, st) => h + (WAY_HOURS[VALLEY_ROADS.find(r => r.id === st.road).way] || 2), 0)} hours on foot</div>
@@ -137,6 +145,7 @@ export function valleyTab(){
     h += `<div class="row"><button class="btn small" data-act="roadNew">✦ Something on the road</button><button class="btn small" data-act="night" data-k="road">Roll a road encounter (desk)</button></div>
       ${/^Road:/.test(state.campaign.lastNight || '') ? `<div class="look">${esc(state.campaign.lastNight)}</div>` : ''}
       ${wagonOut() ? (() => { const w = wagonOut(); return `<div class="card"><div class="hd"><span class="nm">🛞 ${esc(w.n)}</span><span class="muted">${w.hp - (w.damage || 0)}/${w.hp} HP · AC ${w.ac}</span></div>
+        <div class="wagon-art">${(() => { const pic = wagonPic(w); return wagonSVG(pic.p, { dmg:pic.d, secret:true, seed:7 }, { w:340 }); })()}</div>
         <div class="muted">${esc(describeWagon(w).replace(/^[^:]+: /, ''))}</div>
         <div class="muted" style="margin-top:4px">Trouble on the road? What the wagon's fittings do about it:</div>
         <div class="row" style="flex-wrap:wrap">${Object.entries(EVENT_KINDS).map(([k, n]) => `<button class="btn small" data-act="wagonMeets" data-k="${k}">${n}</button>`).join('')}</div></div>`; })() : ''}

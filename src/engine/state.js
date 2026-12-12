@@ -74,7 +74,7 @@ export function makeNPC(name){
 
 export function newCampaign(){
   return { session:0, clocks:Object.fromEntries(CLOCKS.map(c => [c.id, c.start])), places:Object.fromEntries(PLACES.map(p => [p.id, 'quiet'])),
-    fortune:{}, notes:{}, done:{}, gaze:'amused', day:'The first night the mist tasted of copper', weather:'Low mist. Crows on the chapel roof. No wind.', lastNight:'', counsel:'' };
+    fortune:{}, notes:{}, done:{}, arms:{}, bonds:{}, gaze:'amused', day:'The first night the mist tasted of copper', weather:'Low mist. Crows on the chapel roof. No wind.', lastNight:'', counsel:'' };
 }
 export function newState(opts){
   const s = {

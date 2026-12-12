@@ -22,7 +22,8 @@ export function readRoom(L, id){
   const f = state.floors[L], r = f && roomById(f, id); if (!r) return;
   const text = r.read || r.notes;
   if (!text){ toast('This room has no read-aloud yet — write one, or 📜 Describe rooms.'); return; }
-  showCard({ kind:'', title:r.name || 'A room', flair:text });
+  const th = THEMES[f.theme] || {};   // 🕯 the room painted in its floor's colours, dressed for what it is (engine/room-art.js)
+  showCard({ kind:'', room:{ t:r.type || 'chamber', c:[th.floor, th.wall, th.trim, th.mist], cave:(th.cave || 0) > .6, s:+id || 0 }, title:r.name || 'A room', flair:text });
   r.read && (r.told = true); dropPrompt(L, id); changed();
 }
 // Furniture: one room (adds to what's there) or every room on the floor that has none.

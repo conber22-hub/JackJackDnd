@@ -6,6 +6,7 @@
    The faces are each figure's portrait (game/night.js faceOf: art, a forged face, or its mini), made one at a time
    in the quiet after the strip first draws (so a fight breaking out doesn't stutter), a letter until then. */
 import { esc } from '../util/core.js';
+import { tokenFaceSVG } from '../engine/token-face.js';
 import { tokById } from '../engine/state.js';
 import { faceOf } from '../game/night.js';
 import { emblemSvg } from './emblems.js';
@@ -43,7 +44,7 @@ export function orderStrip({ order, cur, me, round = 1, seeHp = () => true, onFa
     const img = faceFor(o), hp = seeHp(o) && o.maxHp > 1 ? Math.max(0, Math.min(1, o.hp / o.maxHp)) : null;
     const wrap = n > 0 && all.indexOf(o) === 0 ? `<span class="os-round" title="Round ${round + 1}">↻ ${round + 1}</span>` : '';
     return `${wrap}<button class="os-p ${o.kind === 'monster' ? 'foe' : 'pal'}${now ? ' now' : ''}${o.id === next ? ' next' : ''}${down ? ' down' : ''}${o.id === me ? ' me' : ''}" data-act="${act}" data-id="${esc(o.id)}" title="${esc(o.name)}${hp !== null ? ` · ${Math.max(0, o.hp)} / ${o.maxHp} HP` : ''}">`
-      + `<span class="os-face"${img ? ` style="background-image:url(${img})"` : ''}>${img ? '' : esc((o.name || '?')[0])}</span>`
+      + `<span class="os-face"${img ? ` style="background-image:url(${img})"` : ''}>${img ? '' : tokenFaceSVG(o) || esc((o.name || '?')[0])}</span>`
       + `${o.calling && o.kind !== 'monster' ? `<span class="os-emb" style="color:${esc(o.callColor || '#e8d6a8')}">${emblemSvg(o.calling, { size:14 })}</span>` : ''}`
       + `${hp !== null ? `<span class="os-hp"><i style="width:${Math.round(hp * 100)}%" class="${hp <= .25 ? 'low' : hp <= .5 ? 'mid' : ''}"></i></span>` : ''}`
       + `${condIcons(o).length ? `<span class="os-cond">${condIcons(o).map(([ic, nm]) => `<i title="${esc(nm)}">${ic}</i>`).join('')}</span>` : ''}`

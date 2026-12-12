@@ -14,7 +14,8 @@ import { state, ui } from '../engine/state.js';
 import { $, esc, bus } from '../util/core.js';
 import { VALLEY_PLACES } from '../data/barovia-map.js';
 import { registerCommands } from './palette.js';
-import { toast } from './hud.js';
+import { toast, cardThumb } from './hud.js';
+import { artFields } from '../engine/card-art-fields.js';
 
 const KEY_PREFIX = 'dreaddelve.chronicle.';
 const PREFS_KEY = 'dreaddelve.chronicle.prefs.v1';
@@ -132,7 +133,8 @@ function toEntry(msg, to){
     const title = String(c.title || c.sub || 'A card').replace(/<[^>]*>/g, '');
     if (!title && !text) return null;
     if (isRoll(c, text) && !prefs().keepRolls) return null;
-    return { ...base, kind:'card', title, text, portrait:!!c.portrait };
+    const art = artFields(c);
+    return { ...base, kind:'card', title, text, portrait:!!c.portrait, ...(art ? { art } : {}) };
   }
   if (t === 'letter'){
     const l = msg.letter || {};
@@ -229,6 +231,7 @@ const sheetOpen = () => !!sheet && !sheet.classList.contains('hidden');
 function entryHtml(e){
   const to = toLine(e);
   const pic = e.picture ? `<img class="ch-thumb" src="${esc(e.picture)}" alt="" data-ch-full="${esc(e.picture)}">` : '';
+  const art = !e.picture && e.art ? cardThumb(e.art, 360) : '';   // a card's own picture, painted again from its few fields
   const body = e.kind === 'letter'
     ? `<div class="ch-letter"><div class="ch-letter-from">${esc(e.from || 'Count Strahd')}</div><div class="ch-text">${esc(e.text)}</div></div>`
     : (e.text ? `<div class="ch-text" data-ch-fold>${esc(e.text)}</div>` : '');
@@ -236,7 +239,7 @@ function entryHtml(e){
     <span class="ch-icon" aria-hidden="true">${KIND_ICON[e.kind] || '📜'}</span>
     <div class="ch-entry-body">
       <div class="ch-entry-head"><span class="ch-title">${esc(e.title)}</span>${to ? `<span class="ch-to">${esc(to)}</span>` : ''}<span class="ch-time">${entryTime(e)}</span></div>
-      ${body}${pic}
+      ${art ? `<div class="ch-art">${art}</div>` : ''}${body}${pic}
     </div></article>`;
 }
 
@@ -334,7 +337,7 @@ function openRecap(){
       ${recap.entries.map(e => `<article class="ch-entry" data-kind="${e.kind}">
         <span class="ch-icon" aria-hidden="true">${KIND_ICON[e.kind] || '📜'}</span>
         <div class="ch-entry-body"><div class="ch-entry-head"><span class="ch-title">${esc(e.title)}</span></div>
-        ${e.picture ? `<img class="ch-thumb" src="${esc(e.picture)}" alt="">` : ''}
+        ${e.picture ? `<img class="ch-thumb" src="${esc(e.picture)}" alt="">` : e.art ? `<div class="ch-art">${cardThumb(e.art, 480)}</div>` : ''}
         ${e.text ? `<div class="ch-text open">${esc(e.text)}</div>` : ''}</div></article>`).join('')}`;
   }
   sheet.querySelector('#chronicleRecap').classList.remove('hidden');
@@ -481,6 +484,7 @@ export function ensureChronicle(){
     .ch-time{margin-left:auto;font-size:13px;color:rgba(43,29,16,.55)}
     .ch-text{white-space:pre-wrap;line-height:1.55;font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
     .ch-text.open{display:block}
+    .ch-art{margin:6px 0 4px;max-width:360px;line-height:0;border-radius:6px;overflow:hidden;border:1px solid rgba(43,29,16,.35)}.ch-art svg{display:block;width:100%;height:auto}
     .ch-thumb{display:block;max-width:220px;max-height:160px;margin-top:8px;border:1px solid rgba(43,29,16,.35);border-radius:4px;cursor:pointer}
     .ch-letter{background:linear-gradient(175deg,#efe3c2,#e2d2a8 60%,#d3bd8d);border-radius:6px 12px 8px 14px/12px 8px 14px 6px;padding:12px 14px;margin-top:6px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
     .ch-letter .ch-text{display:block;-webkit-line-clamp:unset;overflow:visible;cursor:default}

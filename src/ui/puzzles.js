@@ -8,6 +8,7 @@ import { puzzlesOn, puzzleAt, puzzleById, puzzleView, playPuzzle, puzzleHint, re
 import { roomById } from '../engine/generator.js';
 import { toast } from './hud.js';
 import { registerCommands } from './palette.js';
+import { puzzleArtSVG } from '../engine/puzzle-art.js';
 
 let open = null, drawn = '';   // { L, id } of the puzzle on the sheet; what's drawn on it now
 const ARROW = { N:'↑', E:'→', S:'↓', W:'←' }, DIRS = { N:'north', E:'east', S:'south', W:'west' };
@@ -44,13 +45,8 @@ function body(v){
     <button class="btn primary" data-pz='{"type":"check"}'>Turn the seals</button>`;
   if (k === 'riddle') return `<p class="pz-q">“${esc(v.question)}”</p><div class="row"><input class="txt" id="pzAnswer" placeholder="Your answer…" maxlength="80" style="flex:1"><button class="btn primary" data-pzanswer>Speak it</button></div>`;
   if (k === 'mirrors'){
-    const on = new Set((v.beam?.path || []).map(p => `${p.x},${p.y}`));
-    const cell = (c, x, y) => { const lit = on.has(`${x},${y}`), tgt = v.target.x === x && v.target.y === y;
-      const glyph = tgt ? '👁' : c === '#' ? '' : c === '/' ? '╱' : c === '\\' ? '╲' : c === 'T' ? '👁' : '';
-      return `<td class="pz-c ${c === '#' ? 'wall' : ''} ${lit ? 'lit' : ''} ${'/\\'.includes(c) ? 'mir' : ''}" ${'/\\'.includes(c) ? `data-pz='{"type":"rotate","x":${x},"y":${y}}'` : ''}>${glyph}</td>`; };
     const e = v.entry, side = e.dx === 1 ? 'the west' : e.dx === -1 ? 'the east' : e.dy === 1 ? 'the north' : 'the south';
-    return `<div class="muted">Light comes in from ${side}, row ${e.y + 1 > 0 ? e.y + 1 : ''}${e.y < 0 ? `column ${e.x + 1}` : ''}. Tap a pane to turn it.</div>
-      <table class="pz-grid">${v.grid.map((row, y) => `<tr>${[...row].map((c, x) => cell(c, x, y)).join('')}</tr>`).join('')}</table>
+    return `<div class="muted">Light comes in from ${side}, row ${e.y + 1 > 0 ? e.y + 1 : ''}${e.y < 0 ? `column ${e.x + 1}` : ''}. Tap a silver pane in the picture to turn it.</div>
       <div class="muted">${v.beam?.end?.reason === 'target' ? 'The light finds the eye.' : `The light ends ${v.beam?.end?.reason === 'exit' ? 'against the far wall' : 'on stone'}.`}</div>`;
   }
   if (k === 'weights') return `<div class="muted">The tribute must weigh ${v.target} marks. The needle reads <b>${v.reading}</b>.</div>
@@ -73,6 +69,7 @@ function render(force = true){
   const sol = dm && p.state?.secret ? solutionText(p.state) : '';
   m.innerHTML = `<div class="sheet pz-sheet"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">🧩 ${esc(p.name)}</h2><button class="btn small" data-pzclose>✕</button></div>
     <div class="muted">${esc(r?.name || '')}${v.solved ? ' · <b>solved</b>' : ''}${v.fails ? ` · ${v.fails} wrong` : ''}</div>
+    <div class="pz-art">${puzzleArtSVG(v, { w:520 })}</div>
     ${(v.clues || []).length ? `<div class="pz-clues">${v.clues.map(c => `<p>${esc(c)}</p>`).join('')}</div>` : ''}
     ${v.solved ? '<p class="pz-done">It is done. Something gives, deep in the stone.</p>' : body(v)}
     <div class="pz-last" id="pzStatus">${esc(p.last || '')}</div>
@@ -117,7 +114,7 @@ export function ensurePuzzles(){
   if (started) return; started = true;
   if (!document.getElementById('puzzleCSS')){
     const st = document.createElement('style'); st.id = 'puzzleCSS';
-    st.textContent = `body.screen #btnPuzzle{display:none!important}#btnPuzzle.hidden{display:none}.pz-sheet{max-width:560px}.pz-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pz-row .btn.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+    st.textContent = `body.screen #btnPuzzle{display:none!important}#btnPuzzle.hidden{display:none}.pz-sheet{max-width:560px}.pz-art{margin:8px 0;line-height:0;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.5)}.pz-art svg{width:100%;height:auto;display:block}.pz-art [data-pz]:hover path{stroke:#fff}.pz-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pz-row .btn.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
     .pz-big{font-size:26px;line-height:1}.pz-statue{min-width:76px}.pz-dial{display:flex;flex-direction:column;gap:4px;font-size:13px}
     .pz-clues{margin:8px 0;padding:8px 12px;border-left:2px solid var(--gold);font-style:italic}.pz-clues p{margin:4px 0}.pz-q{font-size:18px;font-style:italic}
     .pz-grid{border-collapse:collapse;margin:10px auto}.pz-c{width:40px;height:40px;border:1px solid rgba(255,255,255,.12);text-align:center;font-size:22px;background:rgba(0,0,0,.25)}

@@ -1,5 +1,7 @@
 /* MULTIPLAYER — peer-to-peer over PeerJS. The DM hosts; players join with a 4-letter code.
    Players only send requests (move, stairs, door, search, disarm, ping, end turn); the DM's app decides. */
+import { prepSVG } from '../engine/prep-art.js';
+import { xcardAllowed, xcardCard, XCARD_LOG, setVotes, voterKey } from '../engine/safety-tools.js';
 import { showWhisper as chorusSays, showRotStage } from '../ui/chorus.js';
 import { takeChorus } from '../game/rot.js';
 import { remoteBlow, remoteHeal } from '../ui/fightfx.js';
@@ -8,7 +10,7 @@ import { faceOf } from '../game/night.js';
 import { spellFx } from '../render/spellfx.js';
 import { CAPTION_EVENTS, feedCaption } from '../ui/captions.js';
 import { Peer } from 'peerjs';
-import { state, setState, ui, tokById } from '../engine/state.js';
+import { state, setState, ui, tokById, log } from '../engine/state.js';
 import { updateVision, seenNow } from '../engine/grid.js';
 import { redactForPlayers } from '../engine/redact.js';
 import { $, bus } from '../util/core.js';
@@ -334,6 +336,14 @@ function onHostMsg(c, m){
     receiveAct(ok, c.peer, seat.name, deny);
   }
   else if (m.t === 'search'){ if (me && canAct(me)) search(me); }
+  // 🤚 the X-card from a player's phone: the DM alone hears of it, never from whom (engine/safety-tools.js). Nothing to the TV.
+  else if (m.t === 'xcard'){
+    const now = Date.now(); if (!xcardAllowed(seat.xcardAt, now)) return; seat.xcardAt = now;
+    log(XCARD_LOG, true); showCard(xcardCard(), false);
+  }
+  // 🤚 their lines and veils, marked in private: kept under a scrambled key, never a name; no toast, so the timing
+  // can't point at anyone either (engine/safety-tools.js)
+  else if (m.t === 'lv'){ state.campaign ||= {}; setVotes(state.campaign.safety ||= {}, voterKey(idKey(seat.name, seat.key)), m); changed(); renderPanel(); }
   // a player taps one of the folk: the DM hears what they'd say, to send on (game/folk.js)
   else if (m.t === 'talk'){ const p = folkAt(m.L, m.id); if (p && me && me.floor === m.L && Math.max(Math.abs(me.x - p.x), Math.abs(me.y - p.y)) <= 6) talkTo(p, { by:me.name }); }
   else if (m.t === 'dropConc'){ if (me?.conc){ endConc(me, 'lets go'); changed(); } }
@@ -577,7 +587,7 @@ export function onClientMsg(m){
   else if (m.t === 'chorus' && typeof m.text === 'string'){ const at = m.at;   // ☣ (game/rot.js): to this hero alone
     chorusSays({ hero:tokById(ui.myToken)?.name || 'you', text:m.text, offer:m.offer || null, mine:true }, { onTake:() => sendHost({ t:'chorusTake', at }), onRefuse:() => sendHost({ t:'chorusRefuse', at }) }); }
   else if (m.t === 'rotStage' && m.args && typeof m.args === 'object') showRotStage(m.args);
-  else if (m.t === 'card'){ if (ui.screen && m.c?.ask) return; waiting(null); if (ui.screen && m.c?.die?.n) screenDie(m.c, () => showCard(m.c, false)); else { if (m.c?.die?.n){ const [a, t] = String(m.c.title || '').split(' → '); diceMoment(m.c.die, { a, t }); } showCard(m.c, false); } }
+  else if (m.t === 'card'){ if (ui.screen && (m.c?.ask || m.c?.face || m.c?.creature)) return; waiting(null); if (ui.screen && m.c?.die?.n) screenDie(m.c, () => showCard(m.c, false)); else { if (m.c?.die?.n){ const [a, t] = String(m.c.title || '').split(' → '); diceMoment(m.c.die, { a, t }); } showCard(m.c, false); } }
   else if (m.t === 'ping'){ spawnPing(m.floor, m.x, m.y, m.color); toast(`${m.who} pings the map`); }
   else if (m.t === 'whisper') showWhisper(m.text);
   else if (m.t === 'letter') net.onLetter?.(m.letter);   // the Count's letters (ui/letters.js sets the receiver)
@@ -592,7 +602,8 @@ export function onClientMsg(m){
   else if (m.t === 'ask') askPrompt(m);
   else if (m.t === 'note') notePrompt(m);
   else if (m.t === 'askDone') askClosed(m);
-  else if (m.t === 'prep'){ const v = $('#prepVeil'); if (v){ v.classList.toggle('hidden', !m.on); v.querySelector('.t').textContent = m.text || ''; } }
+  else if (m.t === 'prep'){ const v = $('#prepVeil'); if (v){ v.classList.toggle('hidden', !m.on); v.querySelector('.t').textContent = m.text || '';
+    const art = v.querySelector('.art'); if (m.on && art && !art.innerHTML) art.innerHTML = prepSVG({ seed:Date.now() % 997, heroes:4 }, { w:560 }); } }   // 🕯 the table being set, behind the mist
   else if (m.t === 'sfx') sfx(m.name, false);
   else if (m.t === 'model'){ if (m.buf) putModel(m.key, m.buf, m.name, false).catch(() => {}); else deleteModel(m.key); }
   else if (m.t === 'art'){ if (state){ state.art = m.art || {}; syncTokens(); } else pendingArt = m.art; }

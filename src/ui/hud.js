@@ -27,6 +27,54 @@ import { PROPS } from '../data/props.js';
 import { fightCandidates } from '../engine/fight.js';
 import { renderAskBar } from '../game/asks.js';
 import { sfx } from '../audio/sound.js';
+import { xcardSVG } from '../engine/safety-tools.js';
+import { posterForNumber, placePoster } from '../engine/poster.js';
+import { placeById } from '../engine/overland.js';
+import { portraitSVG } from '../engine/portrait.js';
+import { folkFaceSVG } from '../engine/folk-face.js';
+import { courtPortraitSVG } from '../engine/court-portrait.js';
+import { blowSVG } from '../engine/blow-art.js';
+import { seepSVG, SEEP_KINDS } from '../engine/seep-art.js';
+import { puzzleArtSVG } from '../engine/puzzle-art.js';
+import { questScrollSVG } from '../engine/quest-art.js';
+import { estateSceneSVG } from '../engine/estate-art.js';
+import { refugeSVG } from '../engine/refuge-art.js';
+import { signpostSVG } from '../engine/signpost-art.js';
+import { iconSVG, inkLead } from '../engine/ui-icons.js';
+// the leading emoji on a box's buttons and headings, inked (only touches it when something changes)
+export function inkEl(el){ if (!el) return; const h = el.innerHTML, n = inkLead(h); if (n && n !== h) el.innerHTML = n; }
+import { horrorSVG, HORROR_ART_IDS } from '../engine/horror-art.js';
+import { trailSiteSVG, TRAIL_SITE_ART } from '../engine/trail-site-art.js';
+import { roadEventSVG, ROAD_EVENT_ART } from '../engine/road-event-art.js';
+import { journeySVG, JOURNEY_KINDS } from '../engine/journey-art.js';
+import { objectActSVG, OBJECT_ACTS } from '../engine/object-art.js';
+import { creatureMomentSVG, MONSTER_MOMENTS } from '../engine/monster-moment.js';
+import { checkEmblemSVG } from '../engine/check-emblem.js';
+import { creatureSVG } from '../engine/creature-art.js';
+import { findSVG, itemFind } from '../engine/find-art.js';
+import { relicCardSVG } from '../engine/relic-art.js';
+import { clockCardSVG } from '../engine/clock-art.js';
+import { fortuneSpreadSVG } from '../engine/fortune-art.js';
+import { nightSVG, NIGHT_KINDS } from '../engine/night-art.js';
+import { restSceneSVG } from '../engine/rest-art.js';
+import { wagonSVG } from '../engine/wagon-art.js';
+import { trapSVG, TRAP_ART } from '../engine/trap-art.js';
+import { downtimeSVG, DOWNTIME_KINDS } from '../engine/downtime-art.js';
+import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
+import { condSeal, condSeals } from '../engine/cond-seals.js';
+import { sigilSVG } from '../engine/spell-sigil.js';
+import { talkSVG, TALK_WAYS } from '../engine/talk-art.js';
+import { whimSVG } from '../engine/whim-art.js';
+import { burstSVG } from '../engine/burst-art.js';
+import { shoveSVG, SHOVE_OUTS } from '../engine/shove-art.js';
+import { featCrestSVG } from '../engine/feat-crest.js';
+import { roomSVG, ROOM_ART } from '../engine/room-art.js';
+import { readSVG, READ_ART } from '../engine/read-art.js';
+import { shiftSVG, SHIFT_ART } from '../engine/shift-art.js';
+import { alarmSVG } from '../engine/alarm-art.js';
+import { prepSVG } from '../engine/prep-art.js';
+import { planSVG } from '../engine/plan-art.js';
+import { SESSIONS, CLOCKS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
 export function banner(text){ const b = $('#turnBanner'); b.textContent = text; b.style.opacity = 1; clearTimeout(banner._t); banner._t = setTimeout(() => b.style.opacity = 0, 1800); }
@@ -71,10 +119,63 @@ export function showCard(c, share = true){
   if (calm){ remember(c); if ($('#cardLayer').children.length){ waitingCards.push(c); moreChip(); return; } }
   renderCard(c, share, calm);
 }
+/* The picture over a card, drawn here from its few fields (each device paints it itself); the Chronicle uses it too. */
+export function cardPoster(c, w = 960){
+  if (!c || typeof c !== 'object') return '';
+  return c.xcard ? xcardSVG({ w })   // 🤚 the X-card: someone needs the moment skipped (engine/safety-tools.js)
+    : Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w, h:Math.round(w * 9 / 16) })
+    : c.place ? placePoster(placeById(String(c.place)), { w, h:Math.round(w * 9 / 16), mood:String(c.mood || '') })
+    : c.creature && MONSTER_MOMENTS.includes(c.cm) ? creatureMomentSVG(c.creature, c.cm, { w })   // 👑 its great moment: legendary, resisting, its lair, bloodied, a special
+    : c.creature ? creatureSVG(c.creature, { w })
+    : c.find?.length ? findSVG(c.find, { w })
+    : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w })
+    : c.relic ? relicCardSVG(String(c.relic), { w })
+    : c.downtime && DOWNTIME_KINDS.includes(c.downtime.a) ? downtimeSVG(c.downtime.a, { col:String(c.downtime.col || ''), seed:c.downtime.seed >>> 0 }, { w })   // 🌙 days off
+    : c.trap && TRAP_ART.includes(c.trap.k) ? trapSVG(c.trap.k, { sprung:!!c.trap.s, seed:c.trap.seed >>> 0 }, { w })   // 🪤 a trap, found or sprung; a secret door
+    : c.wagon && typeof c.wagon === 'object' ? wagonSVG(c.wagon.p || {}, { dmg:+c.wagon.d || 0, event:String(c.wagon.e || ''), seed:7 }, { w })   // 🛞 the wagon, and trouble on the road
+    : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : ''), mode:['long', 'short'].includes(c.rest.m) ? c.rest.m : 'night' }, { w })   // 🌙 the night's rest
+    : c.puzzle && typeof c.puzzle === 'object' && c.puzzle.kind ? puzzleArtSVG(c.puzzle, { w, tap:false })   // 🧩 a puzzle, as it stood when it gave
+    : c.plan && typeof c.plan === 'object' && Number.isInteger(c.plan.n) && typeof c.plan.b === 'string' ? planSVG(c.plan, { w })   // 🗺 a floor inked as a chart
+    : Number.isFinite(c.prep) && c.prep > 0 ? prepSVG({ seed:c.prep * 7, heroes:c.prep }, { w })   // 🕯 the scene being set
+    : c.alarm && typeof c.alarm === 'object' ? alarmSVG({ g:c.alarm.g, w:c.alarm.w, r:c.alarm.r, c:Array.isArray(c.alarm.c) ? c.alarm.c.map(String) : [] }, { w })   // 🔔 the site hears the fight
+    : c.shift && typeof c.shift === 'object' && SHIFT_ART.includes(c.shift.k) ? shiftSVG({ k:c.shift.k, c:Array.isArray(c.shift.c) ? c.shift.c.map(String) : [] }, { w })   // ⟲ the halls shift
+    : typeof c.read === 'string' && READ_ART.includes(c.read) ? readSVG(c.read, { w })   // 🪦 something carved, pinned or written
+    : c.room && typeof c.room === 'object' && ROOM_ART.includes(c.room.t) ? roomSVG({ t:c.room.t, c:Array.isArray(c.room.c) ? c.room.c.map(String) : [], cave:!!c.room.cave, s:c.room.s | 0 }, { w })   // 🕯 a room read aloud
+    : c.shove && typeof c.shove === 'object' && SHOVE_OUTS.includes(c.shove.o) ? shoveSVG({ out:c.shove.o }, { w })   // 🤚 a shove: pushed, flat, braced, against the wall
+    : c.burst && typeof c.burst === 'object' ? burstSVG({ ty:String(c.burst.ty || '').toLowerCase(), ft:c.burst.ft, n:c.burst.n, s:c.burst.s }, { w })   // 💥 a blast and the ones it caught
+    : c.whim && typeof c.whim === 'object' && [4, 6, 8, 10, 12].includes(c.whim.d) ? whimSVG({ d:c.whim.d, r:c.whim.r, n:String(c.whim.n || '') }, { w })   // 🦇 the Whim Die and what it brings
+    : c.talk && typeof c.talk === 'object' && TALK_WAYS.includes(c.talk.a) ? talkSVG({ a:c.talk.a, ok:!!c.talk.ok, folk:c.talk.f && typeof c.talk.f === 'object' ? c.talk.f : null, now:String(c.talk.now || '') }, { w })   // 🗣 a word with one of the folk
+    : typeof c.roadev === 'string' && ROAD_EVENT_ART.includes(c.roadev) ? roadEventSVG(c.roadev, { w })   // 🧭 what the road shows
+    : typeof c.site === 'string' && TRAIL_SITE_ART.includes(c.site) ? trailSiteSVG(c.site, { w })   // 🍂 a side road's place
+    : c.horror && typeof c.horror === 'object' && HORROR_ART_IDS.includes(c.horror.id) ? horrorSVG(c.horror.id, c.horror.b, { w })   // 🕯 a roadside horror: the approach, the reveal
+    : c.sign && typeof c.sign === 'object' ? signpostSVG({ ways:(Array.isArray(c.sign.w) ? c.sign.w : []).map(a => ({ to:String(a?.[0] ?? ''), dir:String(a?.[1] ?? '') })), scraped:!!c.sign.x }, { w })   // 🪧 a signpost and its roads
+    : c.refuge && typeof c.refuge === 'object' && typeof c.refuge.k === 'string' ? refugeSVG(c.refuge.k, c.refuge.s, { w })   // 🕳 a hidden refuge: the spot, found, inside
+    : c.estate && typeof c.estate === 'object' && typeof c.estate.kind === 'string' ? estateSceneSVG(c.estate, { w })   // 🏰 the party's holding: the week, a raid coming, how it went
+    : c.quest && typeof c.quest === 'object' && typeof c.quest.id === 'string' ? questScrollSVG(c.quest, { w })   // 📜 a quest's scroll: its picture, its steps, its seal
+    : c.seep && SEEP_KINDS.includes(c.seep.k) ? seepSVG(c.seep.k, { w, seed:c.seep.s >>> 0 })   // 🌿 the Seep shows itself: seeded, twitching, rising, bursting, taking the body
+    : c.obj && OBJECT_ACTS.includes(c.obj.a) ? objectActSVG({ a:c.obj.a, m:String(c.obj.m || 'wood'), ok:c.obj.ok !== false, hit:!!c.obj.h, seed:7 }, { w })   // ✋ hands on things: a lid, a lock, a shove, a smash
+    : JOURNEY_KINDS.includes(c.journey) ? journeySVG(c.journey, { w, seed:c.seed >>> 0 })   // 🌫 the Wanderer's road: waking, falling, winning, a level
+    : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w, seed:c.seed >>> 0 })   // 🌙 the valley by night
+    : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w })   // 🃏 the fortune's spread
+    : c.clock && CLOCKS.find(k => k.id === c.clock) ? clockCardSVG(CLOCKS.find(k => k.id === c.clock), 99, { w }) : '';   // ⏱ a clock of the campaign, full   // 🏺 one of Arc II's arms, won
+}
+/* A small picture for a card kept in the Chronicle: its poster, or its face, or its sigil. */
+export function cardThumb(c, w = 360){
+  if (!c || typeof c !== 'object') return '';
+  try { return cardPoster(c, w) || (c.face ? portraitSVG(String(c.face), { w:Math.round(w / 3) }) : '') || (c.folk ? folkFaceSVG(c.folk, { w:Math.round(w / 3) }) : '') || (c.nem ? courtPortraitSVG(c.nem, { w:Math.round(w / 3) }) : '') || (c.sigil ? sigilSVG(c.sigil, { w:Math.round(w / 3) }) : '') || (c.feat ? featCrestSVG(c.feat, { w:Math.round(w / 3) }) : '') || (c.blow ? blowSVG(c.blow, { w:Math.round(w / 3) }) : '') || (c.check ? checkEmblemSVG(c.check.id, { w:Math.round(w / 3), ok:c.check.ok }) : ''); } catch { return ''; }
+}
 function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
   el.className = 'pop ' + (c.kind || '');
-  el.innerHTML = `<div class="t">${esc(c.title)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ''}${c.flair ? `<div class="f">${esc(c.flair)}</div>` : ''}${(c.lines || []).map(l => `<div class="r">${l}</div>`).join('')}${c.big ? `<div class="big">${esc(c.big)}</div>` : ''}<div class="tap">tap to dismiss</div>`;
+  // a picture over the card, drawn here from a few fields: 🎬 a session's title card, 🏞 a place in the valley,
+  // 👹 a creature's plate, 💰 what was found on a candle-lit table, 👁 the Count's eye open as wide as his Gaze
+  const poster = cardPoster(c, 960);
+  if (poster) el.classList.add('has-poster');
+  const face = poster ? '' : c.face ? portraitSVG(String(c.face), { w:320 }) : c.folk ? folkFaceSVG(c.folk, { w:280 }) : c.nem ? courtPortraitSVG(c.nem, { w:280 }) : '';   // 🎭 a face of the campaign, painted here from its id
+  if (face) el.classList.add('has-face');
+  const sigil = poster || face ? '' : c.sigil ? sigilSVG(c.sigil, { w:150 }) : c.feat ? featCrestSVG(c.feat, { w:150 }) : c.blow ? blowSVG(c.blow, { w:150 }) : c.check ? checkEmblemSVG(c.check.id, { w:150, ok:c.check.ok }) : '';   // ✨ a spell's sigil, glowing in its colour; ⚔ or the blow, painted
+  if (sigil) el.classList.add('has-sigil');
+  el.innerHTML = `${poster ? `<div class="poster">${poster}</div>` : ''}${face ? `<div class="face-portrait">${face}</div>` : ''}${sigil ? `<div class="sigil-art">${sigil}</div>` : ''}<div class="t">${esc(c.title)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ''}${c.flair ? `<div class="f">${esc(c.flair)}</div>` : ''}${(c.lines || []).map(l => `<div class="r">${l}</div>`).join('')}${c.big ? `<div class="big">${esc(c.big)}</div>` : ''}<div class="tap">tap to dismiss</div>`;
   const born = performance.now();
   el.onclick = () => { if (performance.now() - born > 400){ el.remove(); if (calm && waitingCards.length){ renderCard(waitingCards.shift(), false, true); moreChip(); } } };   // the tap that made it (a cast on a phone) mustn't also dismiss it
   // (on the Wanderer's handheld screen only the newest card: the dice and the captions tell the blows, and a stack of
@@ -101,7 +202,7 @@ export function renderTop(){
   const pv = ui.role === 'player';
   // players see his Gaze only if the DM shows it to them (Table tab → What the players see)
   $('#dreadBox').classList.toggle('hide', pv); $('#dreadRO').classList.toggle('hide', !pv || !(state.share || state.campaign?.share)?.gaze);
-  $('#dreadRO').innerHTML = `👁 Gaze <b style="color:var(--blood)">${state.dread}</b> · <i>${esc(D.n)}</i>`;
+  $('#dreadRO').innerHTML = `<span class="gz-badge">${gazeBadgeSVG(state.dread, { h:18 })}</span> Gaze <b style="color:var(--blood)">${state.dread}</b> · <i>${esc(D.n)}</i>`;
   $('#whimBadge').classList.toggle('hide', viewAsPlayer());
   $('#whimBadge').innerHTML = `🦇 d${state.grasp.die}`;
   const ns = net.status === 'open' ? '' : net.status === 'lost' ? ' · ⚠ disconnected' : net.status === 'closed' ? ' · table closed' : ' · reconnecting…';
@@ -113,40 +214,42 @@ export function renderTabs(){
     : [['story', 'Story'], ['valley', 'Valley'], ['tokens', 'Tokens'], ['bestiary', 'Beasts'], ['dungeon', 'Maps'], ['build', 'Build'], ['gaze', 'Gaze'], ['table', 'Table'], ['night', 'Night']];
   if (!tabs.some(t => t[0] === ui.tab)) ui.tab = tabs[0][0];
   const bar = $('#tabs');
-  bar.innerHTML = tabs.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${ui.tab === k ? 'on' : ''}">${l}</button>`).join('');
+  bar.innerHTML = tabs.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${ui.tab === k ? 'on' : ''}">${iconSVG(k, { size:15 })}${l}</button>`).join('');   // 🖋 inked, not emoji
   const on = bar.querySelector('.on');   // on a phone the tabs are a strip that swipes: keep the open one in view
   if (on && bar.scrollWidth > bar.clientWidth){ const l = on.offsetLeft - 16, r = on.offsetLeft + on.offsetWidth + 16 - bar.clientWidth; if (bar.scrollLeft > l) bar.scrollLeft = l; else if (bar.scrollLeft < r) bar.scrollLeft = r; }
 }
 export const BUILD_TOOLS = [
-  ['room', '▭', 'Room', 'Drag a room to move it · drag a corner to resize · drag on bare rock to draw a new room · tap a room to select it'],
-  ['corridor', '⌇', 'Hall', 'Trace a corridor with your finger or mouse'],
-  ['door', '⊓', 'Door', 'Tap a square to place a door (tap again to cycle or remove)'],
-  ['trap', '✷', 'Trap', 'Tap a square to hide a trap (tap again to remove)'],
-  ['stairs', '⇅', 'Stairs', 'Tap where the stairs down should be — the floor below follows'],
-  ['prop', '🪑', 'Props', 'Tap a square to place the chosen prop · tap a prop to turn it · Erase removes it'],
-  ['house', '🏠', 'Houses', 'Tap bare rock to put up a house (it fills squares to the right and down) · tap a house to turn its door · Erase takes it down'],
-  ['erase', '⌫', 'Erase', 'Tap a prop, door, trap, hand-drawn corridor or dug square to remove it'],
-  ['dig', '⛏', 'Dig', 'Tap or drag across rock to dig'],
-  ['fill', '▦', 'Fill', 'Tap or drag across floor to fill it with stone'],
-  ['rough', '≋', 'Rough', 'Tap or drag to make difficult terrain (mud, rubble, deep water: 2 squares to cross) · start on rough ground to clear it'],
-  ['mist', '🌫', 'Mist', 'Tap or drag to lay deep mist (it hides what is in it and beyond it) · start on mist to clear it'],
+  ['room', iconSVG('room', { size:20 }), 'Room', 'Drag a room to move it · drag a corner to resize · drag on bare rock to draw a new room · tap a room to select it'],
+  ['corridor', iconSVG('corridor', { size:20 }), 'Hall', 'Trace a corridor with your finger or mouse'],
+  ['door', iconSVG('door', { size:20 }), 'Door', 'Tap a square to place a door (tap again to cycle or remove)'],
+  ['trap', iconSVG('trap', { size:20 }), 'Trap', 'Tap a square to hide a trap (tap again to remove)'],
+  ['stairs', iconSVG('stairs', { size:20 }), 'Stairs', 'Tap where the stairs down should be — the floor below follows'],
+  ['prop', iconSVG('prop', { size:20 }), 'Props', 'Tap a square to place the chosen prop · tap a prop to turn it · Erase removes it'],
+  ['house', iconSVG('house', { size:20 }), 'Houses', 'Tap bare rock to put up a house (it fills squares to the right and down) · tap a house to turn its door · Erase takes it down'],
+  ['erase', iconSVG('erase', { size:20 }), 'Erase', 'Tap a prop, door, trap, hand-drawn corridor or dug square to remove it'],
+  ['dig', iconSVG('dig', { size:20 }), 'Dig', 'Tap or drag across rock to dig'],
+  ['fill', iconSVG('fill', { size:20 }), 'Fill', 'Tap or drag across floor to fill it with stone'],
+  ['rough', iconSVG('rough', { size:20 }), 'Rough', 'Tap or drag to make difficult terrain (mud, rubble, deep water: 2 squares to cross) · start on rough ground to clear it'],
+  ['mist', iconSVG('mist', { size:20 }), 'Mist', 'Tap or drag to lay deep mist (it hides what is in it and beyond it) · start on mist to clear it'],
 ];
 export function renderDock(){
   const dm = isDM();
   const b = (act, icon, label, on, extra = '') => `<button data-act="${act}" class="${on ? 'on' : ''}" title="${esc(label)}" ${extra}><span>${icon}</span>${label}</button>`;
-  let h = b('mode:select', '✥', 'Select', ui.mode === 'select') + b('mode:ping', '◎', 'Ping', ui.mode === 'ping') + b('focus', '⌖', 'Focus');
-  if (dm && ui.tab === 'build') h += BUILD_TOOLS.map(([k, i, l, hint]) => b(`mode:${k}`, i, l, ui.mode === k, `data-hint="${esc(hint)}"`)).join('') + b('undo', '↶', `Undo${undoCount() ? ` ${undoCount()}` : ''}`);
-  else if (dm) h += b('mode:noise', '📢', 'Noise', ui.mode === 'noise') + b('shiftNow', '⟲', 'Shift') + b('whimRoll', '🦇', `Whim d${state?.grasp.die ?? 4}`);
+  const I = k => iconSVG(k, { size:20 });   // the dock's tools, inked (engine/ui-icons.js)
+  let h = b('mode:select', I('select'), 'Select', ui.mode === 'select') + b('mode:ping', I('ping'), 'Ping', ui.mode === 'ping') + b('focus', I('focus'), 'Focus');
+  if (dm && ui.tab === 'build') h += BUILD_TOOLS.map(([k, i, l, hint]) => b(`mode:${k}`, i, l, ui.mode === k, `data-hint="${esc(hint)}"`)).join('') + b('undo', I('undo'), `Undo${undoCount() ? ` ${undoCount()}` : ''}`);
+  else if (dm) h += b('mode:noise', I('noise'), 'Noise', ui.mode === 'noise') + b('shiftNow', I('shift'), 'Shift') + b('whimRoll', I('whim'), `Whim d${state?.grasp.die ?? 4}`);
   $('#dock').innerHTML = h;
   $('#dock').classList.toggle('wide', !ui.panelOpen);
   $('#dock').classList.toggle('twocol', dm && ui.tab === 'build');
 }
 export const hpBar = (t, pc) => `<div class="hpbar ${pc ? 'pc' : ''}"><i style="width:${Math.round(100 * clamp(t.hp / t.maxHp, 0, 1))}%"></i></div>`;
-export const condChips = (t, removable) => (t.exhaustion ? `<span class="chip on" style="border-color:${CONDITIONS.exhaustion.color}" ${removable ? 'data-act="rmCond" data-k="exhaustion" title="One level less"' : ''}>😩 exhaustion ${t.exhaustion}</span>` : '') + (t.conds || []).map(c => `<span class="chip on" style="border-color:${CONDITIONS[c.n]?.color || '#888'}" ${removable ? `data-act="rmCond" data-k="${esc(c.n)}" title="Remove"` : ''}>${CONDITIONS[c.n]?.icon || '•'} ${esc(c.n)}${c.r > 0 ? ` ${c.r}r` : ''}${removable ? ' ✕' : ''}</span>`).join('');
+export const condChips = (t, removable) => (t.exhaustion ? `<span class="chip on" style="border-color:${CONDITIONS.exhaustion.color}" ${removable ? 'data-act="rmCond" data-k="exhaustion" title="One level less"' : ''}>${condSeal('exhaustion', { size:15 })} exhaustion ${t.exhaustion}</span>` : '') + (t.conds || []).map(c => `<span class="chip on" style="border-color:${CONDITIONS[c.n]?.color || '#888'}" ${removable ? `data-act="rmCond" data-k="${esc(c.n)}" title="Remove"` : ''}>${condSeal(c.n, { size:15 })} ${esc(c.n)}${c.r > 0 ? ` ${c.r}r` : ''}${removable ? ' ✕' : ''}</span>`).join('');
 
 // Can the party see any square of this creature's space?
 const seesAny = t => { const W = state.floors[t.floor].W, s = t.size || 1; for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) if (seenNow[t.floor]?.has((t.y + dy) * W + t.x + dx)) return true; return false; };
-export function renderInit(){
+export function renderInit(){ const r = renderInitRaw(); inkEl($('#initBtns')); return r; }
+function renderInitRaw(){
   if (!state) return;
   const bar = $('#initBar'), c = state.combat, pv = viewAsPlayer();
   bar.classList.toggle('hidden', !c.active && ui.role === 'player'); bar.classList.toggle('idle', !c.active);   // idle: on a phone, just the Start button
@@ -162,7 +265,7 @@ export function renderInit(){
     if (!t || t.flags.gone) return '';
     if (pv && t.kind === 'monster' && !seesAny(t)) return `<div class="ini ${i === c.idx ? 'cur' : ''}"><span class="dot" style="color:#555;background:#555"></span><span class="n muted">something unseen</span></div>`;
     const color = t.kind === 'monster' ? '#c0303a' : t.color;
-    const cs = (t.conds || []).map(c => CONDITIONS[c.n]?.icon || '•').join('') + (t.conc ? '🌀' : '');
+    const cs = condSeals(t, { size:15 });   // the conditions' painted seals
     const bar = dmv || t.kind !== 'monster' ? `<span class="ihp ${t.kind === 'monster' ? '' : 'pc'}"><i style="width:${Math.round(100 * clamp(t.hp / (t.maxHp || 1), 0, 1))}%"></i></span>` : '';
     const extra = dmv ? `${i === c.idx && c.order.length > 1 && c.idx < c.order.length - 1 ? '<b class="dl" data-act="delayTurn" title="Hold back: the next one goes first">⏭</b>' : ''}<b class="x" data-act="leaveFight" data-id="${t.id}" title="Out of the fight">✕</b>` : '';
     return `<div class="ini ${i === c.idx ? 'cur' : ''} ${t.dead ? 'dead' : ''}" data-act="sel" data-id="${t.id}"><span class="dot" style="color:${color};background:${color}"></span><span class="n">${esc(t.name)} <span class="muted">${cs}</span>${bar}</span>${extra}<span class="v">${t.initRoll ?? ''}</span></div>`;
@@ -174,7 +277,8 @@ export function renderInit(){
     : (cur && cur.id === ui.myToken ? `<button class="btn primary" data-act="endMyTurn">End my turn</button>` : '');
 }
 
-export function renderSel(){
+export function renderSel(){ const r = renderSelRaw(); inkEl($('#selCard')); return r; }
+function renderSelRaw(){
   const el = $('#selCard');
   if (!state){ el.classList.remove('show'); return; }
   if (ui.selDoor) return renderDoorCard(el);
@@ -244,6 +348,7 @@ export function renderSel(){
     ${t.conds?.length || t.conc ? `<div>${t.conc ? `<span class="chip on" style="border-color:#8a7ad8" ${dm || mine ? 'data-act="dropConc" title="Concentrating — tap to end it"' : 'title="Concentrating"'}>🌀 ${esc(t.conc.shown || t.conc.n)}${dm || mine ? ' ✕' : ''}</span> ` : ''}${condChips(t, dm)}</div>` : ''}
     ${showStats ? resChips(t, dm) : ''}
     <div class="acts">${acts}</div>`;
+  inkEl(el);   // (before the rot badges are drawn into it, so they're never redrawn)
   for (const b of el.querySelectorAll('.rot-badge')) rotBadge(b, tokById(b.dataset.rot)?.seepMarks || 0);   // ☣ (Dot's ui/chorus.js)
   el.classList.add('show');
 }
@@ -323,7 +428,8 @@ export function openFightSetup(){
   ui.fight = { L, ids:new Set(cands.filter(c => c.in).map(c => c.t.id)), group:ui.fight?.group ?? true, surprise:'none' };
   renderFightSetup(); $('#fightModal').classList.remove('hidden');
 }
-export function renderFightSetup(){
+export function renderFightSetup(){ const r = renderFightSetupRaw(); inkEl($('#fightBox')); return r; }
+function renderFightSetupRaw(){
   const F = ui.fight; if (!F || !state) return;
   const f = state.floors[F.L], cands = fightCandidates(state.tokens, F.L, f.W, seenNow[F.L]);
   const real = !!state.campaign?.realDice;
@@ -343,14 +449,18 @@ export function renderFightSetup(){
 /* Which slot to cast with, when there's a choice (higher slots: more dice — engine/spellcast.js). Straight on with
    the only option; otherwise a row of levels. cb(level or null for the lowest). */
 // Read something from the DM's books (or any rules text): the whole of it, in the pick dialog.
-export function readCard(x){
+export function readCard(x){ const r = readCardRaw(x); inkEl($('#pickBox')); return r; }
+function readCardRaw(x){
   const paras = String(x.text || '').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
-  $('#pickBox').innerHTML = `<h3>${esc(x.n)}</h3><div class="muted">${esc([x.kind, x.sub].filter(Boolean).join(' · '))}</div><div class="readtext">${paras || '<p class="muted">No text came with it.</p>'}</div>
-    <div class="row"><button class="btn" data-read="close">Close</button></div>`;
+  const art = x.item ? findSVG([itemFind(x.item)], { w:520 }) : x.spell ? `<div class="sigil-head">${sigilSVG(x.spell, { w:150 })}</div>` : '';   // 💎 a magic item, painted on the table, glowing its rarity
+  $('#pickBox').innerHTML = `${art ? `<div class="read-art">${art}</div>` : ''}<h3>${esc(x.n)}</h3><div class="muted">${esc([x.kind, x.sub].filter(Boolean).join(' · '))}</div><div class="readtext">${paras || '<p class="muted">No text came with it.</p>'}</div>
+    <div class="row">${art && x.item && ui.role === 'dm' ? '<button class="btn" data-read="show" title="The table sees it: the TV and the players\' phones">💎 Show the table</button>' : ''}<button class="btn" data-read="close">Close</button></div>`;
   $('#pickModal').classList.remove('hidden');
-  $('#pickBox').onclick = e => { if (e.target.closest('[data-read]')){ $('#pickModal').classList.add('hidden'); $('#pickBox').onclick = null; } };
+  $('#pickBox').onclick = e => { const b = e.target.closest('[data-read]'); if (b){ $('#pickModal').classList.add('hidden'); $('#pickBox').onclick = null;
+    if (b.dataset.read === 'show') showCard({ kind:'', title:`💎 ${x.n}`, sub:String(x.item.rarity || '').replace(/\s*\(.*$/, ''), find:[itemFind(x.item)] }); } };
 }
-export function pickSlot(t, lvl, name, cb){
+export function pickSlot(t, lvl, name, cb){ const r = pickSlotRaw(t, lvl, name, cb); inkEl($('#pickBox')); return r; }
+function pickSlotRaw(t, lvl, name, cb){
   const levels = lvl && t.sustain !== name ? slotLevels(t, lvl) : [];   // a sustained spell used again costs no slot
   if (levels.length <= 1){ cb(null); return; }
   $('#pickBox').innerHTML = `<h3>✨ ${esc(name)}</h3><div class="muted">Cast it with which slot? Higher slots make many spells stronger.</div>

@@ -33,6 +33,7 @@ function ensureStyle(){
 #deathSave *{box-sizing:border-box}
 #deathSave.ds-mine{width:min(400px,94vw)}
 .ds-face{width:56px;height:56px;border-radius:50%;border:1px solid #555;object-fit:cover;margin:0 auto 8px;background:#1a1512;filter:grayscale(1) brightness(.65)}
+.ds-face.art{overflow:hidden;padding:0}.ds-face.art svg{width:100%;height:100%;display:block}
 .ds-face.init{display:flex;align-items:center;justify-content:center;font-family:var(--regal);font-size:24px;color:#0b0d0a;background:#6f655d}
 .ds-name{font-family:var(--regal);font-size:19px;color:var(--silver)}
 #deathSave.ds-mine .ds-name{font-size:22px}
@@ -87,7 +88,7 @@ function place(){
 
 const faceHtml = () => {
   const name = cur.name, initial = (name.trim()[0] || '?').toUpperCase();
-  return cur.face ? `<img class="ds-face" src="${esc(cur.face)}" alt="">` : `<div class="ds-face init">${esc(initial)}</div>`;
+  return cur.face ? `<img class="ds-face" src="${esc(cur.face)}" alt="">` : cur.art ? `<div class="ds-face art">${cur.art}</div>` : `<div class="ds-face init">${esc(initial)}</div>`;
 };
 const marksHtml = (s, f) =>
   `<div class="ds-row">${[0, 1, 2].map(i => `<span class="ds-h${i < s ? ' on' : ''}">♥</span>`).join('')}</div>
@@ -146,10 +147,11 @@ function openOne(item){
   timers.push(setTimeout(tick, TUMBLE_MS));
 }
 
-export function showDeathSave({ name, face, before, after, d20, outcome, words, mine } = {}, { onDone } = {}){
+export function showDeathSave({ name, face, art, before, after, d20, outcome, words, mine } = {}, { onDone } = {}){
   const clean = {
     name:String(name || 'Hero').trim() || 'Hero',
     face:typeof face === 'string' && face ? face : null,
+    art:typeof art === 'string' && art.startsWith('<svg') ? art : '',
     before:{ s:clamp3(before?.s), f:clamp3(before?.f) },
     after:{ s:clamp3(after?.s), f:clamp3(after?.f) },
     d20:clampD20(d20),

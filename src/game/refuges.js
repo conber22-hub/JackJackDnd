@@ -29,7 +29,7 @@ export function hideRefuge(kind, L = ui.floor){
 export function refugeClue(){
   const s = refugeHere(); if (!s) return;
   const r = learnRefugeClue(refugeBook(), s.id); state.campaign.refuges = r.book;
-  showCard({ kind:'', title:'A rumour', flair:r.clue, lines:['Give it to the party as you like: a word in the tavern, a scrap of paper, a dying man. (Their search is 3 easier now.)'] }, false);
+  showCard({ kind:'', title:'A rumour', refuge:{ k:s.kind, s:'hidden' }, flair:r.clue, lines:['Give it to the party as you like: a word in the tavern, a scrap of paper, a dying man. (Their search is 3 easier now.)'] }, false);
   changed();
 }
 // The selected hero searches where they stand: a Wisdom (Perception) roll.
@@ -43,9 +43,9 @@ export function searchForRefuge(){
     // the entrance is a multi-square patch beside where the hero stands (the #77 model for this kind)
     if (!f.props.some(p => p.refuge === s.id)){ const at = entrancePropAt(s); f.props.push({ id:f.nextObj++, k:at.k, x:at.x, y:at.y, rot:0, refuge:s.id }); }
     buildFloor(ui.floor);
-    showCard({ kind:'', title:`${t.name} finds it`, sub:`🎲 ${roll} → ${total}`, flair:r.tell }, false);
+    showCard({ kind:'', title:`${t.name} finds it`, sub:`🎲 ${roll} → ${total}`, flair:r.tell, refuge:{ k:s.kind, s:'found' } }, false);
     log(`🕳 ${t.name} finds a hidden way.`);
-  } else showCard({ kind:'miss', title:`${t.name} finds nothing`, sub:`🎲 ${roll} → ${total}`, lines:['Nothing here, or nothing they can see.'] }, false);
+  } else showCard({ kind:'miss', title:`${t.name} finds nothing`, sub:`🎲 ${roll} → ${total}`, refuge:{ k:s.kind, s:'hidden' }, lines:['Nothing here, or nothing they can see.'] }, false);
   changed();
 }
 // In: its inside as its own map, the party at the way in.
@@ -58,7 +58,7 @@ export function goIntoRefuge(){
   goToMap({ meta:{ name:s.name, seed:s.id, floors:1, size:r.visit.size, template:'refuge', refuge:{ specs:r.visit.specs } }, key:`refuge:${s.id}`, kind:'place', at:{ floor:0, x:r.visit.start.x, y:r.visit.start.y } });
   state.campaign.refuges.active.mapId = state.meta.mapId;   // (the map's own id, now it has one)
   ui.floor = 0;
-  showCard({ kind:'', title:s.name, flair:r.visit.builder, lines:[`<b>For the DM.</b> ${r.visit.dilemma}`] }, false);
+  showCard({ kind:'', title:s.name, refuge:{ k:s.kind, s:'inside' }, flair:r.visit.builder, lines:[`<b>For the DM.</b> ${r.visit.dilemma}`] }, false);
   log(`🕳 The party goes into ${s.name}.`); changed();
 }
 // Out by the way they came in (the selected hero at the entrance).

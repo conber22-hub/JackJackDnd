@@ -119,4 +119,4 @@ export function prepSignal(){
   if (on !== veiled){ veiled = on; broadcast({ t:'prep', on, text:on ? 'The DM is setting the scene…' : '' }); }
 }
 // Show the library in a card when nothing else explains where everyone went.
-export function whereIsEveryone(){ const w = away(); if (w) showCard({ kind:'', title:'Setting up', sub:state.meta.name, lines:[`The party waits in <b>${w.name}</b>.`, 'Bring them here (📍) or go back to them from the Maps tab.'] }, false); }
+export function whereIsEveryone(){ const w = away(); if (w) showCard({ kind:'', prep:Math.max(1, Math.min(6, state.tokens.filter(t => t.kind === 'pc' && !t.dead).length || 4)), title:'Setting up', sub:state.meta.name, lines:[`The party waits in <b>${w.name}</b>.`, 'Bring them here (📍) or go back to them from the Maps tab.'] }, false); }

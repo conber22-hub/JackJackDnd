@@ -95,7 +95,8 @@ export function shiftFloor(L, why, forced){
   if (gridChanged) animateGridChange(L, oldGrid, f.grid); else buildFloor(L);
   if (belowChanged){ if (below.grid.join('') !== oldBelow.join('')) animateGridChange(L + 1, oldBelow, below.grid); else buildFloor(L + 1); }
   updateVision(); clearReach(); syncTokens();
-  const sc = { kind:'', title:row.name, sub:`Shift d100 = ${roll === 100 ? '00' : roll} · ${f.name}`, flair:row.text || why || 'Stone grinds against stone. The way you came is not the way back.' };
+  const th = THEMES[f.theme] || {}, k0 = (row.fx || []).map(x => String(x).split(':')[0]).find(x => SHIFT_ONLY.has(x)) || 'rewire';
+  const sc = { kind:'', shift:{ k:k0, c:[th.floor, th.wall, th.trim, th.mist] }, title:row.name, sub:`Shift d100 = ${roll === 100 ? '00' : roll} · ${f.name}`, flair:row.text || why || 'Stone grinds against stone. The way you came is not the way back.' };
   showCard({ ...sc, lines:dm.map(l => `<span class="muted">DM:</span> ${esc(l)}`) }, false); toPlayers({ t:'card', c:sc }, 'world');
   log(`⟲ ${why || 'The halls shift'} — ${f.name}: ${row.name} (${roll === 100 ? '00' : roll}).`);
   const zs = zoneSource(L);

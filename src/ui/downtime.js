@@ -6,6 +6,7 @@ import { esc, $ } from '../util/core.js';
 import { ACTIVITIES, PLACE_KINDS, placeKindAt, planFor, takeDaysOff, describe } from '../game/downtime.js';
 import { tradingHeroes } from '../game/trade.js';
 import { renderPanel } from './panels.js';
+import { downtimeSVG } from '../engine/downtime-art.js';
 
 const TOOLS = ["Smith's Tools", "Carpenter's Tools", 'Herbalism Kit'];
 const ICON = { recuperate:'🛏', work:'⚒', train:'📘', research:'📜', carouse:'🍷', watch:'👁', craft:'🔨' };
@@ -38,6 +39,7 @@ function render(){
       <label class="muted">Where <select class="txt" style="width:auto" data-dtf="kind">${Object.entries(PLACE_KINDS).map(([k, n]) => `<option value="${k}" ${k === D.kind ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="muted">Days <input class="txt" type="number" min="1" max="60" style="width:70px" data-dtf="days" value="${D.days}"></label></div>
     <div class="seg" style="flex-wrap:wrap">${ACTIVITIES.map(x => `<button class="btn small ${x.id === D.act ? 'on' : ''}" data-dt="act" data-k="${x.id}">${ICON[x.id] || ''} ${esc(x.n)}</button>`).join('')}</div>
+    <div class="downtime-art">${downtimeSVG(D.act, { col:tok?.color || '', seed:(tok?.name || '').length * 7 + 1 }, { w:480 })}</div>
     <div class="muted" style="margin:6px 0">${esc(a?.flavour || '')} <span class="muted">(at least ${a?.days} day${a?.days === 1 ? '' : 's'}${a?.cost ? `, ${a.cost} gp a day` : ''})</span></div>
     ${D.act === 'train' ? `<div class="row"><label class="muted">Learn <input class="txt" list="dtLearn" data-dtf="learn" value="${esc(D.learn)}" placeholder="Smith's Tools, Elvish…"></label><datalist id="dtLearn">${TOOLS.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
       <span class="muted">A smith teaches smith's tools, a farmer carpentry, a hermit herbalism; a priest, elder or pilgrim a language.</span></div>` : ''}

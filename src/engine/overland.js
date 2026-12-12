@@ -39,8 +39,9 @@ export function planJourney(from, to){
 }
 
 // The events the road throws at one stretch.
-export function rollEvents(rng, { gaze = 1, bloom = false, avoid = [] } = {}, count){
-  let ok = ROAD_EVENTS.filter(e => (!e.gaze || gaze >= e.gaze) && (!e.bloom || bloom));
+// undertow: the Undertow clock (Arc II); its events come up once the clock reaches their number.
+export function rollEvents(rng, { gaze = 1, bloom = false, undertow = 0, avoid = [] } = {}, count){
+  let ok = ROAD_EVENTS.filter(e => (!e.gaze || gaze >= e.gaze) && (!e.bloom || bloom) && (!e.undertow || undertow >= e.undertow));
   if (ok.some(e => !avoid.includes(e.label))) ok = ok.filter(e => !avoid.includes(e.label));   // no repeats on one journey while there is something new
   const out = [], n = count ?? (rng() < .15 ? 0 : 1 + (gaze >= 5 && rng() < .5 ? 1 : 0));
   for (let i = 0; i < n; i++){
@@ -324,7 +325,7 @@ export function journeySpecs(j){
   return plan.stretches.map((st, i) => {
     const road = VALLEY_ROADS.find(r => r.id === st.road), last = i === plan.stretches.length - 1, to = placeById(st.to), from = placeById(st.from);
     const er = mulberry32(hashSeed(`${i}~${j.n}~${j.seed}~${j.from}>${j.to}`)); er(); er();   // (warm the dice: neighbouring seeds start alike)
-    const ev = rollEvents(er, { gaze:j.gaze, bloom:j.bloom, avoid:used }); used.push(...ev.map(e => e.label));
+    const ev = rollEvents(er, { gaze:j.gaze, bloom:j.bloom, undertow:j.undertow || 0, avoid:used }); used.push(...ev.map(e => e.label));
     const name = st.of > 1 ? `${road.name} · ${st.k + 1} of ${st.of}` : road.name;
     const exits = { up:i ? 'Back along the road' : `Back to ${from.name}`, down:last ? null : st.end ? `On toward ${placeById(plan.stretches[i + 1].to).name}` : `On along ${road.name}` };
     const { layout, exit } = genStretch({ seed:`${road.id}|${st.from}>${st.to}|${st.k}|${entry ? entry.x + ',' + entry.y : 'start'}`, eventSeed:`${j.seed}|${j.n}|${i}`,

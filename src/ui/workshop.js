@@ -10,6 +10,7 @@ import { KINDS, SLOT_NAMES, NEEDED, DEFAULTS, partsFor, slotsOf, partName, mater
   startJob, workJob, cancelJob, adjustMaterial, setProficient, toolsFor, statLine, bringWagon, titled } from '../game/workshop.js';
 import { tradingHeroes } from '../game/trade.js';
 import { previewOf } from '../render/workshop.js';
+import { wagonSVG, wagonPic } from '../engine/wagon-art.js';
 
 let W = null;   // { kind, parts, name, ref, payer, dmAllows }
 function modal(){
@@ -77,7 +78,7 @@ export function render(){
     <h3>The party's materials</h3>
     <div class="row">${['stock', 'rune-dust'].map(k => `<span class="wsMat">${esc(materialName(k))}: <b>${M[k] || 0}</b> <button class="btn small" data-ws="mat" data-k="${k}" data-by="-1">−</button><button class="btn small" data-ws="mat" data-k="${k}" data-by="1">+</button></span>`).join('')}</div>
     <div class="muted">Stock is bought from a smith or salvaged (the DM adds it here); rune dust is rare: a reward, a find, a bargain with something old.</div>
-    ${transport().length ? `<h3>Wagons</h3>${transport().map(w => `<div class="packRow"><span class="packN">🛞 ${esc(w.n)} <span class="muted">${esc(statLine(w))}</span></span><span class="packB"><button class="btn small" data-ws="wagon" data-id="${esc(w.id)}">Bring it here</button></span></div>`).join('')}` : ''}
+    ${transport().length ? `<h3>Wagons</h3>${transport().map(w => `<div class="wagon-art small">${(() => { const pic = wagonPic(w); return wagonSVG(pic.p, { dmg:pic.d, secret:true, seed:7 }, { w:240 }); })()}</div><div class="packRow"><span class="packN">🛞 ${esc(w.n)} <span class="muted">${esc(statLine(w))}</span></span><span class="packB"><button class="btn small" data-ws="wagon" data-id="${esc(w.id)}">Bring it here</button></span></div>`).join('')}` : ''}
     <div class="row"><button class="btn" data-ws="close">Done</button></div>`;
 }
 

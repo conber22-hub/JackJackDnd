@@ -26,6 +26,7 @@ function ensureStyle(){
 .lu-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 12px;min-height:0;text-align:center;scrollbar-width:thin;position:relative;z-index:1}
 .lu-foot{flex:0 0 auto;padding:5px 10px 7px;border-top:1px solid var(--line);background:transparent;font:inherit;font-size:10.5px;color:var(--dim);text-align:center;letter-spacing:.04em;cursor:pointer;width:100%;position:relative;z-index:1}
 .lu-face{width:88px;height:88px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;margin:12px auto 4px;background:#1a1512;box-shadow:0 0 28px rgba(228,184,102,.4)}
+.lu-face.art{overflow:hidden;padding:0}.lu-face.art svg{width:100%;height:100%;display:block}
 .lu-face.init{display:flex;align-items:center;justify-content:center;font-family:var(--regal);font-size:42px;color:#0b0d0a;background:var(--gold)}
 .lu-name{font-family:var(--regal);font-size:18px;color:var(--gold-hi)}
 .lu-lvl{font-family:var(--regal);font-size:30px;color:var(--gold-hi);margin:6px 0 2px;animation:luin .4s var(--ease)}
@@ -62,7 +63,7 @@ function render(){
   if (!el || !cur) return;
   const d = cur.data, gains = d.gains || [];
   const initial = ((d.name || 'Hero').trim()[0] || '?').toUpperCase();
-  const face = d.face ? `<img class="lu-face" src="${esc(d.face)}" alt="">` : `<div class="lu-face init">${esc(initial)}</div>`;
+  const face = d.face ? `<img class="lu-face" src="${esc(d.face)}" alt="">` : d.art ? `<div class="lu-face art">${d.art}</div>` : `<div class="lu-face init">${esc(initial)}</div>`;
   el.querySelector('.lu-title').textContent = 'Level up';
   el.querySelector('.lu-foot').textContent = cur.gainsShown >= gains.length ? 'Ⓐ Carry on (or tap here)' : 'Ⓐ go on · Ⓑ close (or tap here)';
   bodyEl.innerHTML = `${face}<div class="lu-name">${esc(d.name || 'Hero')}</div>
@@ -89,10 +90,10 @@ function onClick(e){
   if (e.target.closest('.lu-foot')){ levelUpPress('a'); return; }
 }
 
-export function openLevelUp({ name, face, from, to, hp, gains } = {}, { onClose } = {}){
+export function openLevelUp({ name, face, art, from, to, hp, gains } = {}, { onClose } = {}){
   if (name == null && to == null) return null;
   if (cur) closeLevelUp();
-  const d = { name, face:face || null, from, to, hp:hp || null, gains:gains || [] };
+  const d = { name, face:face || null, art:typeof art === 'string' && art.startsWith('<svg') ? art : '', from, to, hp:hp || null, gains:gains || [] };
   cur = { data:d, onClose:typeof onClose === 'function' ? onClose : null, gainsShown:0, hpShown:hp?.before ?? null };
   ensureStyle();
   el = document.createElement('div');

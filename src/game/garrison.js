@@ -11,6 +11,7 @@
 import { state, ui, log, tokById, makeMonster } from '../engine/state.js';
 import { stock, raise, calm } from '../engine/garrison.js';
 import { split, value } from '../engine/hoard.js';
+import { hoardFinds } from '../engine/find-art.js';
 import { siteGraph } from '../engine/sitegraph.js';
 import { BEST, bestList } from '../data/bestiary.js';
 import { freeFootprint, roomAt, roomById } from '../engine/generator.js';
@@ -22,6 +23,7 @@ import { changed, snapshot } from './session.js';
 import { addToInit } from './combat.js';
 import { setDread } from './actions.js';
 import { uid, esc } from '../util/core.js';
+import { THEMES } from '../data/themes.js';
 
 const partyLevels = () => { const pcs = state.tokens.filter(t => t.kind === 'pc' && !t.dead); return pcs.length ? pcs.map(t => t.level || 1) : [3, 3, 3, 3]; };
 const groupTokens = (L, id) => state.tokens.filter(t => t.floor === L && t.garrison === id && !t.dead);
@@ -70,7 +72,8 @@ export function alarmAt(L, x, y, loud = 3){
   });
   const coming = moves.filter(m => m.kind === 'group' && m.to !== m.from);
   if (coming.length) lines.push(`<button class="btn small primary" data-act="garrisonArrive">⚔ Bring them in now</button>`);
-  showCard({ kind:'bad', title:'🔔 The site hears the fight', sub:r.name, lines }, false);   // (the DM's alone)
+  const th = THEMES[f.theme] || {}, count = k => moves.filter(m => m.kind === k).length;
+  showCard({ kind:'bad', title:'🔔 The site hears the fight', sub:r.name, lines, alarm:{ g:coming.length, w:count('wait'), r:count('runner'), c:[th.floor, th.wall, th.trim] } }, false);   // (the DM's alone)
   log(`🔔 The fight in ${r.name} is heard: ${coming.length} group(s) coming.`, true);
   changed();
   return s;
@@ -116,6 +119,8 @@ export function giveHoard(L, roomId){
   h.given = true;
   const his = (h.items || []).find(it => it.counts || it.gazeOnTake);
   log(`💰 The party takes the hoard in ${r.name}: ${value(h)} gp in all.`);
+  // the moment at the table: the hoard laid out on a candle-lit table, its worth, and who carries the things
+  showCard({ kind:'', title:`💰 The hoard in ${r.name}`, sub:`${value(h)} gp in all${(h.items || []).length + (h.keys || []).length + (h.art || []).length ? ` · ${heroes[0].name} carries the things` : ''}`, flair:(h.notes || [])[0] || '', find:hoardFinds(h) });
   if (his){ setDread((state.dread || 1) + (his.gazeOnTake || 1)); log(`👁 ${his.n} was his. The Count notices.`, true); }
   changed(); renderPanel();
 }

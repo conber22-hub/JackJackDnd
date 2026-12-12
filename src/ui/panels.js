@@ -11,12 +11,17 @@ import { SHAPES } from '../engine/shapes.js';
 import { outlook } from '../game/weather.js';
 import { puzzleIn, PUZZLE_KINDS } from '../game/puzzles.js';
 import { value as hoardValue } from '../engine/hoard.js';
+import { gazeSVG } from '../engine/gaze-eye.js';
+import { skySVG } from '../engine/sky-art.js';
+import { moonPhase, moonLine } from '../engine/valley-calendar.js';
 import { buildingKind } from '../game/interiors.js';
 import { VAULTS } from '../data/vaults.js';
 import { parseVault } from '../engine/vaults.js';
 import { THEMES, TEMPLATES } from '../data/themes.js';
 import { DEFAULT_SHIFT_TABLE, DEFAULT_WHIM_TABLE, WHIM_STEPS } from '../data/tables.js';
 import { $, esc, avgDice, attacksToText } from '../util/core.js';
+import { VALLEY_SUBJECTS, EXTRA_MAX, EXTRA_LEN, safetyTally } from '../engine/safety-tools.js';
+import { myLv } from '../game/my-safety.js';
 import { net, savedTable, peerServer, inviteLink } from '../net/table.js';
 import { qrSvg, scannable } from '../util/qr.js';
 import { libraryState, libraryCounts, libraryKinds, lookUp } from '../game/library.js';
@@ -26,6 +31,7 @@ import { undoCount } from '../game/session.js';
 import { hpBar, condChips, resChips, BUILD_TOOLS } from './hud.js';
 import { DIFFICULTY, gazeScale } from '../engine/encounter.js';
 import { SHAPE_NAMES } from '../render/minis.js';
+import { creatureSVG } from '../engine/creature-art.js';
 import { gfx } from '../render/gfx.js';
 import { heroStats } from '../engine/hero.js';
 import { sheetHTML } from './creator.js';
@@ -35,14 +41,25 @@ import { myHero } from '../game/heroes.js';
 import { PROPS, PROP_CATS, HOUSES, GROUNDS, CROPS } from '../data/props.js';
 import { RANKS, KINDS, STRENGTHS, WEAKNESSES } from '../data/court.js';
 import { court, title as courtTitle } from '../game/court.js';
+import { courtBadgeSVG, courtFields } from '../engine/court-portrait.js';
 import { SHARE_KINDS, shareOf } from '../game/outbox.js';
 import { valleyTab, placesForSession, playerMapTab } from './valley.js';
 import { modelInfo } from '../render/models.js';
 import { CAMPAIGN, SESSIONS, CLOCKS, PLACES, PLACE_STATES, CAST, FORTUNE } from '../data/campaign.js';
+import { portraitSVG } from '../engine/portrait.js';
 import { marchOrder } from '../game/moves.js';
 import { NPC_KINDS } from '../data/looks.js';
 import { mapStatus, away, library } from '../game/maps.js';
 import { sessionKey } from '../game/campaign.js';
+import { armsReport } from '../engine/arms.js';
+import { armsShelfSVG } from '../engine/relic-art.js';
+import { clockSVG } from '../engine/clock-art.js';
+import { printShelfHTML } from '../engine/print-shelf.js';
+import { fortuneSpreadSVG } from '../engine/fortune-art.js';
+import { nightSVG, nightKindOf, hashText } from '../engine/night-art.js';
+import { sessionPoster } from '../engine/poster.js';
+import { handoutsFor, handoutSVG } from '../engine/handouts.js';
+import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
 import { libraryList, KIND_LABEL } from '../engine/maps.js';
 import { nightState, screenCount, screenLink, partyRoom, introducible, realDice } from '../game/night.js';
 import { cardHTML } from './cards.js';
@@ -58,11 +75,12 @@ import { voiceTableHTML } from './voiceworkshop.js';
 import { yardTableHTML, yardPillHTML } from './yard.js';
 import { suggestHero, expectedTable } from '../net/passport.js';
 import { DECAY_STAGES, DECAY_NAMES } from '../engine/decay.js';
+import { iconSVG, inkLead } from '../engine/ui-icons.js';
 
 const art = (key, label) => {
   const a = state.art[key];
   return `<div class="artslot">${a ? `<img src="${a}" alt="">` : '<div style="width:56px;height:56px;border-radius:8px;background:#1d1720;display:grid;place-items:center">🖼</div>'}
-    <div style="flex:1">${a ? 'Art set — shows as a standee mini.' : `No art yet. Drop in your Grok image for ${esc(label)}.`}<br>
+    <div style="flex:1">${a ? 'Art set — shows as a standee mini.' : `No image of your own yet. Choose one for ${esc(label)} if you like.`}<br>
     <label class="btn small" style="display:inline-block;margin-top:4px">Choose image<input type="file" accept="image/*" data-edit="art" data-k="${key}" hidden></label>
     ${a ? `<button class="btn small" data-act="clearArt" data-k="${key}">Clear</button>` : ''}</div></div>`;
 };
@@ -88,7 +106,7 @@ const logList = (n = 999) => state.log.slice().reverse().slice(0, n).map(l => `<
 
 function tokensTab(){
   let h = `<h3>The party</h3><div class="row"><button class="btn small" data-act="shortRest" title="An hour: short-rest features come back; spend Hit Dice from each hero's card">☕ Short rest</button><button class="btn small" data-act="longRest" title="Eight hours: full HP, every slot and feature">🌙 Long rest</button></div>`;
-  h += `<div class="row"><button class="btn small ${ui.follow !== false ? 'on' : ''}" data-act="toggle" data-k="follow" title="Outside a fight, when you move a hero the others nearby fall in behind, single file">🚶 Party follows the leader</button></div>
+  h += `<div class="row"><button class="btn small ${ui.follow !== false ? 'on' : ''}" data-act="toggle" data-k="follow" title="Outside a fight, when you move a hero the others nearby fall in behind, single file">🚶 Party follows the leader</button><button class="btn small" data-act="printMinis" title="Fold-over paper standees of the heroes and everyone on this floor, one inch to a square, for the real table">🖨 Print paper minis</button><button class="btn small" data-act="printTokens" title="Condition rings to drop over a mini's base, and an initiative tent for each hero and each creature on this floor">🖨 Rings and tents</button><button class="btn small" data-act="printCounters" title="Counters an inch across to cut out: Inspiration, the Count's eye, salt, the Bloom, light, loot, traps, locked doors, holy water, fog, and numbered discs for minis that look alike">🖨 Counters</button><button class="btn small" data-act="printCards" title="A card for each kind of creature on this floor, four to a page: painted, with its numbers, attacks and wound boxes, to keep behind the screen">🖨 Creature cards</button></div>
     <div class="muted">Listed in marching order — ⇡ moves a hero up the line; 🚩 Stays keeps them where they are.</div>`;
   for (const [n, t] of marchOrder().entries()){
     const open = ui.openPc === t.id;
@@ -113,7 +131,7 @@ function tokensTab(){
   h += `<div class="row"><input class="txt" style="flex:1" id="newName" placeholder="Name (e.g. Ireena, Father Lucian)"><button class="btn small" data-act="addPc">+ Hero</button><button class="btn small" data-act="addNpc">+ Ally NPC</button></div>`;
   // 🎲 Roll an NPC: a name, a forged mini, what the party sees, a quirk and a want
   const N = ui.npcRoll;
-  h += `<h3>Roll an NPC</h3><div class="row"><select class="txt" style="flex:1" id="npcKind">${Object.entries(NPC_KINDS).map(([k, v]) => opt(k, v.n, k === (N?.kind || ui.npcKind || 'villager'))).join('')}</select><button class="btn small primary" data-act="npcRoll">🎲 Roll</button></div>`;
+  h += `<h3>Roll an NPC</h3><div class="row"><select class="txt" style="flex:1" id="npcKind">${Object.entries(NPC_KINDS).map(([k, v]) => opt(k, v.n, k === (N?.kind || ui.npcKind || 'villager'))).join('')}</select><button class="btn small primary" data-act="npcRoll">🎲 Roll</button><button class="btn small" data-act="printImprov" title="The same names, trades, habits, voices, looks, wants and fears as d30 tables on three landscape pages, to roll a stranger with real dice">🖨 On paper</button></div>`;
   if (N) h += `<div class="card npc"><div class="hd">${N.img ? `<img class="npc-pt" src="${N.img}" alt="">` : ''}<div><div class="nm">${esc(N.name)}</div><div class="muted">${esc(NPC_KINDS[N.kind]?.n || '')}</div></div></div>
       <div class="look">${esc(N.line)}</div><div class="muted">They ${esc(N.quirk)}, and ${esc(N.want.replace(/^wants/, 'want'))}.</div>
       <div class="row"><button class="btn small" data-act="npcRoll">🎲 Another</button><button class="btn small primary" data-act="npcPlace">📍 Place as ally</button><button class="btn small danger" data-act="npcPlace" data-k="foe">📍 Place as foe</button></div></div>`;
@@ -122,11 +140,11 @@ function tokensTab(){
   for (const c of chars){
     const tok = state.tokens.find(t => t.charId === c.id), st = heroStats(c);
     h += `<div class="card"><div class="hd"><span class="dot" style="color:${c.color};background:${c.color}"></span><span class="nm">${esc(c.name)} <span class="muted">${esc(originLine(c))} ${esc(classLine({ ...c, lvl:st.L }))}</span></span>
-      <button class="btn small" data-act="dmSheet" data-id="${c.id}">Sheet</button>${tok ? `<button class="btn small" data-act="downtime" data-id="${tok.id}" title="Days off: recuperate, work, train, research, carouse">🌙</button>` : ''}${tok ? '' : `<button class="btn small" data-act="placeChar" data-id="${c.id}">Place</button>`}<button class="btn small danger" data-act="removeChar" data-id="${c.id}">✕</button></div>
+      <button class="btn small" data-act="dmSheet" data-id="${c.id}">Sheet</button><button class="btn small" data-act="printSheet" data-id="${c.id}" title="Print this sheet on one Letter page, with the portrait, for the real table">🖨</button>${c.spells?.length ? `<button class="btn small" data-act="printSpells" data-id="${c.id}" title="Print a card for each of this hero's spells, four to a page, with its sigil and their save DC">✨</button>` : ''}${tok ? `<button class="btn small" data-act="downtime" data-id="${tok.id}" title="Days off: recuperate, work, train, research, carouse">🌙</button>` : ''}${tok ? '' : `<button class="btn small" data-act="placeChar" data-id="${c.id}">Place</button>`}<button class="btn small danger" data-act="removeChar" data-id="${c.id}">✕</button></div>
       <div class="row"><label class="muted" style="flex:1">🎮 Player <input class="txt" style="width:auto" data-edit="charOwner" data-id="${c.id}" value="${esc(c.owner || '')}" placeholder="their sign-in name"></label>${c.key ? `<span title="Locked to the player's secret word">🔒</span><button class="btn small" data-act="unlockChar" data-id="${c.id}" title="They forgot their word? Clear it.">Unlock</button>` : ''}</div>
       <div class="stat">AC ${st.ac} · HP ${st.hp} · Speed ${st.spd} · PP ${st.passive}${st.dc ? ` · Spell DC ${st.dc}` : ''}${c.goBackFor ? ` · would go back for <i>${esc(c.goBackFor)}</i>` : ''}${c.homeSmell ? ` · home smells of <i>${esc(c.homeSmell)}</i>` : ''}</div>${packHTML(c)}</div>`;
   }
-  h += `<div class="row"><button class="btn small primary" data-act="dmNewChar">✚ Create a character</button><button class="btn small" data-act="workshop" title="Build weapons, armour, trinkets and wagons from parts; commission the smith">🔨 Workshop</button></div>`;
+  h += `<div class="row"><button class="btn small primary" data-act="dmNewChar">✚ Create a character</button>${chars.length ? `<button class="btn small" data-act="printSheet" title="Every sheet, one to a Letter page, to hand round the real table">🖨 Print every sheet</button><button class="btn small" data-act="printCrib" title="A crib card for each player: a turn in a fight and the rules they meet on the front, every condition with its seal on the back. Four to a sheet, printed on both sides">🖨 Crib cards</button><button class="btn small" data-act="printSpells" title="A card for every spell each hero knows, four to a page, with its sigil and their save DC">✨ Spell cards</button><button class="btn small" data-act="printItems" title="A card for every magic thing the heroes carry, painted and glowing its rarity, to keep with their sheets">🖨 Treasure cards</button>` : ''}<button class="btn small" data-act="workshop" title="Build weapons, armour, trinkets and wagons from parts; commission the smith">🔨 Workshop</button></div>`;
   const foes = state.tokens.filter(t => t.kind === 'monster' && t.floor === ui.floor);
   h += `<h3>Horrors on this floor (${foes.filter(t => !t.dead).length})</h3>`;
   if (!foes.length) h += `<div class="muted">Nothing — yet. Use the Bestiary tab to place creatures, or Populate in the Build tab.</div>`;
@@ -162,13 +180,12 @@ function bestiaryTab(){
       ${open ? `${(b.traits || []).map(t => `<div class="trait">${t}</div>`).join('')}
         ${(b.attacks || []).map(a => `<div class="trait"><b>${esc(a.n)}.</b> ${a.b >= 0 ? '+' : ''}${a.b} to hit, ${esc(a.d)} ${esc(a.t)}${a.on ? `; DC ${a.on.dc} ${a.on.save.toUpperCase()} or ${esc(a.on.cond)}` : ''}${a.latch ? '; latches on' : ''}.</div>`).join('')}
         ${(b.specials || []).map(s => `<div class="trait"><b>✦ ${esc(s.n)}.</b> <span class="muted">${esc(s.fx)}</span></div>`).join('')}
-        <h4>What it looks like</h4><div class="look">${esc(b.look)}</div>
+        <h4>What it looks like</h4><div class="cr-plate" data-act="revealCr" data-k="${b.id}" title="Reveal it on the TV">${creatureSVG(b, { w:480 })}</div>
+        <div class="look">${esc(b.look)}</div>
+        <div class="row"><button class="btn small primary" data-act="revealCr" data-k="${b.id}">👹 Reveal on the TV</button><span class="muted">its painted plate on the TV and a card on the players' phones (no challenge rating)</span></div>
         ${art(b.id, b.name)}
-        ${modelSlot('bid:' + b.id, b.name)}
-        <h4>Grok prompt</h4><textarea class="txt" readonly id="pr-${b.id}">${esc(b.prompt)}</textarea>
-        <div class="row"><button class="btn small" data-act="copy" data-k="pr-${b.id}">Copy prompt</button></div>` : ''}</div>`;
+        ${modelSlot('bid:' + b.id, b.name)}` : ''}</div>`;
   }
-  h += `<div class="row"><button class="btn small" data-act="copyAllPrompts">Copy every Grok prompt</button></div>`;
   return h;
 }
 
@@ -210,6 +227,9 @@ function dungeonTab(){
     ${bloomCard(f)}
     ${horrorCard()}
     ${refugeCard()}
+    <h4>🖨 Print it for the table</h4>
+    ${printShelfHTML()}
+    <div class="row"><button class="btn small" data-act="printMap" data-k="all" title="This whole floor, one inch to a square over Letter pages, with a sheet showing how they fit together (no secret doors or traps)">🖨 Battle map</button><button class="btn small" data-act="printMap" data-k="seen" title="Only the ground the party has seen on this floor">🖨 What they've seen</button><button class="btn small" data-act="printScreen" title="A DM's screen: conditions, Strahd's Gaze 1 to 10, DCs, cover and actions on your side; the castle and the Count's eye on theirs. Two landscape pages to glue back to back and fold in three">🖨 DM's screen</button><button class="btn small" data-act="printPrimer" title="A player's primer for Session 0: one sheet printed on both sides and folded in three. The castle on the cover, the Count's Gaze, the Bloom and salt, staying alive, and lines for their name and why they came">🖨 Player primer</button><button class="btn small" data-act="printSafety" title="Two X-cards to cut out for the middle of the table, and a lines and veils sheet with the valley's hard subjects listed, to go through together at Session 0">🖨 X-card and lines</button><button class="btn small" data-act="printTraps" title="A card for each kind of trap, four to a page: the tell and the trap sprung, painted, the DCs to spot and disarm it, the save and damage, and the words to read when it goes off">🖨 Trap cards</button></div>
     <h4>Rooms (${f.rooms.length})</h4>
     <div class="row"><button class="btn small" data-act="furnishFloor" title="Furniture for every room that has none, by its type and this floor's look">🪑 Furnish empty rooms</button><button class="btn small" data-act="describeFloor" title="A read-aloud line for every room that has none">📜 Describe rooms</button></div>`;
   for (const r of f.rooms) h += `<div class="card ${ui.selRoom === r.id ? 'sel' : ''}"><div class="hd"><span class="dot" style="color:${ROOM_TYPES[r.type]?.color};background:${ROOM_TYPES[r.type]?.color}"></span>
@@ -223,7 +243,7 @@ function dungeonTab(){
       <textarea class="txt" style="min-height:44px" placeholder="Read-aloud — what the party sees, hears and smells…" data-edit="room" data-id="${r.id}" data-f="read">${esc(r.read || '')}</textarea>
       <textarea class="txt" style="min-height:44px" placeholder="DM notes — what could happen here…" data-edit="room" data-id="${r.id}" data-f="notes">${esc(r.notes || '')}</textarea>
       <div class="row"><button class="btn small" data-act="readRoom" data-id="${r.id}">📜 Read aloud</button><button class="btn small" data-act="furnishRoom" data-id="${r.id}">🪑 Furnish</button><button class="btn small" data-act="clearRoom" data-id="${r.id}">✕ Clear furniture</button></div></div>`;
-  h += `<h4>Grok prompt for this floor</h4><textarea class="txt" readonly id="pr-floor">${esc((THEMES[f.theme] || THEMES[0]).prompt)}</textarea><div class="row"><button class="btn small" data-act="copy" data-k="pr-floor">Copy prompt</button></div>
+  h += `
     <h3>New map</h3>
     <div class="row"><label>Name</label><input class="txt" id="ndName" value="" placeholder="(the template's name)"></div>
     <div class="row"><label>Template</label><select class="txt" style="flex:1" id="ndTemplate">${TEMPLATES.map(t => opt(t.id, t.name, t.id === state.meta.template)).join('')}</select></div>
@@ -241,10 +261,10 @@ function buildTab(){
   const tool = BUILD_TOOLS.find(t => t[0] === ui.mode);
   let h = `<h3>Build this floor</h3>
     <div class="muted">${tool ? `<b style="color:var(--candle)">${tool[2]}:</b> ${esc(tool[3])}.` : 'Pick a tool from the dock (bottom left) or here. Every change can be undone (Ctrl+Z).'} While a tool is on, right-drag (or two fingers) moves the camera. Top view (2) is easiest.</div>
-    <div class="toolgrid">${BUILD_TOOLS.map(([k, i, l]) => `<button class="btn small ${ui.mode === k ? 'on' : ''}" data-act="mode:${k}">${i} ${l}</button>`).join('')}<button class="btn small" data-act="undo">↶ Undo${undoCount() ? ` (${undoCount()})` : ''}</button></div>`;
+    <div class="toolgrid">${BUILD_TOOLS.map(([k, , l]) => `<button class="btn small ${ui.mode === k ? 'on' : ''}" data-act="mode:${k}">${iconSVG(k, { size:14 })} ${l}</button>`).join('')}<button class="btn small" data-act="undo">${iconSVG('undo', { size:14 })} Undo${undoCount() ? ` (${undoCount()})` : ''}</button></div>`;
   h += holdingsHTML();   // 🏰 a place of the party's own (ui/holdings.js)
   if (ui.mode === 'door') h += `<h4>Door to place</h4><div>${Object.entries(DOOR_STATES).map(([k, v]) => `<span class="chip ${ui.doorState === k ? 'on' : ''}" data-act="doorKind" data-k="${k}">${v.label}</span>`).join('')}</div>`;
-  if (ui.mode === 'trap') h += `<h4>Trap to hide</h4><div>${Object.entries(TRAP_KINDS).map(([k, v]) => `<span class="chip ${ui.trapKind === k ? 'on' : ''}" data-act="trapKindSel" data-k="${k}">${v.icon} ${v.n}</span>`).join('')}</div><div class="look">${esc(TRAP_KINDS[ui.trapKind].f)}</div>`;
+  if (ui.mode === 'trap') h += `<h4>Trap to hide</h4><div>${Object.entries(TRAP_KINDS).map(([k, v]) => `<span class="chip ${ui.trapKind === k ? 'on' : ''}" data-act="trapKindSel" data-k="${k}">${v.icon} ${v.n}</span>`).join('')}</div><div class="look">${esc(TRAP_KINDS[ui.trapKind].f)}</div><div class="row"><button class="btn small" data-act="printTraps" title="A card for each kind of trap, four to a page: the tell and the trap sprung, painted, the DCs to spot and disarm it, the save and damage, and the words to read when it goes off">🖨 Trap cards</button></div>`;
   if (ui.mode === 'prop') h += `<h4>Prop to place</h4><div>${Object.entries(PROP_CATS).map(([k, l]) => `<span class="chip ${ui.propCat === k ? 'on' : ''}" data-act="propCat" data-k="${k}">${l}</span>`).join('')}</div>
     <div class="propgrid">${Object.entries(PROPS).filter(([, v]) => v.cat === ui.propCat).map(([k, v]) => `<span class="chip ${ui.propKind === k ? 'on' : ''}" data-act="propKind" data-k="${k}">${esc(v.n)}<small> ${v.w}×${v.h}</small></span>`).join('')}</div>
     <div class="muted">Minis climb onto low props (tables, crates, beds: difficult terrain), hop fences and go round tall ones (shelves, statues, pillars). Props never block sight. ${(f.props || []).length} on this floor.</div>`;
@@ -288,14 +308,14 @@ function buildTab(){
 function gazeTab(){
   const sh = shiftTable(), gr = whimTable(), D = dreadLevel();
   const gapsS = tableGaps(sh.rows, 100), gapsG = tableGaps(gr.rows, 12);
-  let h = `<h3>👁 Strahd's Gaze ${state.dread} · ${esc(D.n)}</h3><div class="look">${esc(D.text || '')}</div>
+  let h = `<div class="gaze-art">${gazeSVG(state.dread, { w:400 })}</div><h3>👁 Strahd's Gaze ${state.dread} · ${esc(D.n)}</h3><div class="look">${esc(D.text || '')}</div>
     <div class="trait">${dreadRulesLines(D).join(' · ') || '<span class="muted">No automatic effects at this level.</span>'}</div>
     <div class="muted">How closely the Count is watching. Raise it when they catch his eye; his creatures fight harder, the dead get up, the land moves and, from 8, his voice gets inside their heads.</div>
     <h3>🦇 The Whim Die</h3>
     <div class="row grasp"><button class="btn small" data-act="whimStep" data-k="-1">−</button>
       ${WHIM_STEPS.map(n => `<span class="die ${state.grasp.die === n ? 'on' : ''}">d${n}</span>`).join('')}
       <button class="btn small" data-act="whimStep" data-k="1">+</button></div>
-    <div class="row"><button class="btn primary" data-act="whimRoll">Roll the Whim Die</button><button class="btn small ${state.grasp.auto ? 'on' : ''}" data-act="whimAuto">${state.grasp.auto ? 'Auto: each round' : 'Auto: off'}</button></div>
+    <div class="row"><button class="btn primary" data-act="whimRoll">Roll the Whim Die</button><button class="btn small ${state.grasp.auto ? 'on' : ''}" data-act="whimAuto">${state.grasp.auto ? 'Auto: each round' : 'Auto: off'}</button><button class="btn small" data-act="printTables" title="The Whim Die and the d100 Shift table as they stand in this game, a page each with their paintings and what each row does in plain words, to roll with real dice">🖨 Tables on paper</button></div>
     ${state.grasp.last ? `<div class="muted">Last: d${state.grasp.last.die} = <b>${state.grasp.last.r}</b> — ${esc(state.grasp.last.name)}</div>` : ''}
     <div class="muted">How he toys with them. Grows when one of his creatures falls (once a round) and when you press + (they refused a gift, insulted him, were brave where he could see). Shrinks when they bow, accept his hospitality or rest somewhere holy. Roll it when the night is too quiet.</div>
     ${courtPanel()}
@@ -334,7 +354,7 @@ function courtPanel(){
     h += `<h4>${esc(RANKS[rank].n)}${list.length > 1 ? 's' : ''}</h4>`;
     for (const m of list){
       const K = KINDS[m.kind];
-      h += `<div class="card ${m.returning ? 'dim' : ''}"><div class="hd"><b>${esc(courtTitle(m))}</b>${m.returning ? ' <span class="muted">— in the mist, coming back</span>' : ''}${onMap.has(m.id) ? ' <span class="muted">— on the map</span>' : ''}</div>
+      h += `<div class="card ${m.returning ? 'dim' : ''}"><div class="hd"><span class="folk-badge">${courtBadgeSVG(courtFields(m))}</span> <b>${esc(courtTitle(m))}</b>${m.returning ? ' <span class="muted">— in the mist, coming back</span>' : ''}${onMap.has(m.id) ? ' <span class="muted">— on the map</span>' : ''}</div>
         <div class="muted">${esc(K.n)} · haunts ${esc(m.haunt)}${m.hunting ? ' · <b>hunting the party</b>' : ''}${m.grudge ? ` · hates <b>${esc(m.grudge.hero)}</b>` : ''}${m.deaths ? ` · died ${m.deaths}×` : ''}</div>
         <div class="row" style="flex-wrap:wrap;gap:4px">${m.strengths.map(k => chip(STRENGTHS[k]?.n || k)).join('')}${m.weaknesses.map(k => chip('Weak: ' + (WEAKNESSES[k]?.n || k), 'bad')).join('')}${m.scars.map(s => chip('Scar: ' + s.text, 'dim')).join('')}</div>
         ${m.history.length ? `<div class="muted" style="font-size:12px">${m.history.slice(-3).map(esc).join('<br>')}</div>` : ''}
@@ -342,7 +362,7 @@ function courtPanel(){
     }
   }
   const fallen = c.members.filter(m => !m.alive && !m.returning);
-  if (fallen.length) h += `<div class="muted">Gone for good: ${fallen.map(m => esc(courtTitle(m))).join(' · ')}</div>`;
+  if (fallen.length) h += `<div class="muted">Gone for good: ${fallen.map(m => `<span class="folk-badge small">${courtBadgeSVG(courtFields(m))}</span> ${esc(courtTitle(m))}`).join(' · ')}</div>`;
   if (c.news.length) h += `<h4>News of the court</h4><div class="log">${c.news.slice(-8).reverse().map(n => `<div>${n.rumour ? '🗣 ' : '🤫 '}${esc(n.text)}</div>`).join('')}</div>
     <div class="muted">🗣 the taverns are talking about it · 🤫 only you know</div>`;
   return h;
@@ -479,6 +499,11 @@ function nightTab(){
     : `<div class="muted">Once players are on their phones (Table tab), you can slip one of them a note: it buzzes their phone, only they see it.</div>`}
     <h4>📜 Previously on…</h4>
     <div class="row"><button class="btn small" data-act="ntRecap" title="The story so far, from the log: put it in the read-aloud box above to trim, then show it">📜 Fill the read-aloud with the story so far</button></div>`;
+  h += `<h4>🗺 Their map so far</h4><div class="row"><button class="btn small" data-act="ntChart" title="Only what the party has seen of this floor, inked on parchment">🗺 Show their map of this floor</button></div>
+    <div class="muted">The chart they would have kept by candle: the ground they saw, the stairs they found, the rest left blank.</div>
+    <h4>☕ A break</h4><div class="row"><button class="btn small" data-act="ntBreak" data-k="5" title="The TV shows the inn table and one tall candle that burns down over five minutes, with the time to be back: for the players at home too">☕ 5 minutes</button><button class="btn small" data-act="ntBreak" data-k="10">☕ 10 minutes</button><button class="btn small" data-act="ntBreak" data-k="15">☕ 15 minutes</button></div>
+    <h4>👥 The company</h4><div class="row"><button class="btn small" data-act="ntCompany" title="Every hero's face in a gilt frame on a dark castle wall, their names and callings on brass plates, candles between: for the start or the end of a night">👥 Show the company</button><button class="btn small" data-act="printCompany" title="The same gallery on a landscape page to stand by the table">🖨 Print it</button></div>
+    <h4>🌙 Tonight's moon</h4><div class="row"><button class="btn small" data-act="ntMoon" title="Tonight's moon large over the pines, its name and the night, and this moon's nights along the bottom with the skies they had">🌙 Show tonight's moon</button></div>`;
   h += `<h4>🖼 Handouts</h4><div class="row"><label class="btn small">⬆ Show a picture<input type="file" accept="image/*" data-edit="ntHandout" hidden></label></div>
     ${(ui.handouts || []).map((x, i) => `<div class="row"><span style="flex:1">${esc(x.title)}</span><button class="btn small" data-act="ntHand" data-k="${i}">Show again</button></div>`).join('')}
     <div class="muted">A letter, a map, a portrait: it fills the TV until you clear it. (Kept for this evening only.)</div>
@@ -492,6 +517,16 @@ function nightTab(){
   return h;
 }
 const newAtTable = () => net.host?.open && net.status === 'open' ? `<div class="row"><button class="btn small" data-act="newHeroAtTable">✚ Make a new character</button></div>` : '';
+// 🤚 lines and veils on a player's own phone: their marks stay on this phone and go to the DM with no name on them
+function myLinesVeils(){
+  const L = myLv(), b = (i, k, label) => `<button class="btn small ${(L.marks[i] || 'fine') === k ? 'on' : ''}" data-act="lvMark" data-k="${i}:${k}">${label}</button>`;
+  return `<details class="card"><summary><b>Lines and veils</b> <span class="muted">private: the DM sees what the table comes to, never who</span></summary>
+    <div class="muted">A line: not in this game at all. A veil: it happens off screen.</div>
+    ${VALLEY_SUBJECTS.map((s, i) => `<div class="trait">${esc(s)}<div class="row">${b(i, 'fine', 'Fine')}${b(i, 'veil', 'Veil')}${b(i, 'line', 'Line')}</div></div>`).join('')}
+    ${L.extras.map((e, i) => `<div class="trait">${esc(e.t)} <span class="chip">${e.m === 'line' ? 'Line' : 'Veil'}</span> <button class="btn small" data-act="lvDel" data-k="${i}">Remove</button></div>`).join('')}
+    ${L.extras.length < EXTRA_MAX ? `<div class="row"><input class="txt" id="lvText" maxlength="${EXTRA_LEN}" placeholder="Something else" style="flex:1"><button class="btn small" data-act="lvAdd" data-k="veil">Add as veil</button><button class="btn small" data-act="lvAdd" data-k="line">Add as line</button></div>` : ''}</details>`;
+}
+
 function heroTab(){
   const me = tokById(ui.myToken);
   let h = `<h3>Your hero</h3>`;
@@ -520,6 +555,8 @@ function heroTab(){
     h += picker + newAtTable();
     if (!ui.cardOnly) h += `<div class="muted">${state.combat.active ? (turn ? '<b style="color:var(--candle)">It is your turn.</b> Tap a glowing tile to move.' : 'Combat — wait for your turn to move.') : 'Exploring — tap your hero, then a glowing tile.'}<br>Tap a door next to you to open it. Long-press or use ◎ to ping a spot for everyone.</div>`;
   }
+  // 🤚 the X-card: tells the DM, and never who (engine/safety-tools.js)
+  if (net.join && net.status === 'open') h += `<div class="row"><button class="btn small" data-act="xcard" title="If anything in the game is too much, tap this. The DM is told the moment should be skipped or changed, and not who tapped it. No one asks why.">🤚 X-card</button><span class="muted">Too much? Tap it. Only the DM hears, and not who.</span></div>` + myLinesVeils();
   h += readerPanel() + gfxPanel() + `<h3>Log</h3><div class="log">${logList(25)}</div>`;
   return h;
 }
@@ -529,15 +566,17 @@ function storyTab(){
   const name = id => BEST[id]?.name || id;
   let h = `<h3>${esc(CAMPAIGN.name)}</h3><div class="muted"><i>${esc(CAMPAIGN.tagline)}</i> · ${esc(CAMPAIGN.levels)}</div>
     <div class="sessbar">${SESSIONS.map(x => `<span class="chip ${x.n === s.n ? 'on' : ''}" data-act="session" data-k="${x.n}" title="${esc(x.title)}">${x.n}</span>`).join('')}</div>
-    <div class="card sel"><div class="hd"><span class="nm">Session ${s.n} · ${esc(s.title)}</span></div>
+    <div class="card sel"><div class="poster-thumb" data-act="posterTv" data-k="${s.n}" title="Show this title card on the table screen">${sessionPoster(s, { w:640, h:360 })}</div><div class="hd"><span class="nm">Session ${s.n} · ${esc(s.title)}</span></div>
       <div class="stat">Level <b>${esc(s.level)}</b> · ${esc(s.length)} · start at Gaze <b>${s.gaze}</b> <button class="btn small" data-act="sessGaze" data-k="${s.n}">Set Gaze ${s.gaze}</button></div>
       ${placesForSession(s.n).length ? `<div class="trait"><b>Where.</b> ${placesForSession(s.n).map(p => `<span class="chip" data-act="valleyGo" data-k="${p.id}">🧭 ${esc(p.name)}</span>`).join('')} <span class="muted">— plan the road in the Valley tab</span></div>` : ''}
       <div class="trait"><b>Hook.</b> ${esc(s.hook)}</div>
+      <div class="row"><button class="btn small" data-act="ntTonight" data-k="${s.n}" title="To open the night: this session's title card across the TV, the day and moon in the valley, and the company's faces in gilt medallions along the bottom">📺 Tonight</button></div>
+      ${SESSIONS.some(x => x.n > s.n) ? `<div class="row"><button class="btn small" data-act="ntNext" data-k="${s.n}" title="For the end of the night: the next session's title card in a gilt frame on the TV, its hook as a teaser, and when you meet again">📺 Next time…</button><button class="btn small" data-act="printInvites" data-k="${s.n}" title="Postcards for the next session, one for each hero: its title card on the front; on the back its hook, when and where, a painted stamp and lines for an address. To hand round, or post to the players at home">🖨 Invitations</button></div>` : ''}
       <div class="trait">${esc(s.premise)}</div>
       <div class="trait"><b>From your book.</b> ${esc(s.book)}</div>
       <div class="trait fam-seep"><b>Flood Edition.</b> ${esc(s.flood)}</div>
       <div class="look">${esc(s.open)}</div>
-      <div class="row"><button class="btn small primary" data-act="readOpen" data-k="${s.n}">📜 Read the opening to the table</button></div></div>`;
+      <div class="row"><button class="btn small primary" data-act="readOpen" data-k="${s.n}">📜 Read the opening to the table</button><button class="btn small" data-act="posterTv" data-k="${s.n}" title="The painted title card, full screen on the TV">🎬 Title card on the TV</button></div></div>`;
   s.scenes.forEach((sc, k) => {
     h += `<div class="card"><div class="hd"><span class="nm">${esc(sc.t)}</span></div>
       ${sc.beats.map((b, i) => `<label class="beat"><input type="checkbox" data-edit="beat" data-k="${s.n}" data-id="${k}.${i}" ${done[`${k}.${i}`] ? 'checked' : ''}><span>${esc(b)}</span></label>`).join('')}
@@ -546,34 +585,116 @@ function storyTab(){
       ${sc.enc ? `<div class="row"><button class="btn small seep" data-act="sessEnc" data-k="${s.n}" data-id="${k}">⚔ Place: ${esc(sc.enc.label)}</button><span class="muted">${sc.enc.group.map(([b, n]) => `${n} ${esc(name(b))}`).join(', ')} · ${sc.enc.where === 'party' ? 'near the party' : sc.enc.where === 'nest' ? 'in a nest or lair' : 'in a room'}</span></div>` : ''}
     </div>`;
   });
+  if (handoutsFor(s.n).length) h += `<div class="card"><div class="hd"><span class="nm">📜 Handouts</span></div><div class="handout-row">${handoutsFor(s.n).map(o => `<div class="handout-pick"><div class="handout-thumb">${handoutSVG(o.id)}</div><div class="muted">${esc(o.note)}</div><button class="btn small" data-act="artHandout" data-k="${o.id}">📜 Send: ${esc(o.title)}</button></div>`).join('')}</div></div>`;
   h += `${s.npcs?.length ? `<div class="trait"><b>Faces.</b> ${s.npcs.map(id => esc(CAST.find(c => c.id === id)?.name || id)).join(' · ')}</div>` : ''}
     ${s.loot?.length ? `<div class="trait"><b>Loot.</b> ${s.loot.map(esc).join(' · ')}</div>` : ''}
     <div class="trait"><b>Clocks (suggested).</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'} ${Object.keys(s.tick || {}).length ? `<button class="btn small" data-act="sessTicks" data-k="${s.n}">Apply</button>` : ''}</div>
     <div class="trait"><b>End on.</b> ${esc(s.ending)} <button class="btn small" data-act="readEnd" data-k="${s.n}">📜 Read</button></div>
     <div class="trait"><b>Level.</b> ${esc(s.levelUp)}</div>
+    ${bondsDesk(C, s.n)}${beaconDesk(s.n)}${lakeDesk(s.n)}${yesterDesk(s.n)}${krezkDesk(s.n)}${wineryDesk(s.n)}${safetyDesk(C, s.n)}
     <textarea class="txt" placeholder="Session notes — what changed, who saw them, what the Count now knows…" data-edit="sessNotes" data-k="${s.n}">${esc(C.notes[s.n] || '')}</textarea>
-    <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button></div>
+    <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button><button class="btn small" data-act="printLedger" data-id="${s.n}" title="One page to fill in by hand while this session is played: who came, where the Gaze began and ended, the clocks to pencil in, faces met, places gone, and a line of last time for next week">🖨 Night's ledger</button></div>
+    ${handoutsFor(s.n).length ? `<div class="row"><button class="btn small" data-act="printHandouts" data-id="${s.n}" title="This session's handouts alone, one to a landscape page with nothing of yours on it, to pass across the table">🖨 Handouts for the players</button><button class="btn small" data-act="printHandouts" data-k="sofar" data-id="${s.n}" title="Every handout from Session 0 up to this one">🖨 Every handout so far</button></div>` : ''}
     <h3>The Dark Lord desk</h3>
     <div class="row"><label>Day</label><input class="txt" style="flex:1" value="${esc(C.day)}" data-edit="camp" data-f="day"></div>
     <div class="row"><label>Weather</label><input class="txt" style="flex:1" value="${esc(C.weather)}" data-edit="camp" data-f="weather" title="Write your own and it stands until the next day; or let the valley's weather run"></div>
     ${weatherDesk(C)}
     <h4>Clocks</h4>
-    ${CLOCKS.map(c => `<div class="clkrow"><span class="grow" title="${esc(c.full)}">${esc(c.label)}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="-1">−</button><span class="clock">${Array.from({ length:c.max }, (_, i) => `<i class="${i < (C.clocks[c.id] || 0) ? 'on' : ''}"></i>`).join('')}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="1">+</button></div>`).join('')}
+    ${CLOCKS.map(c => `<div class="clkrow"><span class="grow" title="${esc(c.full)}">${esc(c.label)}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="-1">−</button><span class="clock-art" title="${C.clocks[c.id] || 0} of ${c.max}">${clockSVG(c, C.clocks[c.id] || 0, { size:34 })}</span><span class="clk-n">${C.clocks[c.id] || 0}/${c.max}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="1">+</button></div>`).join('')}
+    <div class="row"><button class="btn small" data-act="printTrackers" title="The Count's Gaze as ten painted eyes to slide a coin along, and the seven clocks as pale dials to shade in pencil, on one page. What is ticked now comes out tinted">🖨 Gaze and clocks on paper</button></div>
     <div class="muted">Patience full: he arrives. Bloom fills a quarter: his Gaze +1. Riot full: the square burns. Salt runs out: the unburied dead rise Seeded.</div>
+    ${armsDesk(C)}
     <h4>Roll the night</h4>
-    <div class="row">${['omen', 'road', 'dinner', 'rumor', 'stain'].map(k => `<button class="btn small" data-act="night" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
-    ${C.lastNight ? `<div class="look">${esc(C.lastNight)}</div><div class="row"><button class="btn small" data-act="shareNight">Show the table</button></div>` : ''}
+    <div class="row">${['omen', 'road', 'dinner', 'rumor', 'stain'].map(k => `<button class="btn small" data-act="night" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}<button class="btn small" data-act="printSlips" title="Every rumour and omen the story has reached so far, each on a slip with its night painting, to cut apart and hand across the table">🖨 Whispers and omens</button></div>
+    ${C.lastNight ? `${nightKindOf(C.lastNight) ? `<div class="fortune-art">${nightSVG(nightKindOf(C.lastNight), { w:340, seed:hashText(C.lastNight) })}</div>` : ''}<div class="look">${esc(C.lastNight)}</div><div class="row"><button class="btn small" data-act="shareNight">Show the table</button></div>` : ''}
     <h4>Counsel</h4><div class="look">${esc(C.counsel || 'Draw a card.')}</div><div class="row"><button class="btn small" data-act="night" data-k="counsel">Draw another</button></div>
-    <h4>The fortune</h4><div class="muted">Write down what the cards said, so it is never lost.</div>
+    <h4>The fortune</h4><div class="fortune-art">${fortuneSpreadSVG(FORTUNE.filter(f => (C.fortune[f.id] || '').trim()).map(f => f.id), { w:340 })}</div><div class="muted">Write down what the cards said, so it is never lost. A card turns face up once it has words.</div>
+    <div class="row"><button class="btn small" data-act="showFortune">Show the table the spread</button><button class="btn small" data-act="printFortune" title="The five cards to cut, fold and glue for a reading with real cards, and slips with what each one said">🖨 Print the cards</button></div>
     ${FORTUNE.map(f => `<div class="row"><label style="width:120px">${esc(f.label)}</label><input class="txt" style="flex:1" value="${esc(C.fortune[f.id] || '')}" data-edit="fortune" data-k="${f.id}"></div>`).join('')}
     <h4>Places</h4><div class="placegrid">${PLACES.map(p => `<label>${esc(p.name)}<select class="txt" data-edit="place" data-k="${p.id}">${PLACE_STATES.map(st => opt(st, st, (C.places[p.id] || 'quiet') === st)).join('')}</select></label>`).join('')}</div>
     <h4>How the Bloom hunts</h4><div class="trait">${CAMPAIGN.seeded}</div><div class="trait">${CAMPAIGN.salt}</div>
     <div class="trait"><b>Tell before initiative.</b> Sweet rot. A cough that is not a cough. Flies that will not land. The Count's wolves will not enter the square.</div>
-    <h4>Faces</h4>
-    ${CAST.map(c => `<details class="card"><summary><b>${esc(c.name)}</b> <span class="muted">${esc(c.look)}</span></summary>
+    <h4>Faces</h4><div class="row"><button class="btn small" data-act="printFaces" title="Every face on a card for behind the screen: what they want, fear and answer to, how they talk, and what happens if they die">🖨 DM face cards</button></div>
+    ${CAST.map(c => `<details class="card"><summary><span class="face-thumb">${portraitSVG(c.id, { w:68, plate:false })}</span><b>${esc(c.name)}</b> <span class="muted">${esc(c.look)}</span></summary>
+      <div class="face-big">${portraitSVG(c.id, { w:240 })}</div>
+      <div class="row"><button class="btn small primary" data-act="faceIntro" data-k="${c.id}" title="Their painted portrait on the TV, and a card on the players' phones">🎭 Introduce</button><button class="btn small" data-act="printFace" data-k="${c.id}" title="Their card for the players to keep: portrait, name and lines for what they learn">🖨 Player card</button></div>
       <div class="trait"><b>Want</b> ${esc(c.want)}</div><div class="trait"><b>Fear</b> ${esc(c.fear)}</div><div class="trait"><b>Lever</b> ${esc(c.lever)}</div><div class="muted">${esc(c.line)} — ${esc(c.die)}</div></details>`).join('')}
     <h4>Pillars</h4>${CAMPAIGN.pillars.map(p => `<div class="trait">• ${esc(p)}</div>`).join('')}`;
   return h;
+}
+
+// Session 0's bonds, written down round the table and kept for the payoffs (session 11 serves each smell of home)
+// 🤚 the table's lines and veils as the phones marked them: what it comes to, never who (engine/safety-tools.js)
+function safetyDesk(C, n){
+  const T = safetyTally(C.safety);
+  if (n !== 0 && !T.phones) return '';
+  const tag = r => r.call === 'line' ? `<span class="chip" style="color:#f0a0a0">Line${r.line > 1 ? ` ×${r.line}` : ''}</span>` : `<span class="chip">Veil${r.veil > 1 ? ` ×${r.veil}` : ''}</span>`;
+  const marked = [...T.rows.filter(r => r.call), ...T.extras.map(e => ({ ...e, line:1, veil:1 }))];
+  return `<details class="card" ${n === 0 ? 'open' : ''}><summary><b>🤚 Lines and veils</b> <span class="muted">${T.phones ? `from ${T.phones} phone${T.phones > 1 ? 's' : ''}, no names` : 'players mark them on their phones'}</span></summary>
+    ${marked.length ? marked.map(r => `<div class="trait">${tag(r)} ${esc(r.label)}</div>`).join('') : `<div class="muted">${T.phones ? 'Everything is marked fine so far.' : 'Nothing marked yet. Each player has a private list under their hero; it reaches you with no name on it.'}</div>`}
+    <div class="row"><button class="btn small" data-act="ntSafety" title="The lines struck through and the veils behind a drape, on the TV. No names, no counts">📺 Show the table</button><button class="btn small" data-act="printSafety" data-k="agreed" title="The X-cards and the sheet with the table's marks already ticked">🖨 As agreed</button></div></details>`;
+}
+
+// Session 16's beacon, for the TV: the three paintings of the night the dead order's fire is lit (engine/beacon-art.js)
+function beaconDesk(n){
+  if (n !== 16) return '';
+  return `<div class="card"><div class="hd"><span class="nm">🔥 The beacon</span></div><div class="muted">On the TV when the moment comes: the cage dark on its ridge, the fire that burns wet, and the whole valley seeing it from the lake.</div>
+    <div class="row"><button class="btn small" data-act="ntBeacon" data-k="dark" title="The burned hall on its ridge in falling snow, the iron cage at the top of the tower empty and black">📺 The beacon is dark</button><button class="btn small" data-act="ntBeacon" data-k="lit" title="The cage blazing white-gold and blue, the snow turning to sparks in the light, a beam thrown out over the valley. Logged">📺 The beacon burns</button><button class="btn small" data-act="ntBeacon" data-k="afar" title="From the lake shore: the beacon a star on the far ridge, its light laid across the water, the castle far off (its eye open from Gaze 6)">📺 Seen across the valley</button></div></div>`;
+}
+
+// Sessions 18 and 19's lake, for the TV: the night the water turns over (engine/lake-art.js)
+function lakeDesk(n){
+  if (n !== 18 && n !== 19) return '';
+  return `<div class="card"><div class="hd"><span class="nm">🌊 The lake</span></div><div class="muted">Lake Zarovich on the TV: so still it holds the sky, then something breathing in far out, then the water turning over.</div>
+    <div class="row"><button class="btn small" data-act="ntLake" data-k="still" title="The lake holding the whole sky: stars, the castle on its pillar, Vallaki's lights, all again upside down in the water">📺 The lake holds the sky</button><button class="btn small" data-act="ntLake" data-k="breath" title="Far out, the reflected stars go out in a ring and come back crooked, as if something very large has breathed in">📺 Something breathes in</button><button class="btn small" data-act="ntLake" data-k="turns" title="A great slow spiral opening in the middle of the lake, mist off its lip, a cold green light from very far down. Logged">📺 The water turns over</button></div></div>`;
+}
+
+// Session 17's hill, for the TV (engine/yester-art.js)
+function yesterDesk(n){
+  if (n !== 17) return '';
+  return `<div class="card"><div class="hd"><span class="nm">🌳 Yester Hill</span></div><div class="muted">The hill on the TV: green to the knee round a tree that breathes, its heart opened, and the hill gone grey.</div>
+    <div class="row"><button class="btn small" data-act="ntYester" data-k="bloom" title="The bare hill gone green, flowers opening and closing, the Bloom grafted into the tree in swollen pink flowers, the singers round it hand in hand">📺 The hill is green</button><button class="btn small" data-act="ntYester" data-k="heart" title="The graft cut back and the bark opened on the tree's own green heart, glowing">📺 The heart is still green</button><button class="btn small" data-act="ntYester" data-k="grey" title="The heart taken: the hill grey again, the flowers shut, the singers on their knees. Logged">📺 The hill goes grey</button></div></div>`;
+}
+
+// Session 12's vineyard, for the TV (engine/winery-art.js)
+function wineryDesk(n){
+  if (n !== 12) return '';
+  return `<div class="card"><div class="hd"><span class="nm">🍇 The Wizard of Wines</span></div><div class="muted">The vineyard on the TV: the rows in the rain, the vats where the Bloom has come up, and the morning the vintage is saved.</div>
+    <div class="row"><button class="btn small" data-act="ntWinery" data-k="vines" title="Rows of dark vines down the slope in the rain, the press house at the top with every shutter barred">📺 The vines</button><button class="btn small" data-act="ntWinery" data-k="cellar" title="The vats by lantern light, pink growth on the staves, rings on the must as if it were singing">📺 The vats</button><button class="btn small" data-act="ntWinery" data-k="saved" title="The morning after: casks roped onto a wagon for Krezk, smoke from the chimney">📺 The vintage saved</button></div></div>`;
+}
+
+// Session 13's village, for the TV (engine/krezk-art.js)
+function krezkDesk(n){
+  if (n !== 13) return '';
+  return `<div class="card"><div class="hd"><span class="nm">⛪ Krezk</span></div><div class="muted">The walled village on the TV: the gate that opens for wine, the pool by the chapel, the abbey on its crag.</div>
+    <div class="row"><button class="btn small" data-act="ntKrezk" data-k="gate" title="The old wall shut in daylight, a face over the top looking at the bottles, the gate opened exactly wide enough for one">📺 The gate</button><button class="btn small" data-act="ntKrezk" data-k="pool" title="The pool by the chapel, perfectly clear, the chapel held in it and a pale light on the bottom">📺 The pool</button><button class="btn small" data-act="ntKrezk" data-k="abbey" title="The abbey on its crag above the village at dusk, one window lit, the long stair up the rock">📺 The abbey above</button></div></div>`;
+}
+
+function bondsDesk(C, n){
+  const pcs = state.tokens.filter(t => t.kind === 'pc').map(t => t.name), B = C.bonds || {};
+  const rows = bondRows(pcs, B), wrote = rows.some(r => BOND_FIELDS.some(f => r[f.id]));
+  if (n === 11){
+    const courses = dinnerCourses(pcs, B);
+    return `<div class="card"><div class="hd"><span class="nm">🍷 Under the silver covers</span></div>${courses.length
+      ? courses.map(c => `<div class="trait"><b>${esc(c.name)}.</b> ${esc(c.home)}</div>`).join('')
+      : '<div class="muted">No smells of home written down. Ask each player now, quietly, before the first cover comes up.</div>'}
+      <div class="row"><button class="btn small" data-act="ntDinner" title="The long table in the great hall on the TV: a silver cover at every hero's place, Ireena among them, the empty chair at the head. Every cover down">📺 Set the table</button>${pcs.filter(p => !(ui.dinnerLifted || []).includes(p)).map(p => `<button class="btn small" data-act="ntDinner" data-k="${esc(p)}" title="Lift ${esc(p)}'s cover on the TV: steam rises, and what was under it reads across the bottom">📺 Lift ${esc(p)}'s cover</button>`).join('')}</div>
+      <div class="row"><button class="btn small" data-act="printDinner" title="Place cards to fold into tents for each hero, Ireena and the empty chair, and a silver cover for each hero's plate with their smell of home on the back">🖨 Place cards and covers</button></div></div>`;
+  }
+  if (n !== 0 && !wrote) return '';
+  if (!rows.length) return `<div class="muted">🤝 Bonds: put the heroes on the table and their rows appear here to fill in.</div>`;
+  return `<details class="card" ${n === 0 ? 'open' : ''}><summary><b>🤝 Bonds from Session 0</b> <span class="muted">kept for later sessions</span></summary>
+    <div class="row"><button class="btn small" data-act="printBonds" title="A card for each player to fill in by hand at Session 0: the six questions with room to write, four to a page">🖨 Blank bond cards</button>${wrote ? '<button class="btn small" data-act="printBonds" data-k="filled" title="Each hero\'s bonds as written down here, a card each">🖨 Bonds as written</button>' : ''}</div>
+    ${rows.map(r => `<div class="trait"><b>${esc(r.name)}</b>${BOND_FIELDS.map(f => `<div class="row"><label style="width:120px" title="${esc(f.hint)}">${esc(f.label)}</label><input class="txt" style="flex:1" placeholder="${esc(f.hint)}" value="${esc(r[f.id])}" data-edit="bond" data-k="${esc(r.name)}" data-f="${f.id}"></div>`).join('')}</div>`).join('')}</details>`;
+}
+
+// Arc II (sessions 11–19): the arms against the Undertow, ticked off as the party wins them
+function armsDesk(C){
+  if (!CAMPAIGN.arms?.length) return '';
+  const held = C.arms || {}, r = armsReport(CAMPAIGN.arms, held);
+  if (C.session < 11 && !r.have.length) return '';
+  return `<h4>Against the Undertow</h4><div class="arms-shelf">${armsShelfSVG(CAMPAIGN.arms, held, { w:340 })}</div><div class="muted">${esc(r.line)}</div><div class="row"><button class="btn small" data-act="printItems" data-k="relics" title="All six arms as cards on velvet, four to a page, to hand across the real table when the party wins one">🖨 Relic cards</button></div>
+    ${CAMPAIGN.arms.map(a => `<label class="beat"><input type="checkbox" data-edit="arm" data-k="${a.id}" ${held[a.id] ? 'checked' : ''}><span><b>${esc(a.name)}</b> <span class="chip" data-act="session" data-k="${a.where}" title="Open session ${a.where}">${a.where}</span> ${esc(a.does)}</span></label>`).join('')}`;
 }
 
 export function renderPanel(){
@@ -583,7 +704,7 @@ export function renderPanel(){
   const tabs = { story:storyTab, valley:valleyTab, tokens:tokensTab, bestiary:bestiaryTab, dungeon:dungeonTab, build:buildTab, gaze:gazeTab, table:tableTab, night:nightTab, hero:heroTab,
     map:playerMapTab,
     log:() => `<h3>What has happened</h3><div class="log" style="max-height:none">${logList()}</div>` };
-  body.innerHTML = (tabs[ui.tab] || tokensTab)();
+  body.innerHTML = inkLead((tabs[ui.tab] || tokensTab)());   // the leading emoji on its buttons and headings, inked
   body.scrollTop = scroll;
 }
 export { CONDITIONS, BEST };
@@ -601,8 +722,10 @@ function setPieceRow(r){
 // The Dark Lord desk: what the valley's weather means at the table, and the next three days (game/weather.js).
 function weatherDesk(C){
   if (C.weatherHand || !C.wx) return `<div class="row"><span class="muted grow">${C.weatherHand ? 'Your own weather: it stands until the next day.' : 'The valley\'s weather runs with its clock.'}</span><button class="btn small" data-act="valleyWeather" title="The valley's own weather for this day and hour">🌦 The valley's weather</button></div>`;
-  const next = outlook(3).map(w => `${esc(w.label)}`).join(' · ');
-  return `<div class="muted">🌦 ${esc(C.wx.desc)}</div>${next ? `<div class="muted">Next three days: ${next}</div>` : ''}`;
+  const days = outlook(3), V = C.valley || {};
+  const now = skySVG({ ...C.wx, hour:V.hour ?? 12, gaze:state.dread, moon:V.day ? moonPhase(V.day) : null }, { w:320 });   // the sky now, painted, and the next three days as tiles
+  const next = days.map(w => `<span class="wx-tile">${skySVG({ ...w, gaze:state.dread }, { w:96 })}<span>${esc(w.label)}</span></span>`).join('');
+  return `<div class="wx-now">${now}</div><div class="muted">🌦 ${esc(C.wx.desc)}</div>${V.day ? `<div class="muted">🌙 ${esc(moonLine(V.day))}${V.day % 28 === 15 ? '. The full moon is up tonight.' : ''}</div>` : ''}${next ? `<div class="muted">Next three days:</div><div class="wx-tiles">${next}</div>` : ''}`;
 }
 
 // Build tab → Selected room: a puzzle (game/puzzles.js) for the heroes standing in it to work from their phones.

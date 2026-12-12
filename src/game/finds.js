@@ -76,7 +76,7 @@ const TITLE = { gravestone:'A gravestone', shrine:'A wayside shrine', altar:'An 
 // before it came keeps a keepsake's name and a page's id)
 export function useFind(fd){
   if (!fd) return false;
-  if (fd.kind === 'read'){ showCard({ kind:'', title:TITLE[onOf(fd)] || 'Carved here', flair:fd.text }, false); return true; }
+  if (fd.kind === 'read'){ showCard({ kind:'', title:TITLE[onOf(fd)] || 'Carved here', flair:fd.text, read:onOf(fd) }, false); return true; }
   const o = outcome(fd), got = [];
   fd.done = true;
   if (o.gp){ gainLoot({ gp:o.gp }); got.push(`${o.gp} gp`); }
@@ -86,7 +86,7 @@ export function useFind(fd){
   const page = typeof o.page === 'string' ? pageById(o.page) : o.page?.id ? (pageById(o.page.id) || o.page) : null;
   if (page){ const w = W(); w.pages ||= []; if (!w.pages.includes(page.id)){ w.pages.push(page.id); got.push(`a page for your journal: “${page.title}”`); } }
   const say = `${fd.kind === 'search' ? '🔍' : '✨'} ${o.say}${got.length ? ` You take ${got.join(', ')}.` : ''}`;
-  if (page) showCard({ kind:'', title:page.title, flair:page.text, lines:[say] }, false); else toast(say);
+  if (page) showCard({ kind:'', title:page.title, flair:page.text, lines:[say], read:'page' }, false); else toast(say);
   changed();
   return true;
 }

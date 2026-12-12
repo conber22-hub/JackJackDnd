@@ -7,6 +7,8 @@ import { rotLines } from '../game/rot.js';
 import { featuresAt } from '../engine/callings.js';
 import { classLine, originLine } from '../game/calling.js';
 import { esc } from '../util/core.js';
+import { tokenFaceSVG } from '../engine/token-face.js';
+import { condSeal } from '../engine/cond-seals.js';
 import { ABILITIES } from '../data/srd.js';
 import { heroStats, SP } from '../engine/hero.js';
 import { migrateSheet, itemInfo } from '../engine/inventory.js';
@@ -60,6 +62,7 @@ function ensureStyle(){
 .pk-note{padding:10px 4px;color:var(--dim);font-style:italic;font-size:13px;line-height:1.5}
 .pk-hero{display:flex;gap:10px;align-items:center;padding:8px 2px 4px}
 .pk-face{flex:0 0 auto;width:52px;height:52px;border-radius:8px;border:1px solid var(--gold-line);object-fit:cover;background:#1a1512}
+.pk-face.art{overflow:hidden;padding:0}.pk-face.art svg{width:100%;height:100%;display:block}
 .pk-face.init{display:flex;align-items:center;justify-content:center;font-family:var(--regal);font-size:28px;color:#0b0d0a}
 .pk-name{font-family:var(--regal);font-size:17px;line-height:1.15;overflow-wrap:anywhere}
 .pk-sub{color:var(--dim);font-size:12px;margin-top:2px}
@@ -71,7 +74,7 @@ function ensureStyle(){
 .pk-hpbar i{display:block;height:100%;background:var(--seep)}
 .pk-hpbar i.low{background:var(--blood)}
 .pk-chips{display:flex;flex-wrap:wrap;gap:5px;padding:4px 2px}
-.pk-chip{border:1px solid rgba(194,58,70,.6);color:#f0b0b0;border-radius:20px;padding:2px 8px;font-size:11.5px}
+.pk-chip{display:inline-flex;align-items:center;gap:3px;border:1px solid rgba(194,58,70,.6);color:#f0b0b0;border-radius:20px;padding:2px 8px;font-size:11.5px}
 .pk-pips{letter-spacing:1px}.pk-pips i{font-style:normal}.pk-pips .f{color:var(--gold)}.pk-pips .e{color:var(--faint)}
 .pk-text{white-space:pre-wrap;line-height:1.55;font-size:13px;margin:8px 0}
 .pk-meta{color:var(--dim);font-size:12px;margin:6px 0 0}
@@ -130,13 +133,13 @@ function buildPage(idx){
     const colour = t.color || sh?.color || '#8a7a5a';
     const face = sh?.portrait
       ? `<img class="pk-face" src="${esc(sh.portrait)}" alt="">`
-      : `<div class="pk-face init" style="background:${esc(colour)}">${esc(initial)}</div>`;
+      : `<div class="pk-face art" style="background:${esc(colour)}">${tokenFaceSVG(t, sh) || esc(initial)}</div>`;   // 🎨 their painted cameo, not a letter
     const line = [sh ? originLine(sh) : '', t.callName ? classLine(t) : t.cls || (sh ? classLine(sh) : '')].filter(Boolean).join(' · ');
     html += `<div class="pk-hero">${face}<div><div class="pk-name">${esc(name)}</div><div class="pk-sub">${esc(line)}</div></div></div>`;
     const hp = Math.max(0, t.hp ?? 0), max = Math.max(1, t.maxHp ?? 1);
     html += `<div class="pk-vitals"><div class="pk-vit"><b>${t.ac ?? '—'}</b><span>Armour</span></div><div class="pk-vit"><b>${hp} / ${max}</b><span>Hit points</span></div><div class="pk-vit"><b>${t.speed ?? '—'} ft.</b><span>Speed</span></div></div>`;
     html += `<div class="pk-hpbar"><i class="${hp / max <= .25 ? 'low' : ''}" style="width:${Math.max(0, Math.min(100, hp / max * 100))}%"></i></div>`;
-    if (t.conds?.length) html += `<div class="pk-chips">${t.conds.map(c => `<span class="pk-chip">${esc(c.n)}</span>`).join('')}</div>`;
+    if (t.conds?.length) html += `<div class="pk-chips">${t.conds.map(c => `<span class="pk-chip">${condSeal(c.n, { size:16 })}${esc(c.n)}</span>`).join('')}</div>`;
     html += head('Abilities');
     for (const a of ABILITIES){
       const sc = scoreOf(a), m = modOf(a);

@@ -5,6 +5,7 @@
    calls trophyBanner wherever the tracker reports an unlock. */
 import { esc } from '../util/core.js';
 import { sfx } from '../audio/sound.js';
+import { medalSVG } from '../engine/medal-art.js';
 
 const TIER_RIM = { bronze:'rgba(205,127,50,.8)', silver:'rgba(192,192,192,.85)', gold:'rgba(228,184,102,.95)' };
 const TIER_LABEL = { bronze:'Bronze', silver:'Silver', gold:'Gold' };
@@ -43,7 +44,7 @@ function ensureStyle(){
 .tr-row.got-silver{border-color:rgba(192,192,192,.85)}
 .tr-row.got-gold{border-color:var(--gold);box-shadow:0 0 10px rgba(228,184,102,.25)}
 .tr-row.dim{opacity:.55}
-.tr-ic{flex:0 0 auto;font-size:20px;width:28px;text-align:center}
+.tr-ic{flex:0 0 auto;font-size:20px;width:34px;text-align:center;line-height:0}.tr-ic svg,.tb-ic svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .tr-nm{font-family:var(--regal);font-size:14.5px}
 .tr-tx{color:var(--dim);font-size:12px;line-height:1.45;margin-top:1px}
 .tr-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
@@ -87,7 +88,7 @@ function showNext(){
     document.body.appendChild(bannerEl);
   }
   bannerEl.className = `t-${t.tier || 'bronze'}`;
-  bannerEl.innerHTML = `<span class="tb-ic">${esc(t.icon || '🏆')}</span><span><div class="tb-nm">${esc(t.name || 'Achievement')}</div><div class="tb-tx">${esc(t.text || '')}</div></span>`;
+  bannerEl.innerHTML = `<span class="tb-ic">${t.group || t.tier ? medalSVG(t, { got:true, size:46 }) : esc(t.icon || '🏆')}</span><span><div class="tb-nm">${esc(t.name || 'Achievement')}</div><div class="tb-tx">${esc(t.text || '')}</div></span>`;
   placeBanner();
   // a short timer, not a double requestAnimationFrame: on a slow device a frame can take seconds, and the
   // three-second hold would expire before the slide-in ever ran. The hold starts once the banner is in, so
@@ -102,9 +103,9 @@ function showNext(){
     }, 3000);
   }, 50);
 }
-export function trophyBanner({ name, text, icon, tier } = {}){
+export function trophyBanner({ id, name, text, icon, tier, group } = {}){
   if (!name) return false;
-  queue.push({ name, text, icon, tier });
+  queue.push({ id, name, text, icon, tier, group });
   showNext();
   return true;
 }
@@ -132,7 +133,7 @@ function render(){
     const name = hidden ? '???' : a.name, text = hidden ? (a.hint || 'Something in the valley, waiting.') : a.text;
     const rim = a.got ? ` got-${a.tier || 'bronze'}` : ' dim';
     const bar = a.got ? '' : `<div class="tr-bar"><i style="width:${Math.max(0, Math.min(100, a.pct ?? 0))}%"></i></div><div class="tr-pct">${a.n ?? 0} / ${a.goal ?? 1} · ${TIER_LABEL[a.tier] || ''}</div>`;
-    return `<button class="tr-row${rim}" data-i="${i}"><span class="tr-ic">${esc(hidden ? '?' : (a.icon || '🏆'))}</span>
+    return `<button class="tr-row${rim}" data-i="${i}"><span class="tr-ic">${medalSVG(a, { got:!!a.got, size:40 })}</span>
       <span style="flex:1;min-width:0"><span class="tr-nm">${esc(name)}</span><div class="tr-tx">${esc(text)}</div>${bar}</span></button>`;
   }).join('')}`).join('');
   paintHi();

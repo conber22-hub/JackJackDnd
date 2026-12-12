@@ -12,6 +12,8 @@ import { migrateSheet } from '../engine/inventory.js';
 import { heroStats } from '../engine/hero.js';
 import { mulberry32, hashSeed } from '../util/core.js';
 import { toast, showCard } from '../ui/hud.js';
+import { itemFind } from '../engine/find-art.js';
+import { wagonPic } from '../engine/wagon-art.js';
 import { changed } from './session.js';
 import { applyCharacter } from './heroes.js';
 import { sendSheetToOwner } from '../net/table.js';
@@ -181,7 +183,8 @@ function completeJob(rec){
   }
   const where = item.kind === 'wagon' ? 'It joins the party\'s wagons (🔨 Workshop → Wagons).' : `It's in ${rec.forName}'s pack.`;
   log(`🔨 ${rec.n} is finished. ${where}`);
-  showCard({ kind:'', cat:'world', title:`🔨 ${rec.n} is finished`, lines:[`${rec.crafter.name} made it for ${rec.forName}.`, statLine(item), where] });
+  showCard({ kind:'', cat:'world', title:`🔨 ${rec.n} is finished`, lines:[`${rec.crafter.name} made it for ${rec.forName}.`, statLine(item), where],
+    ...(item.kind === 'wagon' ? { wagon:wagonPic(item) } : { find:[itemFind(item)] }) });
 }
 
 /* What a built thing does, in a line (the stats card and the finished card). */

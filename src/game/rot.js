@@ -12,6 +12,7 @@ import { state, ui, tokById, log } from '../engine/state.js';
 import { esc } from '../util/core.js';
 import { rotStage, rotSigns, chorusWhisper, cureRot, taken } from '../engine/rot.js';
 import { showCard } from '../ui/hud.js';
+import { seepSeed } from '../engine/seep-art.js';
 import { showWhisper, showRotStage } from '../ui/chorus.js';
 import { sendToSeat } from '../net/table.js';
 import { heal } from './combat.js';
@@ -63,7 +64,7 @@ export function takeChorus(id){
   if (o.kind === 'heal') heal(t, o.amount || 1);
   else if (o.kind === 'reroll') t.chorusReroll = { on:o.on || 'd20', until:o.expires || 'next long rest' };
   const what = o.kind === 'heal' ? `+${o.amount} HP` : o.kind === 'reroll' ? 'a reroll of one d20 test, before the next long rest' : 'the name of what hunts them (the DM tells it)';
-  showCard({ kind:'seep', title:`${t.name} takes what the Chorus gives`, lines:[esc(what), `<span class="fam-seep">The rot spreads (${marksOf(t)} marks).</span>`] }, false);
+  showCard({ kind:'seep', seep:{ k:'seeded', s:seepSeed(t.id) }, title:`${t.name} takes what the Chorus gives`, lines:[esc(what), `<span class="fam-seep">The rot spreads (${marksOf(t)} marks).</span>`] }, false);
   log(`☣ ${t.name} takes the Chorus's offer: ${what}.`);
   rotWatch(t, was);
   return true;
