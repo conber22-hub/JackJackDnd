@@ -23,6 +23,7 @@ import { gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeals } from '../engine/cond-seals.js';
 import { skySVG } from '../engine/sky-art.js';
 import { narrFrameSVG } from '../engine/narr-art.js';
+import { noteSVG } from '../engine/note-art.js';
 import { BEST } from '../data/bestiary.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -175,7 +176,7 @@ export function screenMsg(m){
     case 'askClear': $('#scAsk').classList.add('hidden'); return true;
     case 'notePassed': {   // a note changes hands: the table sees that, not what it says
       const el = $('#scAsk'); el.classList.remove('hidden');
-      el.innerHTML = m.strahd ? `<b style="color:#e46a6a">👁 Someone hears a voice</b><div><span>${esc(m.name)} looks up, very still.</span></div>` : `<b>✉ A note passes to ${esc(m.name)}</b><div><span>for their eyes only</span></div>`;
+      el.innerHTML = `<span class="ask-emblem small">${noteSVG({ strahd:!!m.strahd }, { w:72 })}</span>` + (m.strahd ? `<b style="color:#e46a6a">👁 Someone hears a voice</b><div><span>${esc(m.name)} looks up, very still.</span></div>` : `<b>✉ A note passes to ${esc(m.name)}</b><div><span>for their eyes only</span></div>`);
       clearTimeout(S.noteT); S.noteT = setTimeout(() => el.classList.add('hidden'), 6000);
       return true;
     }
@@ -183,7 +184,7 @@ export function screenMsg(m){
       $('#scAsk').classList.add('hidden');
       const rows = m.rows.map((r, i) => { const t = tokById(r.id) || { name:r.name };
         return `<div class="sc-roll ${r.ok === true ? 'ok' : r.ok === false ? 'no' : ''} ${r.d20 === 20 ? 'n20' : r.d20 === 1 ? 'n1' : ''}" style="animation-delay:${.35 + i * .45}s">${face(t, true)}<b>${r.total}</b><span>🎲 ${r.d20} ${r.bonus >= 0 ? '+' : '−'} ${Math.abs(r.bonus)}</span><i>${esc(r.name)}${r.ok === true ? ' ✓' : r.ok === false ? ' ✗' : ''}</i></div>`; }).join('');
-      show(`<div class="sc-reveal">${m.check ? `<div class="ask-emblem big">${checkEmblemSVG(m.check, { w:170, ok:m.group ?? (m.rows.length === 1 ? m.rows[0].ok : null) })}</div>` : ''}<h2>${esc(m.label)}${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}</h2><div class="sc-rolls">${rows}</div>${m.group == null ? '' : `<h3 style="animation-delay:${.6 + m.rows.length * .45}s">${m.group ? 'They make it — together.' : 'Not enough of them.'}</h3>`}</div>`);
+      show(`<div class="sc-frame">${narrFrameSVG({ gaze:state?.dread || 1, seed:m.rows.length })}</div><div class="sc-reveal">${m.check ? `<div class="ask-emblem big">${checkEmblemSVG(m.check, { w:170, ok:m.group ?? (m.rows.length === 1 ? m.rows[0].ok : null) })}</div>` : ''}<h2>${esc(m.label)}${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}</h2><div class="sc-rolls">${rows}</div>${m.group == null ? '' : `<h3 style="animation-delay:${.6 + m.rows.length * .45}s">${m.group ? 'They make it — together.' : 'Not enough of them.'}</h3>`}</div>`);
       clearTimeout(S.revealT); S.revealT = setTimeout(() => over.classList.add('hidden'), 14000);
       return true;
     }

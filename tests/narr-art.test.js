@@ -10,6 +10,6 @@ test('the narration frame is painted, and the Count\'s Gaze turns its gilt red',
 });
 test('the TV puts it behind narration and handouts', () => {
   const src = readFileSync(new URL('../src/ui/screen.js', import.meta.url), 'utf8');
-  assert.equal((src.match(/<div class="sc-frame">\$\{narrFrameSVG\(/g) || []).length, 2);
+  assert.ok((src.match(/<div class="sc-frame">\$\{narrFrameSVG\(/g) || []).length >= 2);
   assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /\.sc-frame\{position:absolute;inset:0/);
 });
