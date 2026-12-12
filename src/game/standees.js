@@ -9,12 +9,13 @@ import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
 import { dmScreenPage, SCREEN_CSS } from '../engine/dm-screen-print.js';
 import { creatureCardsPage, creatureCardList, CARD_CSS } from '../engine/creature-cards.js';
 import { BEST } from '../data/bestiary.js';
+import { fortunePrintPage, FORTUNE_PRINT_CSS } from '../engine/fortune-print.js';
 import { valleyPrintPage, VALLEY_PRINT_CSS } from '../engine/valley-print.js';
 import { valley } from './overworld.js';
 import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
 import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
-import { CAMPAIGN, CAST } from '../data/campaign.js';
+import { CAMPAIGN, CAST, FORTUNE } from '../data/campaign.js';
 
 export function printStandees(){
   const list = standeeList(state?.tokens, ui.floor);
@@ -113,5 +114,13 @@ export function printValleyMap(player = false){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the map.'); return; }
   const title = player ? 'The valley, as far as we have walked it' : 'The Valley of Barovia';
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${VALLEY_PRINT_CSS}</style></head><body>${valleyPrintPage({ visited:V?.visited || [], at:V?.at, player }, { poster:true })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The fortune as five fold-over cards for a reading at the real table, and the DM's slips with what each card said
+// (engine/fortune-print.js).
+export function printFortune(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the fortune.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The fortune</title><style>${FORTUNE_PRINT_CSS}</style></head><body>${fortunePrintPage(state?.campaign?.fortune || {}, FORTUNE)}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
