@@ -62,3 +62,14 @@ test('players are sent the valley\'s day for their moon', async () => {
   const out = redactForPlayers(s);
   assert.equal(out.day, 15); assert.equal(out.hour, 23);
 });
+
+test('the season sets leaves, petals or fireflies drifting, and the weather can wash them out', async () => {
+  const { seasonDrift } = await import('../src/engine/valley-calendar.js');
+  assert.equal(seasonDrift({ day:5 }).kind, 'leaves'); assert.equal(seasonDrift({ day:5, gaze:7 }).red, true);
+  assert.equal(seasonDrift({ day:5, fall:'drizzle' }).kind, 'leaves'); assert.equal(seasonDrift({ day:5, fall:'rain' }), null);
+  assert.equal(seasonDrift({ day:9 * 28 + 3, hour:12 }).kind, 'petals'); assert.equal(seasonDrift({ day:9 * 28 + 3, hour:22 }), null);
+  assert.equal(seasonDrift({ day:11 * 28 + 3, hour:22 }).kind, 'fireflies'); assert.equal(seasonDrift({ day:11 * 28 + 3, hour:12 }), null);
+  assert.equal(seasonDrift({ day:11 * 28 + 3, hour:1, gaze:9 }).red, true);
+  assert.equal(seasonDrift({ day:5 * 28 + 3 }), null);   // winter: the snow does it
+  assert.equal(seasonDrift({}), null);
+});

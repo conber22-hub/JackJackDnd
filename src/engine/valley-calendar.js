@@ -106,3 +106,18 @@ export function calendarPage(o = {}){
 <table class="grid"><tr>${WEEK.map(w => `<th>${w} day</th>`).join('')}</tr>${rows}</table>
 <div class="foot">${o.players ? 'The sky as each day dawned. Whatever comes next, the valley has not said.' : 'Skies are the valley\'s weather at noon with the Gaze as it stands; a higher Gaze can turn the coming days to fog.'}</div></div>`;
 }
+
+/* What the season sets drifting on an outdoor map (render/seasons.js), from the valley's calendar:
+   'leaves' through the autumn moons, 'petals' in the Blossom Moon by day, 'fireflies' on summer nights, else null.
+   fall: what the sky is dropping ('rain' | 'drizzle' | 'sleet' | 'snow' | null) — rain, sleet and snow wash it out
+   (leaves still fall in a drizzle). From Gaze 6 leaves fall red, and from Gaze 8 the fireflies are embers. */
+export function seasonDrift({ day, hour = 12, fall = null, gaze = 1 } = {}){
+  if (!Number.isFinite(+day) || +day < 1) return null;
+  const { n, season } = moonOf(day), h = ((Math.floor(+hour) % 24) + 24) % 24, night = h >= 20 || h < 4, g = +gaze || 1;
+  if (fall === 'rain' || fall === 'sleet' || fall === 'snow') return null;
+  if (season === 'autumn') return { kind:'leaves', red:g >= 6 };
+  if (fall) return null;
+  if (n === 10 && !night) return { kind:'petals', red:false };
+  if (season === 'summer' && night) return { kind:'fireflies', red:g >= 8 };
+  return null;
+}

@@ -3,7 +3,7 @@
    camera on the floor in view — candelabras, braziers, hearths, lanterns, campfires — and flickers. A fixed
    count keeps the shaders from recompiling as you move about.
    Weather: rain or snow (from the day's weather on the Dark Lord desk) falling around the camera on outdoor maps
-   (the snow blows on the wind: render/living.js). */
+   (the snow blows on the wind: render/living.js), and what the season sets drifting (render/seasons.js). */
 import * as THREE from 'three';
 import { state, ui, viewAsPlayer } from '../engine/state.js';
 import { LIT, propSize } from '../data/props.js';
@@ -13,6 +13,8 @@ import { floorViews } from './floors.js';
 import { gfx } from './gfx.js';
 import { wxNow, FALLING } from '../game/weather.js';
 import { updateSnowfall } from './living.js';
+import { updateSeasonFx } from './seasons.js';
+import { seasonDrift } from '../engine/valley-calendar.js';
 
 /* ---------- prop lights ---------- */
 const pool = [];
@@ -78,4 +80,7 @@ export function updateAmbience(t, dt){
     a.needsUpdate = true; rain.position.set(tgt.x, tgt.y, tgt.z);
   }
   updateSnowfall(want === 'snow', wxNow()?.kind === 'blizzard' || /blizzard/i.test(String(state?.campaign?.weather || state?.weather || '')), tgt);
+  // 🍂 the season in the air (render/seasons.js): autumn leaves, the Blossom Moon's petals, summer's fireflies
+  const out = outdoors() && ui.view !== 'stack', day = state.campaign?.valley?.day ?? state.day, hour = state.campaign?.valley?.hour ?? state.hour;
+  updateSeasonFx(out && day ? seasonDrift({ day, hour:hour ?? 12, fall:kind, gaze:state.dread || 1 }) : null, tgt);
 }
