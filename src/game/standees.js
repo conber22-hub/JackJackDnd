@@ -3,6 +3,12 @@
 import { SAFETY_CSS, safetyPage, safetyTally } from '../engine/safety-tools.js';
 import { INVITE_CSS, invitePage } from '../engine/invite-print.js';
 import { journeyRoute, roadSub } from '../engine/valley-print.js';
+import { CRIER_CSS, crierPage } from '../engine/crier-print.js';
+import { gatherNotices } from '../engine/wanted-posters.js';
+import { priceRow } from '../engine/price-board.js';
+import { SELLER_STOCK } from '../data/trade.js';
+import { weatherFor } from '../engine/weather.js';
+import { moonLine } from '../engine/valley-calendar.js';
 import { nextSession } from '../engine/next-time.js';
 import { state, ui, whimTable, shiftTable } from '../engine/state.js';
 import { toast } from '../ui/hud.js';
@@ -297,6 +303,22 @@ export function printWanted(town = ''){
   const body = towns.length ? towns.map(k => wantedPages(bountyNotices(L, k), { town:k, likenessFor })).join('') : wantedPages([], { town:town || 'vallaki' });
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Wanted</title><style>${WANTED_CSS}</style></head><body>${body}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// 📰 The Valley Crier (engine/crier-print.js): a broadsheet for the players from the town where the party last stopped:
+// the Gaze's headline, the rumours the story has reached, the town's public notices, prices, today's sky.
+export function printCrier(){
+  const V = valley(), gaze = state.dread || 1, day = V?.day || 1;
+  const place = VALLEY_PLACES.find(p => p.id === V?.at) || VALLEY_PLACES.find(p => p.id === 'village');
+  const L = state.campaign?.townBounties || { cases:[] };
+  const towns = TOWN_LAWS[place?.id] ? [place.id] : Object.keys(TOWN_LAWS);
+  const notices = gatherNotices(towns.flatMap(k => bountyNotices(L, k)));
+  const rumours = (slipLines(NIGHT, state.campaign?.clocks || {}).find(g => g.kind === 'rumor')?.lines || []).map(l => l.text);
+  const prices = ['smith', 'peddler', 'priest'].flatMap(r => (SELLER_STOCK[r] || []).slice(0, 3)).map(n => priceRow(n, gaze)).filter(Boolean);
+  const wx = weatherFor(day, { seed:String(V?.seed || 'barovia'), gaze, hour:12 });
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the Crier.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Valley Crier</title><style>${CRIER_CSS}</style></head><body>${crierPage({ day, moon:moonLine(day).replace(/^(\w)/, c => c.toLowerCase()), sky:`${wx.label.toLowerCase()}, ${wx.temp}`, gaze, place, rumours, notices, prices })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 600);
 }
 
 // The valley's calendar (engine/valley-calendar.js): the moon they are living through, a day to a box with its sky and

@@ -40,6 +40,7 @@ export const PRINT_SHELF = [
   ] },
   { g:'In the players\' hands', items:[
     { act:'printValley', k:'route', label:'The road so far', about:'The players\' map with the way they went drawn on it in red ink, each day\'s number in a wax dot', paper:'1 page, or 4 as a poster', home:'Valley tab' },
+    { act:'printCrier', label:'The Valley Crier', about:'A broadsheet from the town where they last stopped: a headline that follows the Gaze, rumours, notices, prices, a woodcut of the town', paper:'1 page', home:'Valley tab' },
     { act:'printInvites', label:'Invitations to the next session', about:'A postcard for each hero: the next title card on the front; on the back its hook, when and where, a painted stamp, lines for an address', paper:'2 cards a page, both sides', home:'Story tab' },
     { act:'printSlips', label:'Whispers and omens', about:'Every rumour and omen the story has reached, on slips with a night painting, to hand over one at a time', paper:'2 or 3 pages', home:'Story tab' },
     { act:'printCalendar', k:'players', label:'Their calendar', about:'The days so far, each with its moon, its sky and where they were, to pencil the story in', paper:'1 page', home:'Valley tab' },

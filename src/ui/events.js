@@ -92,7 +92,7 @@ import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, 
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
 import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, showFortune, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
-import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards, printImprov, printPrices, printLedger, printSlips, printDinner, printWanted, printCalendar, printCompany, printCounters, printSafety, printInvites } from '../game/standees.js';
+import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards, printImprov, printPrices, printLedger, printSlips, printDinner, printWanted, printCalendar, printCompany, printCounters, printSafety, printInvites, printCrier } from '../game/standees.js';
 import { CAST } from '../data/campaign.js';
 import { faceRecipe } from '../engine/portrait.js';
 
@@ -345,6 +345,7 @@ document.addEventListener('click', e => {
     case 'printPrimer': printPrimer(); break;
     case 'printSafety': printSafety(k); break;
     case 'printInvites': printInvites(k); break;
+    case 'printCrier': printCrier(); break;
     case 'ntSafety': showSafety(); break;
     case 'lvMark': { const [i, m] = String(k).split(':'); saveLv(L => { if (m === 'fine') delete L.marks[i]; else L.marks[i] = m; }); } break;
     case 'lvAdd': { const t = String($('#lvText')?.value || '').trim(); if (t) saveLv(L => { L.extras.push({ t, m:k === 'line' ? 'line' : 'veil' }); }); } break;
