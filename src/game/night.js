@@ -17,6 +17,8 @@ import { toPlayers } from './outbox.js';
 import { HANDOUTS } from '../engine/handouts.js';
 import { drawnPlan } from '../engine/plan-art.js';
 import { THEMES } from '../data/themes.js';
+import { moonNightMessage } from '../engine/moon-night.js';
+import { weatherFor } from '../engine/weather.js';
 
 // What the screen is showing, so a screen that (re)connects shows the same.
 const N = { mode:'map', follow:true, timer:0, over:null };
@@ -45,6 +47,13 @@ export function showChart(){
   if (!p){ toast('They have hardly seen this floor yet: nothing to draw.'); return; }
   const th = THEMES[f.theme] || {}, { cells, ...plan } = p;
   over({ t:'chart', plan:{ ...plan, c:[th.floor, th.wall, th.trim] } });
+}
+// 🌙 tonight's moon, full screen on the TV (engine/moon-night.js): the moon's face and name, and this moon's nights with
+// the skies they had. Only the day, the Gaze and those skies go to the screen, never the valley's seed.
+export function showMoon(){
+  const V = state.campaign?.valley; if (!V?.day){ toast('The valley\'s clock has not started yet: no moon to show.'); return; }
+  const g = Math.max(1, Math.min(10, Math.round(state.dread || 1)));
+  over(moonNightMessage({ day:V.day, gaze:g, kindFor:d => weatherFor(d, { seed:String(V.seed || 'barovia'), gaze:g, hour:12 }).kind }));
 }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.

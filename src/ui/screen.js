@@ -25,6 +25,7 @@ import { skySVG } from '../engine/sky-art.js';
 import { moonPhase } from '../engine/valley-calendar.js';
 import { narrFrameSVG } from '../engine/narr-art.js';
 import { planSVG } from '../engine/plan-art.js';
+import { moonNightSVG } from '../engine/moon-night.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
 import { BEST } from '../data/bestiary.js';
@@ -158,6 +159,9 @@ export function screenMsg(m){
       if (!svg){ over.classList.add('hidden'); return true; }
       show(`<div class="sc-poster">${svg}</div>`);
       return true; }
+    case 'moon':   // 🌙 tonight's moon and this moon's nights (game/night.js showMoon)
+      show(`<div class="sc-chart sc-moon">${moonNightSVG(m, { w:1600 })}</div>`);
+      return true;
     case 'chart':   // 🗺 the party's map of a floor, as they drew it
       if (!m.plan || typeof m.plan !== 'object'){ over.classList.add('hidden'); return true; }
       show(`<div class="sc-chart">${planSVG(m.plan, { w:1600 })}</div>`);
