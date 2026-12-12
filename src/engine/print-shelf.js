@@ -31,6 +31,7 @@ export const PRINT_SHELF = [
   { g:'In the players\' hands', items:[
     { act:'printSpells', label:'Spell cards', about:'Every spell a hero has, with their save DC and attack', paper:'4 to a page', home:'Tokens tab' },
     { act:'printItems', label:'Treasure cards', about:'Every magic item the party carries, painted, with charge bubbles', paper:'4 to a page', home:'Tokens tab' },
+    { act:'printHandouts', k:'sofar', label:'Handouts so far', about:'Every handout up to the session they are on, one to a landscape page with nothing of yours on it', paper:'1 page each', home:'Story tab' },
     { act:'printItems', k:'relics', label:'Relic cards', about:'The six arms against the Undertow, on velvet', paper:'2 pages', home:'Story tab' },
   ] },
 ];

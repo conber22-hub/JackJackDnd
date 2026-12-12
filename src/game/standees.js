@@ -22,6 +22,7 @@ import { trackerPage, TRACKER_CSS } from '../engine/tracker-print.js';
 import { roadDeckPage, ROAD_DECK_CSS } from '../engine/road-deck.js';
 import { tablesPrintPage, TABLES_PRINT_CSS } from '../engine/tables-print.js';
 import { trapCardsPage, TRAPCARD_CSS } from '../engine/trap-cards.js';
+import { handoutPick, handoutPackPage, HANDOUT_PACK_CSS } from '../engine/handout-pack.js';
 import { TRAP_KINDS } from '../data/rooms.js';
 import { THEMES } from '../data/themes.js';
 import { ROAD_EVENTS } from '../data/barovia-map.js';
@@ -169,4 +170,12 @@ export function printTrapCards(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the trap cards.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Trap cards</title><style>${TRAPCARD_CSS}</style></head><body>${trapCardsPage(TRAP_KINDS)}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The handouts alone, one to a landscape page for the players' hands (engine/handout-pack.js): one session's, or every
+// one up to the session the party is on.
+export function printHandoutPack(n = state.campaign?.session || 0, which = 'session'){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the handouts.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Handouts</title><style>${HANDOUT_PACK_CSS}</style></head><body>${handoutPackPage(handoutPick(n, which))}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 700);
 }

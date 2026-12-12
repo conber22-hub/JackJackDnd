@@ -574,6 +574,7 @@ function storyTab(){
     ${bondsDesk(C, s.n)}
     <textarea class="txt" placeholder="Session notes — what changed, who saw them, what the Count now knows…" data-edit="sessNotes" data-k="${s.n}">${esc(C.notes[s.n] || '')}</textarea>
     <div class="row"><button class="btn small" data-act="printSess" data-k="${s.n}">🖨 Print this session</button><button class="btn small" data-act="printAll">🖨 All sessions</button></div>
+    ${handoutsFor(s.n).length ? `<div class="row"><button class="btn small" data-act="printHandouts" data-id="${s.n}" title="This session's handouts alone, one to a landscape page with nothing of yours on it, to pass across the table">🖨 Handouts for the players</button><button class="btn small" data-act="printHandouts" data-k="sofar" data-id="${s.n}" title="Every handout from Session 0 up to this one">🖨 Every handout so far</button></div>` : ''}
     <h3>The Dark Lord desk</h3>
     <div class="row"><label>Day</label><input class="txt" style="flex:1" value="${esc(C.day)}" data-edit="camp" data-f="day"></div>
     <div class="row"><label>Weather</label><input class="txt" style="flex:1" value="${esc(C.weather)}" data-edit="camp" data-f="weather" title="Write your own and it stands until the next day; or let the valley's weather run"></div>
