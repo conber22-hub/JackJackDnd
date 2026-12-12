@@ -9,9 +9,10 @@ import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
 import { dmScreenPage, SCREEN_CSS } from '../engine/dm-screen-print.js';
 import { creatureCardsPage, creatureCardList, CARD_CSS } from '../engine/creature-cards.js';
 import { BEST } from '../data/bestiary.js';
+import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
 import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
-import { CAMPAIGN } from '../data/campaign.js';
+import { CAMPAIGN, CAST } from '../data/campaign.js';
 
 export function printStandees(){
   const list = standeeList(state?.tokens, ui.floor);
@@ -88,5 +89,17 @@ export function printItemCards(which = 'carried'){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the treasure cards.'); return; }
   const title = which === 'relics' ? 'Arms against the Undertow' : 'Treasure cards';
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${ITEMCARD_CSS}</style></head><body>${itemCardsPage(cards, { title })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Face cards (engine/face-cards.js): one face's card for the players, to hand across when the DM introduces them
+// ('player' with an id), or every face's card for behind the screen ('dm').
+export function printFaceCards(mode = 'dm', id){
+  const list = id ? CAST.filter(c => c.id === id) : CAST;
+  const cards = list.map(mode === 'player' ? playerFaceCard : dmFaceCard).filter(Boolean);
+  if (!cards.length){ toast('No faces to print.'); return; }
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the face cards.'); return; }
+  const title = mode === 'player' ? 'For the players' : 'Faces of Barovia, for the DM';
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${FACECARD_CSS}</style></head><body>${faceCardsPage(cards, { title })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

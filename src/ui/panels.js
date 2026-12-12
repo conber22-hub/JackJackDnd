@@ -590,10 +590,10 @@ function storyTab(){
     <h4>Places</h4><div class="placegrid">${PLACES.map(p => `<label>${esc(p.name)}<select class="txt" data-edit="place" data-k="${p.id}">${PLACE_STATES.map(st => opt(st, st, (C.places[p.id] || 'quiet') === st)).join('')}</select></label>`).join('')}</div>
     <h4>How the Bloom hunts</h4><div class="trait">${CAMPAIGN.seeded}</div><div class="trait">${CAMPAIGN.salt}</div>
     <div class="trait"><b>Tell before initiative.</b> Sweet rot. A cough that is not a cough. Flies that will not land. The Count's wolves will not enter the square.</div>
-    <h4>Faces</h4>
+    <h4>Faces</h4><div class="row"><button class="btn small" data-act="printFaces" title="Every face on a card for behind the screen: what they want, fear and answer to, how they talk, and what happens if they die">🖨 DM face cards</button></div>
     ${CAST.map(c => `<details class="card"><summary><span class="face-thumb">${portraitSVG(c.id, { w:68, plate:false })}</span><b>${esc(c.name)}</b> <span class="muted">${esc(c.look)}</span></summary>
       <div class="face-big">${portraitSVG(c.id, { w:240 })}</div>
-      <div class="row"><button class="btn small primary" data-act="faceIntro" data-k="${c.id}" title="Their painted portrait on the TV, and a card on the players' phones">🎭 Introduce</button></div>
+      <div class="row"><button class="btn small primary" data-act="faceIntro" data-k="${c.id}" title="Their painted portrait on the TV, and a card on the players' phones">🎭 Introduce</button><button class="btn small" data-act="printFace" data-k="${c.id}" title="Their card for the players to keep: portrait, name and lines for what they learn">🖨 Player card</button></div>
       <div class="trait"><b>Want</b> ${esc(c.want)}</div><div class="trait"><b>Fear</b> ${esc(c.fear)}</div><div class="trait"><b>Lever</b> ${esc(c.lever)}</div><div class="muted">${esc(c.line)} — ${esc(c.die)}</div></details>`).join('')}
     <h4>Pillars</h4>${CAMPAIGN.pillars.map(p => `<div class="trait">• ${esc(p)}</div>`).join('')}`;
   return h;
