@@ -13,6 +13,7 @@ import { trailChoices, trailPlaceName } from '../game/trails.js';
 import { trailsForPlayers } from '../engine/road-exploration.js';
 import { transport } from '../game/workshop.js';
 import { wagonOut, wagonHours, describeWagon, EVENT_KINDS } from '../game/wagons.js';
+import { wagonSVG, wagonPic } from '../engine/wagon-art.js';
 import { mountAtlas } from '../render/atlas.js';
 import { gfx } from '../render/gfx.js';
 import { mapIcon } from '../engine/map-icons.js';
@@ -141,6 +142,7 @@ export function valleyTab(){
     h += `<div class="row"><button class="btn small" data-act="roadNew">✦ Something on the road</button><button class="btn small" data-act="night" data-k="road">Roll a road encounter (desk)</button></div>
       ${/^Road:/.test(state.campaign.lastNight || '') ? `<div class="look">${esc(state.campaign.lastNight)}</div>` : ''}
       ${wagonOut() ? (() => { const w = wagonOut(); return `<div class="card"><div class="hd"><span class="nm">🛞 ${esc(w.n)}</span><span class="muted">${w.hp - (w.damage || 0)}/${w.hp} HP · AC ${w.ac}</span></div>
+        <div class="wagon-art">${(() => { const pic = wagonPic(w); return wagonSVG(pic.p, { dmg:pic.d, secret:true, seed:7 }, { w:340 }); })()}</div>
         <div class="muted">${esc(describeWagon(w).replace(/^[^:]+: /, ''))}</div>
         <div class="muted" style="margin-top:4px">Trouble on the road? What the wagon's fittings do about it:</div>
         <div class="row" style="flex-wrap:wrap">${Object.entries(EVENT_KINDS).map(([k, n]) => `<button class="btn small" data-act="wagonMeets" data-k="${k}">${n}</button>`).join('')}</div></div>`; })() : ''}

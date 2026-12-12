@@ -37,6 +37,7 @@ import { clockCardSVG } from '../engine/clock-art.js';
 import { fortuneSpreadSVG } from '../engine/fortune-art.js';
 import { nightSVG, NIGHT_KINDS } from '../engine/night-art.js';
 import { restSceneSVG } from '../engine/rest-art.js';
+import { wagonSVG } from '../engine/wagon-art.js';
 import { downtimeSVG, DOWNTIME_KINDS } from '../engine/downtime-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
@@ -96,6 +97,7 @@ export function cardPoster(c, w = 960){
     : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w })
     : c.relic ? relicCardSVG(String(c.relic), { w })
     : c.downtime && DOWNTIME_KINDS.includes(c.downtime.a) ? downtimeSVG(c.downtime.a, { col:String(c.downtime.col || ''), seed:c.downtime.seed >>> 0 }, { w })   // 🌙 days off
+    : c.wagon && typeof c.wagon === 'object' ? wagonSVG(c.wagon.p || {}, { dmg:+c.wagon.d || 0, event:String(c.wagon.e || ''), seed:7 }, { w })   // 🛞 the wagon, and trouble on the road
     : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') }, { w })   // 🌙 the night's rest
     : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w, seed:c.seed >>> 0 })   // 🌙 the valley by night
     : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w })   // 🃏 the fortune's spread

@@ -11,6 +11,7 @@ import { showCard } from '../ui/hud.js';
 import { changed } from './session.js';
 import { transport } from './workshop.js';
 import { wxNow, fourKind } from './weather.js';
+import { wagonPic } from '../engine/wagon-art.js';
 
 export { describeWagon };
 export const EVENT_KINDS = { bloom:'🥀 The Bloom', mists:'🌫 The Mists', ambush:'⚔ An ambush', theft:'🌙 A theft in the night', breakdown:'🔧 A breakdown', search:'🔎 A search by his men', storm:'⛈ A storm' };
@@ -57,7 +58,7 @@ export function wagonMeets(kind){
   if (fx.delayHours && v.journey) v.journey.hours = (v.journey.hours || 0) + fx.delayHours;
   if (fx.checkMod) lines.push(`(Their rolls against the wagon: ${fx.checkMod}.)`);
   log(`🛞 ${EVENT_KINDS[kind] || kind}: ${lines[0]}`, true);
-  showCard({ kind:'', cat:'world', title:`🛞 ${w.n}: ${(EVENT_KINDS[kind] || kind).replace(/^\S+ /, '')}`, lines });
+  showCard({ kind:'', cat:'world', title:`🛞 ${w.n}: ${(EVENT_KINDS[kind] || kind).replace(/^\S+ /, '')}`, lines, wagon:wagonPic(w, kind) });
   changed();
   return fx;
 }

@@ -19,6 +19,7 @@ import { MODULE_BY_ID as MOD } from '../data/holdings.js';
 import { KIND_NAMES } from '../game/holdings.js';
 import { roleName } from '../game/folk.js';
 import { estateSceneSVG, estatePicOf } from '../engine/estate-art.js';
+import { wagonSVG, wagonPic } from '../engine/wagon-art.js';
 
 /* The summary: a small, safe object, built from the campaign. Pure — it
    reads the campaign it is given and returns new objects, changing nothing,
@@ -34,7 +35,7 @@ export function estateSummary(campaign, { charId } = {}){
     modules:(h.modules || []).map(m => ({ id:m.module, name:MOD[m.module]?.n || m.module, built:!!(m.built && (m.hp == null || m.hp > 0)) })),
     building:(h.projects || []).map(p => { const md = MOD[p.module]; return { id:p.module, name:md?.n || p.module, pct:pct((md?.days || 1) * (md?.labour || 1) - (p.remaining || 0), (md?.days || 1) * (md?.labour || 1)) }; }),
     crew:(h.hired || []).map(w => ({ name:w.name, role:roleName(w), devoted:!!w.devoted })),
-    wagons:(campaign?.transport || []).map(w => ({ name:w.n, capacity:w.capacity, speed:w.speed, seats:w.seats, bunks:w.bunks || 0, fittings:(w.fittings || []).map(f => String(f).replaceAll('-', ' ')) })),
+    wagons:(campaign?.transport || []).map(w => ({ look:wagonPic(w), name:w.n, capacity:w.capacity, speed:w.speed, seats:w.seats, bunks:w.bunks || 0, fittings:(w.fittings || []).map(f => String(f).replaceAll('-', ' ')) })),
     jobs:charId ? (campaign?.jobs || []).filter(j => j.for === charId).map(j => ({ name:j.n, pct:pct(j.job?.progress || 0, j.job?.hours || 1) })) : [],
     gp:h.stores?.gp || 0,   // the party's own coffers; timber, stone and salt stay with the DM
   };
@@ -89,7 +90,7 @@ function estateCards(e, tv){
   ${e.modules.length ? `<div class="estate-card"><b>What stands</b>${e.modules.map(m => `<div>${m.built ? '✓' : '○'} ${esc(m.name)}${m.built ? '' : ' <span class="muted">not yet built</span>'}</div>`).join('')}</div>` : ''}
   ${e.building.length ? `<div class="estate-card"><b>Being built</b>${e.building.map(p => `<div>🪵 ${esc(p.name)} <span class="muted">${p.pct}% done</span>${bar(p.pct)}</div>`).join('')}</div>` : ''}
   ${e.crew.length ? `<div class="estate-card"><b>The crew</b>${e.crew.map(w => `<div>${w.devoted ? '⭐ ' : ''}${esc(w.name)} <span class="muted">· ${esc(w.role)}</span></div>`).join('')}</div>` : ''}
-  ${e.wagons.length ? `<div class="estate-card"><b>The wagons</b>${e.wagons.map(w => `<div>🛒 ${esc(w.name)} <span class="muted">· carries ${w.capacity} lb · ${w.speed} miles a day · ${w.seats} seat${w.seats === 1 ? '' : 's'}${w.bunks ? `, ${w.bunks} bunk${w.bunks === 1 ? '' : 's'}` : ''}${w.fittings.length ? ` · ${esc(w.fittings.join(', '))}` : ''}</span></div>`).join('')}</div>` : ''}
+  ${e.wagons.length ? `<div class="estate-card"><b>The wagons</b>${e.wagons.map(w => `${w.look?.p ? `<div class="wagon-art small">${wagonSVG(w.look.p, { dmg:+w.look.d || 0, seed:7 }, { w:tv ? 420 : 260 })}</div>` : ''}<div>🛒 ${esc(w.name)} <span class="muted">· carries ${w.capacity} lb · ${w.speed} miles a day · ${w.seats} seat${w.seats === 1 ? '' : 's'}${w.bunks ? `, ${w.bunks} bunk${w.bunks === 1 ? '' : 's'}` : ''}${w.fittings.length ? ` · ${esc(w.fittings.join(', '))}` : ''}</span></div>`).join('')}</div>` : ''}
   ${e.jobs.length ? `<div class="estate-card"><b>Your Workshop jobs</b>${e.jobs.map(j => `<div>🔨 ${esc(j.name)} <span class="muted">${j.pct}% done</span>${bar(j.pct)}</div>`).join('')}</div>` : ''}`;
 }
 

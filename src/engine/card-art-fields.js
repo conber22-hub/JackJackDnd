@@ -4,7 +4,7 @@
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'sigil'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'sigil'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
@@ -14,7 +14,7 @@ export function artFields(c){
   for (const k of ['place', 'mood', 'relic', 'night', 'clock', 'face']) if (isId(c[k])) out[k] = c[k];
   if (c.creature && (isId(c.creature) || (typeof c.creature === 'object' && tiny(c.creature)))) out.creature = c.creature;
   for (const k of ['find', 'fortune']) if (Array.isArray(c[k]) && c[k].length && tiny(c[k])) out[k] = c[k];
-  for (const k of ['downtime', 'rest', 'sigil']) if (c[k] && typeof c[k] === 'object' && tiny(c[k])) out[k] = c[k];
+  for (const k of ['downtime', 'wagon', 'rest', 'sigil']) if (c[k] && typeof c[k] === 'object' && tiny(c[k])) out[k] = c[k];
   if (isId(c.sigil)) out.sigil = c.sigil;
   return Object.keys(out).filter(k => k !== 'seed' && k !== 'mood').length ? out : null;
 }
