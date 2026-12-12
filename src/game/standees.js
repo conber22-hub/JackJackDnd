@@ -9,6 +9,7 @@ import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
 import { dmScreenPage, SCREEN_CSS } from '../engine/dm-screen-print.js';
 import { creatureCardsPage, creatureCardList, CARD_CSS } from '../engine/creature-cards.js';
 import { BEST } from '../data/bestiary.js';
+import { primerPage, PRIMER_CSS } from '../engine/primer-print.js';
 import { fortunePrintPage, FORTUNE_PRINT_CSS } from '../engine/fortune-print.js';
 import { valleyPrintPage, VALLEY_PRINT_CSS } from '../engine/valley-print.js';
 import { valley } from './overworld.js';
@@ -122,5 +123,13 @@ export function printValleyMap(player = false){
 export function printFortune(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the fortune.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The fortune</title><style>${FORTUNE_PRINT_CSS}</style></head><body>${fortunePrintPage(state?.campaign?.fortune || {}, FORTUNE)}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// A player's primer to the valley (engine/primer-print.js): one sheet, both sides, folded in three. Print as many as
+// there are players.
+export function printPrimer(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the primer.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>What the living know</title><style>${PRIMER_CSS}</style></head><body>${primerPage({ campaign:CAMPAIGN?.name })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
