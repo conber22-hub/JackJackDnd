@@ -35,3 +35,11 @@ test('the same session draws the same poster everywhere; text is escaped', () =>
   assert.equal(posterForNumber(SESSIONS, 999), '');
   assert.equal(posterForNumber(SESSIONS, '11'), sessionPoster(s));
 });
+
+test('Arc I has places of its own, not one village for every session', async () => {
+  const { SESSIONS } = await import('../src/data/campaign.js');
+  const { sceneFor, sessionPoster } = await import('../src/engine/poster.js');
+  const arc1 = SESSIONS.filter(s => s.n <= 10).map(sceneFor);
+  assert.ok(new Set(arc1).size >= 9, `Arc I scenes: ${arc1.join(', ')}`);
+  for (const s of SESSIONS){ const svg = sessionPoster(s, { w:800, h:450 }); assert.ok(!/NaN|undefined/.test(svg), `session ${s.n}`); }
+});
