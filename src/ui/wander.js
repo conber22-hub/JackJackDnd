@@ -24,6 +24,7 @@ import { lastOfSide } from '../engine/punch.js';
 import { readPad, padIntents, keyIntent } from '../engine/pad.js';
 import { companionById } from '../data/wander.js';
 import { placeById } from '../engine/overland.js';
+import { placePoster } from '../engine/poster.js';
 import { esc } from '../util/core.js';
 import { myHeroes, myHero } from '../game/heroes.js';
 import { loadWanderSave } from '../game/session.js';
@@ -83,7 +84,8 @@ export function renderWanderStart(){
   const box = $('#wdStart'); if (!box) return;
   const s = loadWanderSave(), w = s?.campaign?.wander, sh = w && s.characters?.[w.heroId];
   const at = w && placeById(s.campaign.valley?.journey ? s.campaign.valley.journey.to : s.campaign.valley?.at);
-  const cont = w ? `<div class="th-continue wd-cont"><div class="th-feature-body"><div class="th-tag" style="color:var(--seep)">Carry on</div>
+  const art = w && at ? placePoster(at, { w:960, h:300, kicker:s.campaign.valley?.journey ? 'On the road' : 'Where you left them' }) : '';   // 🏞 where the hero waits, painted
+  const cont = w ? `<div class="th-continue wd-cont">${art ? `<div class="wd-cont-art">${art}</div>` : ''}<div class="th-feature-body"><div class="th-tag" style="color:var(--seep)">Carry on</div>
       <h3>${esc(sh?.name || 'Your hero')}${w.party.length ? ` and ${w.party.map(p => esc(companionById(p.id)?.name || '')).join(', ')}` : ''}</h3>
       <p>${s.campaign.valley?.journey ? `On the road to ${esc(at?.name || '…')}` : esc(at?.name || s.meta?.name || '')} · Day ${s.campaign.valley?.day || 1} · ${w.xp} XP</p>
       <button class="btn primary" data-act="wdContinue">Carry on</button></div></div>` : '';

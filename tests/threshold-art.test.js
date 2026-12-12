@@ -13,3 +13,9 @@ test('each door the first screen has gets its emblem, and Session Zero and Conti
   const ev = readFileSync(new URL('../src/ui/events.js', import.meta.url), 'utf8');
   assert.match(ev, /thresholdSVG\(b\.dataset\.k/); assert.match(ev, /thresholdSVG\('salt'/); assert.match(ev, /thresholdSVG\('continue'/);
 });
+
+test('Carry on in the Wanderer shows where the hero waits, painted', () => {
+  const src = readFileSync(new URL('../src/ui/wander.js', import.meta.url), 'utf8');
+  assert.match(src, /placePoster\(at, \{ w:960, h:300/);
+  assert.match(src, /<div class="wd-cont-art">/);
+});
