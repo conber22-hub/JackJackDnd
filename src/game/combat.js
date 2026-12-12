@@ -761,6 +761,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
   const lib = base0.mon ? null : spellInfo(key), level = !base0.l ? 0 : slot === '' ? Math.max(base0.l, at || 0) : (c.castAt || base0.l);
   const sp = { ...base0, n:key, d:base0.d && diceAt({ ...base0, hl:lib?.hl, up:base0.up || lib?.up }, level) }, conc = !!(base0.conc || lib?.conc);
   if (conc && base0.l && !reuse) startConc(c, key, nm);
+  const sigil = { n:key, s:lib?.school || '', ty:sp.ty || '', l:level, k:sp.k || '' };   // ✨ its painted sigil on the card (engine/spell-sigil.js)
   const paid = [...(base0.recharge ? [`<span class="muted">Recharge ${base0.recharge}–6: spent until it comes back</span>`] : []), ...(slot ? [`<span class="muted">${esc(slot)}${level > base0.l ? ` · cast at level ${level}${sp.d !== base0.d ? ` (${esc(sp.d)})` : ''}` : ''}</span>`] : []), ...(conc && base0.l ? [`<span class="muted">🌀 ${esc(c.name)} is concentrating on it</span>`] : [])];
   sfx('roll'); animate(c.id, 'cast', tg.id !== c.id ? tg.id : null);
   // ✨ the spell seen (render/spellfx.js), here and on every screen at the table
@@ -779,7 +780,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
     const evil = sp.smite && (hasTag(tg, 'undead') || hasTag(tg, 'fiend'));
     const raw = rollDice(sp.d).total + (evil ? d(8) : 0), df = defend(tg, raw, sp.ty), n = df.n;
     seen({ at:tg.id, darts:/missile/i.test(sp.n) ? 3 + Math.max(0, level - 1) : 1 });
-    showCard({ kind:'', title:`${c.name}: ${nm}`, sub:`on ${tg.name}${evil ? ` · +1d8 against the ${hasTag(tg, 'fiend') ? 'fiend' : 'undead'}` : ''}`, lines:[...(df.why ? [`<span class="muted">${esc(tg.name)} is ${df.why} to ${esc(sp.ty)}: ${raw} → ${n}</span>`] : []), ...paid], big:`${n} ${sp.ty}` });
+    showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:`on ${tg.name}${evil ? ` · +1d8 against the ${hasTag(tg, 'fiend') ? 'fiend' : 'undead'}` : ''}`, lines:[...(df.why ? [`<span class="muted">${esc(tg.name)} is ${df.why} to ${esc(sp.ty)}: ${raw} → ${n}</span>`] : []), ...paid], big:`${n} ${sp.ty}` });
     log(`${c.name} casts ${nm} on ${tg.name}: ${n} ${sp.ty}.`); applyDamage(tg, n, sp.ty, c, true); if (n) setTimeout(() => animate(tg.id, 'hit', c.id, { r:shareOf(n, tg.maxHp), kill:!!tg.dead, el:sp.ty, n }), 500); changed(); return true;
   }
   if (sp.k === 'buff' || sp.k === 'util'){
@@ -788,7 +789,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
     seen({ at:tg.id });
     const ef = GIVES.has(sp.n) && SPELL_EFFECTS[sp.n];
     if (ef?.cond){ const tm = timingFor(ef, { src:c.id }); addCond(tg, ef.cond, conc ? -1 : tm.rounds, conc ? `conc:${c.id}` : null, false, tm.extra); }
-    showCard({ kind:'', title:`${c.name}: ${nm}`, sub:tg.id === c.id ? 'on themself' : `on ${tg.name}`, lines:[...(sp.note ? [esc(sp.note)] : []), ...paid, '<span class="muted">The DM rules how it plays out.</span>'] });
+    showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:tg.id === c.id ? 'on themself' : `on ${tg.name}`, lines:[...(sp.note ? [esc(sp.note)] : []), ...paid, '<span class="muted">The DM rules how it plays out.</span>'] });
     // Lesser Restoration: blinded, paralyzed, poisoned · Greater: charmed, petrified · both burn out the Seep's seed
     const cures = sp.n === 'Lesser Restoration' ? ['blinded', 'paralyzed', 'poisoned', 'seeded'] : sp.n === 'Greater Restoration' ? ['charmed', 'petrified', 'seeded'] : null;
     if (cures){ tg.conds = (tg.conds || []).filter(x => !cures.includes(x.n)); if (tg.flags.seeded) heal(tg, 0); }
@@ -825,7 +826,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
   }
   if (!targets.length) lines.push('<span class="muted">No one is caught in it.</span>');
   if (/thunder|fire/.test(sp.ty || '') && (area || sp.rad)) makeNoise(c.floor, origin ? Math.floor(origin.x) : tg.x, origin ? Math.floor(origin.y) : tg.y, 2, nm);
-  showCard({ kind:'', title:`${c.name}: ${nm}`, sub:`DC ${sp.dc} ${String(sp.sv).toUpperCase()}${where}${base ? ` · ${sp.d} ${sp.ty}` : ''}`, lines:[...lines, ...paid] });
+  showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:`DC ${sp.dc} ${String(sp.sv).toUpperCase()}${where}${base ? ` · ${sp.d} ${sp.ty}` : ''}`, lines:[...lines, ...paid] });
   log(`${c.name} casts ${nm}: ${targets.length} caught.`);
   changed(); return true;
 }

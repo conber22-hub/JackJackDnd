@@ -34,6 +34,7 @@ import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
+import { sigilSVG } from '../engine/spell-sigil.js';
 import { SESSIONS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -92,7 +93,9 @@ function renderCard(c, share, calm){
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');
-  el.innerHTML = `${poster ? `<div class="poster">${poster}</div>` : ''}${face ? `<div class="face-portrait">${face}</div>` : ''}<div class="t">${esc(c.title)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ''}${c.flair ? `<div class="f">${esc(c.flair)}</div>` : ''}${(c.lines || []).map(l => `<div class="r">${l}</div>`).join('')}${c.big ? `<div class="big">${esc(c.big)}</div>` : ''}<div class="tap">tap to dismiss</div>`;
+  const sigil = !poster && !face && c.sigil ? sigilSVG(c.sigil, { w:150 }) : '';   // ✨ a spell's sigil, glowing in its colour
+  if (sigil) el.classList.add('has-sigil');
+  el.innerHTML = `${poster ? `<div class="poster">${poster}</div>` : ''}${face ? `<div class="face-portrait">${face}</div>` : ''}${sigil ? `<div class="sigil-art">${sigil}</div>` : ''}<div class="t">${esc(c.title)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ''}${c.flair ? `<div class="f">${esc(c.flair)}</div>` : ''}${(c.lines || []).map(l => `<div class="r">${l}</div>`).join('')}${c.big ? `<div class="big">${esc(c.big)}</div>` : ''}<div class="tap">tap to dismiss</div>`;
   const born = performance.now();
   el.onclick = () => { if (performance.now() - born > 400){ el.remove(); if (calm && waitingCards.length){ renderCard(waitingCards.shift(), false, true); moreChip(); } } };   // the tap that made it (a cast on a phone) mustn't also dismiss it
   // (on the Wanderer's handheld screen only the newest card: the dice and the captions tell the blows, and a stack of
@@ -363,9 +366,9 @@ export function renderFightSetup(){
 // Read something from the DM's books (or any rules text): the whole of it, in the pick dialog.
 export function readCard(x){
   const paras = String(x.text || '').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
-  const art = x.item ? findSVG([itemFind(x.item)], { w:520 }) : '';   // 💎 a magic item, painted on the table, glowing its rarity
+  const art = x.item ? findSVG([itemFind(x.item)], { w:520 }) : x.spell ? `<div class="sigil-head">${sigilSVG(x.spell, { w:150 })}</div>` : '';   // 💎 a magic item, painted on the table, glowing its rarity
   $('#pickBox').innerHTML = `${art ? `<div class="read-art">${art}</div>` : ''}<h3>${esc(x.n)}</h3><div class="muted">${esc([x.kind, x.sub].filter(Boolean).join(' · '))}</div><div class="readtext">${paras || '<p class="muted">No text came with it.</p>'}</div>
-    <div class="row">${art && ui.role === 'dm' ? '<button class="btn" data-read="show" title="The table sees it: the TV and the players\' phones">💎 Show the table</button>' : ''}<button class="btn" data-read="close">Close</button></div>`;
+    <div class="row">${art && x.item && ui.role === 'dm' ? '<button class="btn" data-read="show" title="The table sees it: the TV and the players\' phones">💎 Show the table</button>' : ''}<button class="btn" data-read="close">Close</button></div>`;
   $('#pickModal').classList.remove('hidden');
   $('#pickBox').onclick = e => { const b = e.target.closest('[data-read]'); if (b){ $('#pickModal').classList.add('hidden'); $('#pickBox').onclick = null;
     if (b.dataset.read === 'show') showCard({ kind:'', title:`💎 ${x.n}`, sub:String(x.item.rarity || '').replace(/\s*\(.*$/, ''), find:[itemFind(x.item)] }); } };

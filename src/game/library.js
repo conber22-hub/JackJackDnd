@@ -94,9 +94,9 @@ export function lookUp(q, { max = 40, creatures = true } = {}){
   const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return [];
   const lib = L.mine?.lib || L.table?.part, out = [], seen = new Set();
   const hit = n => words.every(w => n.toLowerCase().includes(w));
-  const add = (kind, n, sub, text, item) => { const k = kind + '|' + n; if (out.length < max && !seen.has(k) && hit(n)){ seen.add(k); out.push({ kind, n, sub, text, ...(item ? { item } : {}) }); } };
-  for (const s of SPELLS) add('Spell', s.n, `${s.l ? `Level ${s.l}` : 'Cantrip'} ${s.school || ''} · ${s.src || ''}`, [`${s.time || ''} · ${s.range || ''} · ${s.comp || ''} · ${s.dur || ''}`, s.text || s.note || '', s.hl && `Higher levels. ${s.hl}`].filter(Boolean).join('\n\n'));
-  for (const i of [...MAGIC_ITEMS, ...(lib?.items || [])]) add('Magic item', i.n, `${i.rarity} ${i.type}${i.attune ? ` · ${i.attune}` : ''} · ${i.src}`, i.text, { n:i.n, type:i.type, rarity:i.rarity });
+  const add = (kind, n, sub, text, extra) => { const k = kind + '|' + n; if (out.length < max && !seen.has(k) && hit(n)){ seen.add(k); out.push({ kind, n, sub, text, ...extra }); } };
+  for (const s of SPELLS) add('Spell', s.n, `${s.l ? `Level ${s.l}` : 'Cantrip'} ${s.school || ''} · ${s.src || ''}`, [`${s.time || ''} · ${s.range || ''} · ${s.comp || ''} · ${s.dur || ''}`, s.text || s.note || '', s.hl && `Higher levels. ${s.hl}`].filter(Boolean).join('\n\n'), { spell:{ n:s.n, s:s.school, l:s.l, ty:s.ty, k:s.k } });
+  for (const i of [...MAGIC_ITEMS, ...(lib?.items || [])]) add('Magic item', i.n, `${i.rarity} ${i.type}${i.attune ? ` · ${i.attune}` : ''} · ${i.src}`, i.text, { item:{ n:i.n, type:i.type, rarity:i.rarity } });
   for (const [n, f] of Object.entries(FEATS)) if (n !== 'Other') add('Feat', n, [f.cat, f.src].filter(Boolean).join(' · '), [f.req && f.req !== 'None' ? `Prerequisite: ${f.req}` : '', f.text].filter(Boolean).join('\n\n'));
   for (const [n, t] of Object.entries(FEATURES)) add('Class feature', n, 'SRD 5.2.1', t);
   if (creatures) for (const b of bestList()) add('Creature', b.name, `CR ${b.cr} · AC ${b.ac} · HP ${b.hp}${b.src ? ` · ${b.src}` : b.fam === 'srd' ? ' · SRD 5.2.1' : ''}`,
