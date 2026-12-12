@@ -48,6 +48,7 @@ import { NPC_KINDS } from '../data/looks.js';
 import { mapStatus, away, library } from '../game/maps.js';
 import { sessionKey } from '../game/campaign.js';
 import { armsReport } from '../engine/arms.js';
+import { armsShelfSVG } from '../engine/relic-art.js';
 import { sessionPoster } from '../engine/poster.js';
 import { handoutsFor, handoutSVG } from '../engine/handouts.js';
 import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
@@ -609,7 +610,7 @@ function armsDesk(C){
   if (!CAMPAIGN.arms?.length) return '';
   const held = C.arms || {}, r = armsReport(CAMPAIGN.arms, held);
   if (C.session < 11 && !r.have.length) return '';
-  return `<h4>Against the Undertow</h4><div class="muted">${esc(r.line)}</div>
+  return `<h4>Against the Undertow</h4><div class="arms-shelf">${armsShelfSVG(CAMPAIGN.arms, held, { w:340 })}</div><div class="muted">${esc(r.line)}</div>
     ${CAMPAIGN.arms.map(a => `<label class="beat"><input type="checkbox" data-edit="arm" data-k="${a.id}" ${held[a.id] ? 'checked' : ''}><span><b>${esc(a.name)}</b> <span class="chip" data-act="session" data-k="${a.where}" title="Open session ${a.where}">${a.where}</span> ${esc(a.does)}</span></label>`).join('')}`;
 }
 

@@ -32,6 +32,7 @@ import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
+import { relicCardSVG } from '../engine/relic-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
 import { sigilSVG } from '../engine/spell-sigil.js';
@@ -89,7 +90,8 @@ function renderCard(c, share, calm){
     : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540 })
     : c.creature ? creatureSVG(c.creature, { w:960 })
     : c.find?.length ? findSVG(c.find, { w:960 })
-    : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 }) : '';
+    : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 })
+    : c.relic ? relicCardSVG(String(c.relic), { w:960 }) : '';   // 🏺 one of Arc II's arms, won
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');

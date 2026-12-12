@@ -84,7 +84,12 @@ export function shareNight(){ const C = camp(); if (!C.lastNight) return; if (/^
 export function setSessionGaze(n){ const s = sessionById(n); if (s) setDread(s.gaze); }
 export function markBeat(n, key, on){ const C = camp(); (C.done[n] ||= {})[key] = on; changed(); }
 // Arc II: which arms against the Undertow the party holds (Story tab)
-export function markArm(id, on){ const C = camp(); (C.arms ||= {})[id] = !!on; changed(); }
+export function markArm(id, on){
+  const C = camp(), was = !!C.arms?.[id]; (C.arms ||= {})[id] = !!on; changed();
+  // 🏺 won: the relic on its velvet, for the table (the DM sends it on, as with any card)
+  const a = on && !was ? CAMPAIGN.arms?.find(x => x.id === id) : null;
+  if (a){ const r = armsReport(CAMPAIGN.arms, C.arms); showCard({ kind:'crit', title:`${a.name}: in hand`, relic:a.id, flair:a.does, lines:[r.line], cat:'world' }); }
+}
 
 /* ---------- a printable session guide ---------- */
 const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
