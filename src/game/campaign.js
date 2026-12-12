@@ -59,7 +59,7 @@ export function placeSessionEncounter(n, k){
   toast(`${enc.label} — ${placed.length} on the map`);
   changed();
 }
-export function readAloud(title, text){ showCard({ kind:'', title, flair:text }); }
+export function readAloud(title, text, extra = {}){ showCard({ kind:'', title, flair:text, ...extra }); }
 export function tickClock(id, d){
   const c = CLOCKS.find(c => c.id === id); if (!c) return;
   const C = camp(), before = C.clocks[id] || 0;

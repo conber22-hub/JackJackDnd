@@ -29,6 +29,8 @@ export const screenLink = code => { const u = new URL(location.href.split('#')[0
 
 const over = m => { N.over = m.off ? null : m; toScreens(m); changed(); };
 export function narrate(title, text){ if (!String(text || '').trim()) { toast('Nothing to read yet.'); return; } over({ t:'narrate', title, text }); }
+// 🎬 a session's painted title card, full screen on the TV (the screen draws it from the session number)
+export function showPoster(n){ over({ t:'poster', n }); }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
 export function showJoin(){ if (!net.code){ toast('Open the table first (Table tab).'); return; } over({ t:'joinCard', code:net.code, url:inviteLink() }); }

@@ -27,6 +27,8 @@ import { PROPS } from '../data/props.js';
 import { fightCandidates } from '../engine/fight.js';
 import { renderAskBar } from '../game/asks.js';
 import { sfx } from '../audio/sound.js';
+import { posterForNumber } from '../engine/poster.js';
+import { SESSIONS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
 export function banner(text){ const b = $('#turnBanner'); b.textContent = text; b.style.opacity = 1; clearTimeout(banner._t); banner._t = setTimeout(() => b.style.opacity = 0, 1800); }
@@ -74,7 +76,9 @@ export function showCard(c, share = true){
 function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
   el.className = 'pop ' + (c.kind || '');
-  el.innerHTML = `<div class="t">${esc(c.title)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ''}${c.flair ? `<div class="f">${esc(c.flair)}</div>` : ''}${(c.lines || []).map(l => `<div class="r">${l}</div>`).join('')}${c.big ? `<div class="big">${esc(c.big)}</div>` : ''}<div class="tap">tap to dismiss</div>`;
+  const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 }) : '';   // 🎬 a session's title card, drawn here
+  if (poster) el.classList.add('has-poster');
+  el.innerHTML = `${poster ? `<div class="poster">${poster}</div>` : ''}<div class="t">${esc(c.title)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ''}${c.flair ? `<div class="f">${esc(c.flair)}</div>` : ''}${(c.lines || []).map(l => `<div class="r">${l}</div>`).join('')}${c.big ? `<div class="big">${esc(c.big)}</div>` : ''}<div class="tap">tap to dismiss</div>`;
   const born = performance.now();
   el.onclick = () => { if (performance.now() - born > 400){ el.remove(); if (calm && waitingCards.length){ renderCard(waitingCards.shift(), false, true); moreChip(); } } };   // the tap that made it (a cast on a phone) mustn't also dismiss it
   // (on the Wanderer's handheld screen only the newest card: the dice and the captions tell the blows, and a stack of

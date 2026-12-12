@@ -44,6 +44,7 @@ import { NPC_KINDS } from '../data/looks.js';
 import { mapStatus, away, library } from '../game/maps.js';
 import { sessionKey } from '../game/campaign.js';
 import { armsReport } from '../engine/arms.js';
+import { sessionPoster } from '../engine/poster.js';
 import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
 import { libraryList, KIND_LABEL } from '../engine/maps.js';
 import { nightState, screenCount, screenLink, partyRoom, introducible, realDice } from '../game/night.js';
@@ -531,7 +532,7 @@ function storyTab(){
   const name = id => BEST[id]?.name || id;
   let h = `<h3>${esc(CAMPAIGN.name)}</h3><div class="muted"><i>${esc(CAMPAIGN.tagline)}</i> · ${esc(CAMPAIGN.levels)}</div>
     <div class="sessbar">${SESSIONS.map(x => `<span class="chip ${x.n === s.n ? 'on' : ''}" data-act="session" data-k="${x.n}" title="${esc(x.title)}">${x.n}</span>`).join('')}</div>
-    <div class="card sel"><div class="hd"><span class="nm">Session ${s.n} · ${esc(s.title)}</span></div>
+    <div class="card sel"><div class="poster-thumb" data-act="posterTv" data-k="${s.n}" title="Show this title card on the table screen">${sessionPoster(s, { w:640, h:360 })}</div><div class="hd"><span class="nm">Session ${s.n} · ${esc(s.title)}</span></div>
       <div class="stat">Level <b>${esc(s.level)}</b> · ${esc(s.length)} · start at Gaze <b>${s.gaze}</b> <button class="btn small" data-act="sessGaze" data-k="${s.n}">Set Gaze ${s.gaze}</button></div>
       ${placesForSession(s.n).length ? `<div class="trait"><b>Where.</b> ${placesForSession(s.n).map(p => `<span class="chip" data-act="valleyGo" data-k="${p.id}">🧭 ${esc(p.name)}</span>`).join('')} <span class="muted">— plan the road in the Valley tab</span></div>` : ''}
       <div class="trait"><b>Hook.</b> ${esc(s.hook)}</div>
@@ -539,7 +540,7 @@ function storyTab(){
       <div class="trait"><b>From your book.</b> ${esc(s.book)}</div>
       <div class="trait fam-seep"><b>Flood Edition.</b> ${esc(s.flood)}</div>
       <div class="look">${esc(s.open)}</div>
-      <div class="row"><button class="btn small primary" data-act="readOpen" data-k="${s.n}">📜 Read the opening to the table</button></div></div>`;
+      <div class="row"><button class="btn small primary" data-act="readOpen" data-k="${s.n}">📜 Read the opening to the table</button><button class="btn small" data-act="posterTv" data-k="${s.n}" title="The painted title card, full screen on the TV">🎬 Title card on the TV</button></div></div>`;
   s.scenes.forEach((sc, k) => {
     h += `<div class="card"><div class="hd"><span class="nm">${esc(sc.t)}</span></div>
       ${sc.beats.map((b, i) => `<label class="beat"><input type="checkbox" data-edit="beat" data-k="${s.n}" data-id="${k}.${i}" ${done[`${k}.${i}`] ? 'checked' : ''}><span>${esc(b)}</span></label>`).join('')}

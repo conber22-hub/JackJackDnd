@@ -13,6 +13,8 @@ import { goFloor } from '../game/actions.js';
 import { currentTurn } from '../game/rules.js';
 import { qrSvg, scannable } from '../util/qr.js';
 import { keepAwake } from '../util/wake.js';
+import { posterForNumber } from '../engine/poster.js';
+import { SESSIONS } from '../data/campaign.js';
 
 const S = { follow:true, holdUntil:0, lastKey:'', timer:0, turnKey:'', turnAt:0, dark:false };
 
@@ -126,6 +128,11 @@ export function screenMsg(m){
     case 'intro':
       show(`<div class="sc-intro">${m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
       return true;
+    case 'poster': {   // 🎬 a session's title card (drawn here from its number)
+      const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : '';
+      if (!svg){ over.classList.add('hidden'); return true; }
+      show(`<div class="sc-poster">${svg}</div>`);
+      return true; }
     case 'joinCard':   // players sitting down: scan to join (or type the code)
       show(`<div class="sc-join">${scannable(m.url) ? `<div class="qr">${qrSvg(m.url)}</div>` : ''}<div><h2>Join the table</h2><p>${scannable(m.url) ? 'Point your phone\'s camera here' : 'Open Dread Delve on your phone'}, choose <i>Accept the invitation</i>, and the code is</p><div class="code">${esc(m.code || '')}</div></div></div>`);
       return true;
