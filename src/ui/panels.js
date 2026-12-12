@@ -12,6 +12,7 @@ import { outlook } from '../game/weather.js';
 import { puzzleIn, PUZZLE_KINDS } from '../game/puzzles.js';
 import { value as hoardValue } from '../engine/hoard.js';
 import { gazeSVG } from '../engine/gaze-eye.js';
+import { skySVG } from '../engine/sky-art.js';
 import { buildingKind } from '../game/interiors.js';
 import { VAULTS } from '../data/vaults.js';
 import { parseVault } from '../engine/vaults.js';
@@ -637,8 +638,10 @@ function setPieceRow(r){
 // The Dark Lord desk: what the valley's weather means at the table, and the next three days (game/weather.js).
 function weatherDesk(C){
   if (C.weatherHand || !C.wx) return `<div class="row"><span class="muted grow">${C.weatherHand ? 'Your own weather: it stands until the next day.' : 'The valley\'s weather runs with its clock.'}</span><button class="btn small" data-act="valleyWeather" title="The valley's own weather for this day and hour">🌦 The valley's weather</button></div>`;
-  const next = outlook(3).map(w => `${esc(w.label)}`).join(' · ');
-  return `<div class="muted">🌦 ${esc(C.wx.desc)}</div>${next ? `<div class="muted">Next three days: ${next}</div>` : ''}`;
+  const days = outlook(3), V = C.valley || {};
+  const now = skySVG({ ...C.wx, hour:V.hour ?? 12, gaze:state.dread }, { w:320 });   // the sky now, painted, and the next three days as tiles
+  const next = days.map(w => `<span class="wx-tile">${skySVG({ ...w, gaze:state.dread }, { w:96 })}<span>${esc(w.label)}</span></span>`).join('');
+  return `<div class="wx-now">${now}</div><div class="muted">🌦 ${esc(C.wx.desc)}</div>${next ? `<div class="muted">Next three days:</div><div class="wx-tiles">${next}</div>` : ''}`;
 }
 
 // Build tab → Selected room: a puzzle (game/puzzles.js) for the heroes standing in it to work from their phones.

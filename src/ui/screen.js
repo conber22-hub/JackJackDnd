@@ -19,6 +19,7 @@ import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
 import { gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeals } from '../engine/cond-seals.js';
+import { skySVG } from '../engine/sky-art.js';
 import { BEST } from '../data/bestiary.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -44,6 +45,9 @@ export function leaveScreen(){
   setTimeout(() => { location.href = location.pathname; }, 150);   // (still here: the window wasn't ours to close)
 }
 const visible = t => { const W = state.floors[t.floor]?.W, s = t.size || 1; if (!W) return false; for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) if (seenNow[t.floor]?.has((t.y + dy) * W + t.x + dx)) return true; return false; };
+// the valley's sky, painted, beside the weather line (what the TV was sent: the weather's kind and wind, the valley's hour)
+const skyNowSVG = () => { const wx = state.campaign?.wx || state.wx; if (!wx?.kind) return '';
+  return `<span class="sc-sky">${skySVG({ ...wx, hour:state.campaign?.valley?.hour ?? state.valley?.hour ?? 12, gaze:state.dread }, { w:64 })}</span>`; };
 const face = (t, big) => {
   const img = state.art?.[t.id] || state.art?.[t.bid];
   const col = t.kind === 'monster' ? '#c0303a' : t.color || '#e9a54a';
@@ -64,7 +68,7 @@ export function upNext(){
 export function renderScreen(){
   if (!ui.screen || !state) return;
   const c = state.combat, f = state.floors[ui.floor], D = dreadLevel();
-  $('#scTitle').innerHTML = `${esc(f?.name || '')}${state.weather ? ` <span>· ${esc(state.weather)}</span>` : ''}<span class="sc-gaze" title="Strahd's Gaze"><span class="gz-badge">${gazeBadgeSVG(state.dread, { h:30 })}</span> ${state.dread} <i>${esc(D.n)}</i></span>`;
+  $('#scTitle').innerHTML = `${esc(f?.name || '')}${state.weather ? ` <span>· ${skyNowSVG()}${esc(state.weather)}</span>` : ''}<span class="sc-gaze" title="Strahd's Gaze"><span class="gz-badge">${gazeBadgeSVG(state.dread, { h:30 })}</span> ${state.dread} <i>${esc(D.n)}</i></span>`;
   if (c.active){
     const nextIdx = upNext();
     $('#scRibbon').innerHTML = `<span class="sc-round">Round ${c.round}</span>` + c.order.map((id, i) => {
