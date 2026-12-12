@@ -14,6 +14,7 @@ import { fortunePrintPage, FORTUNE_PRINT_CSS } from '../engine/fortune-print.js'
 import { valleyPrintPage, VALLEY_PRINT_CSS } from '../engine/valley-print.js';
 import { valley } from './overworld.js';
 import { calendarPage, CAL_CSS } from '../engine/valley-calendar.js';
+import { companyMessage, companyPrintPage, COMPANY_PRINT_CSS } from '../engine/company-art.js';
 import { VALLEY_PLACES } from '../data/barovia-map.js';
 import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
@@ -282,5 +283,14 @@ export function printCalendar(players = false){
   const where = Object.fromEntries(Object.entries(V?.days || {}).map(([d, id]) => [d, name(id)]));
   const here = V?.journey ? '' : name(V?.at);
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${players ? 'Our days in the valley' : 'The valley\'s calendar'}</title><style>${CAL_CSS}</style></head><body>${calendarPage({ day:V?.day || 1, seed:V?.seed || 'barovia', gaze:state.dread || 1, players, where, here })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The company's portraits (engine/company-art.js) on a landscape page: the heroes' faces in gilt frames on the castle's wall.
+export function printCompany(){
+  const m = companyMessage(state.tokens, { day:state.campaign?.valley?.day, gaze:state.dread || 1, lookOf:t => t.look || heroLook(state.characters?.[t.charId] || t) });
+  if (!m.heroes.length){ toast('No heroes on the map yet to hang on the wall.'); return; }
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the company.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The company</title><style>${COMPANY_PRINT_CSS}</style></head><body>${companyPrintPage(m)}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

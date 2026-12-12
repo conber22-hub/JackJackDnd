@@ -91,7 +91,7 @@ import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, 
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
 import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, showFortune, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
-import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards, printImprov, printPrices, printLedger, printSlips, printDinner, printWanted, printCalendar } from '../game/standees.js';
+import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards, printImprov, printPrices, printLedger, printSlips, printDinner, printWanted, printCalendar, printCompany } from '../game/standees.js';
 import { CAST } from '../data/campaign.js';
 import { faceRecipe } from '../engine/portrait.js';
 
@@ -358,6 +358,7 @@ document.addEventListener('click', e => {
     case 'printFortune': printFortune(); break;
     case 'printValley': printValleyMap(k === 'players'); break;
     case 'printCalendar': printCalendar(k === 'players'); break;
+    case 'printCompany': printCompany(); break;
     case 'printFace': printFaceCards('player', k); break;
     case 'printFaces': printFaceCards('dm'); break;
     case 'printItems': printItemCards(k === 'relics' ? 'relics' : 'carried'); break;

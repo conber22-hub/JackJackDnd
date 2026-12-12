@@ -94,3 +94,13 @@ export function companySVG(m = {}, { w = 1600 } = {}){
   if (!heroes.length) s += `<text x="800" y="420" font-family="Georgia,serif" font-size="30" font-style="italic" text-anchor="middle" fill="#b89878">The frames are waiting.</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${f(w * H / W)}" role="img" aria-label="The company">${s}</svg>`;
 }
+
+// The same gallery on paper, a landscape Letter page to prop up by the table or tape inside the DM's screen.
+export const COMPANY_PRINT_CSS = `@page{size:letter landscape;margin:.3in}body{margin:0;background:#fff}
+.intro{font:13px system-ui,sans-serif;background:#f4eee0;border:1px solid #c8b890;padding:8px 12px;margin:8px}@media print{.intro{display:none}}
+.co{width:10.4in}.co svg{width:100%;height:auto;display:block;border:3px solid #3a2410}
+.cap{font:italic 11px Georgia,serif;color:#5a4028;text-align:center;margin-top:4px}`;
+export function companyPrintPage(m = {}){
+  return `<div class="intro">The company's portraits on one landscape page. Print in colour; turn on background graphics if the wall prints white.</div>
+<div class="co">${companySVG(m, { w:1600 })}</div><div class="cap">${(m.heroes || []).length ? esc((m.heroes || []).map(h => h.name).join(', ')) : 'The frames are waiting.'}</div>`;
+}

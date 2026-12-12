@@ -26,6 +26,7 @@ export const PRINT_SHELF = [
     { act:'printValley', label:'The valley map', about:'Every place in ink on parchment, one page and a four-page poster', paper:'5 pages', home:'Valley tab' },
   ] },
   { g:'On the table', items:[
+    { act:'printCompany', label:'The company', about:'Every hero\'s face in a gilt frame on the castle\'s wall, names on brass plates, to stand by the table', paper:'1 page', home:'Night tab' },
     { act:'printWanted', label:'Wanted posters', about:'Every town\'s posted notices as posters on stained paper, with the hero\'s face when the notice names them', paper:'1 page a name', home:'the ledger\'s Town bounties' },
     { act:'printDinner', label:'The Count\'s table', about:'For session 11: place cards to fold for each hero, Ireena and the empty chair, and silver covers with each smell of home underneath', paper:'2 or 3 pages', home:'Story tab, session 11' },
     { act:'printMap', k:'all', label:'Battle map', about:'This floor at an inch to a square across Letter pages, no secrets on it', paper:'depends on the floor', home:'Maps tab' },

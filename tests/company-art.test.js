@@ -31,3 +31,11 @@ test('the painting has a frame and plate for each hero, the fallen marked, and e
   assert.match(companySVG({ heroes:[{ name:'<b>x</b>', look:'bad' }] }), /&lt;b&gt;x/);
   assert.equal((svg.match(/<svg /g) || []).length, 5);   // the wall and four nested faces
 });
+
+test('the company prints on one page and is on the print shelf', async () => {
+  const { companyPrintPage } = await import('../src/engine/company-art.js');
+  const { PRINT_SHELF } = await import('../src/engine/print-shelf.js');
+  const html = companyPrintPage(companyMessage(pcs(2)));
+  assert.match(html, /Hero 0, Hero 1/); assert.equal((html.match(/aria-label="The company"/g) || []).length, 1);
+  assert.ok(PRINT_SHELF.flatMap(g => g.items).some(i => i.act === 'printCompany'));
+});
