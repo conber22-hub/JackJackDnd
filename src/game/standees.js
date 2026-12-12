@@ -21,6 +21,8 @@ import { DREAD } from '../data/dread.js';
 import { trackerPage, TRACKER_CSS } from '../engine/tracker-print.js';
 import { roadDeckPage, ROAD_DECK_CSS } from '../engine/road-deck.js';
 import { tablesPrintPage, TABLES_PRINT_CSS } from '../engine/tables-print.js';
+import { trapCardsPage, TRAPCARD_CSS } from '../engine/trap-cards.js';
+import { TRAP_KINDS } from '../data/rooms.js';
 import { THEMES } from '../data/themes.js';
 import { ROAD_EVENTS } from '../data/barovia-map.js';
 
@@ -159,5 +161,12 @@ export function printTables(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the tables.'); return; }
   const th = THEMES[state.floors?.[ui.floor]?.theme] || {}, names = Object.fromEntries(Object.entries(BEST).map(([k, b]) => [k, b?.name || k]));
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Whim Die and the Shift table</title><style>${TABLES_PRINT_CSS}</style></head><body>${tablesPrintPage({ whim:whimTable().rows, shift:shiftTable().rows, die:state.grasp?.die || 4, colours:[th.floor, th.wall, th.trim, th.mist], names })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// A DM card for each kind of trap, four to a page (engine/trap-cards.js).
+export function printTrapCards(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the trap cards.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Trap cards</title><style>${TRAPCARD_CSS}</style></head><body>${trapCardsPage(TRAP_KINDS)}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
