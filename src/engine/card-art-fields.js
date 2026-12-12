@@ -4,7 +4,7 @@
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'sigil'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'sigil'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
@@ -23,6 +23,7 @@ export function artFields(c){
     const str = v => typeof v === 'string' && v.length <= 60 ? v : '';
     out.nem = { k:c.nem.k, r:Math.max(1, Math.min(4, c.nem.r | 0)), n:str(c.nem.n), e:str(c.nem.e), s:isId(String(c.nem.s ?? '')) ? c.nem.s : '', sc:Math.max(0, Math.min(9, c.nem.sc | 0)), st:['returning', 'dead'].includes(c.nem.st) ? c.nem.st : '' };
   }
+  if (c.check && typeof c.check === 'object' && isId(c.check.id)) out.check = { id:c.check.id, ok:typeof c.check.ok === 'boolean' ? c.check.ok : null };   // a roll asked of the table
   if (isId(c.sigil)) out.sigil = c.sigil;
   return Object.keys(out).filter(k => k !== 'seed' && k !== 'mood').length ? out : null;
 }

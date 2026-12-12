@@ -8,17 +8,18 @@ import { $, esc, d, uid } from '../util/core.js';
 import { sendToSeat, sendHost, toScreens } from '../net/table.js';
 import { showCard, toast } from '../ui/hud.js';
 import { sfx } from '../audio/sound.js';
+import { checkEmblemSVG } from '../engine/check-emblem.js';
 
 /* ---------- the DM's side ---------- */
 let A = null;   // { id, check, dc, secret, mode, who:[token ids], res:{ id:{ d20, bonus, total, ok, how } }, revealed }
 export const currentAsk = () => A;
 const seated = id => Object.values(state.seats || {}).includes(id);
-const status = () => ({ t:'askState', label:checkById(A.check).label, dc:A.secret ? null : A.dc, who:A.who.map(id => ({ name:tokById(id)?.name || '?', done:!!A.res[id] })) });
+const status = () => ({ t:'askState', check:A.check, label:checkById(A.check).label, dc:A.secret ? null : A.dc, who:A.who.map(id => ({ name:tokById(id)?.name || '?', done:!!A.res[id] })) });
 
 export function askTable({ check, dc = null, secret = false, mode = 'normal', who = [] }){
   const c = checkById(check); if (!c || !who.length){ toast('Pick a roll and who makes it.'); return; }
   A = { id:uid(), check, dc:Number.isFinite(dc) ? dc : null, secret:!!secret, mode, who:[...who], res:{}, revealed:false };
-  for (const id of A.who) if (seated(id)) sendToSeat(id, { t:'ask', id:A.id, tok:id, label:c.label, dc:A.secret ? null : A.dc, mode });
+  for (const id of A.who) if (seated(id)) sendToSeat(id, { t:'ask', id:A.id, tok:id, check:A.check, label:c.label, dc:A.secret ? null : A.dc, mode });
   toScreens(status());
   log(`🎲 The DM asks for ${c.label}${A.dc != null ? ` (DC ${A.dc}${A.secret ? ', secret' : ''})` : ''}: ${A.who.map(id => tokById(id)?.name).join(', ')}.`, true);
   sfx('roll'); refresh();
@@ -40,10 +41,10 @@ export function revealAsk(){
   A.revealed = true;
   const c = checkById(A.check), rows = A.who.map(id => ({ id, name:tokById(id)?.name || '?', ...A.res[id] }));
   const group = A.dc != null && rows.length > 1 ? groupOk(rows) : null;
-  showCard({ kind:rows.some(r => r.nat20) ? 'crit' : '', title:c.label, sub:A.dc != null ? `DC ${A.dc}` : '', ask:true, cat:'dm',   // the TV has its own reveal
+  showCard({ kind:rows.some(r => r.nat20) ? 'crit' : '', check:{ id:A.check, ok:group ?? (rows.length === 1 ? rows[0].ok : null) }, title:c.label, sub:A.dc != null ? `DC ${A.dc}` : '', ask:true, cat:'dm',   // the TV has its own reveal
     lines:rows.map(r => `${esc(r.name)} — ${r.how === 'phone' || r.how === 'dm' ? '🎲 ' : 'd20 '}<b>${r.d20}</b> ${r.bonus >= 0 ? '+' : '−'} ${Math.abs(r.bonus)} = <b>${r.total}</b>${r.ok == null ? '' : r.ok ? ' — <b>success</b>' : ' — <b>fails</b>'}`)
       .concat(group == null ? [] : [`<b>As a group: ${group ? 'they make it' : 'they fail'}</b>`]) });
-  toScreens({ t:'askReveal', label:c.label, dc:A.dc, group, rows:rows.map(r => ({ id:r.id, name:r.name, d20:r.d20, bonus:r.bonus, total:r.total, ok:r.ok })) });
+  toScreens({ t:'askReveal', check:A.check, label:c.label, dc:A.dc, group, rows:rows.map(r => ({ id:r.id, name:r.name, d20:r.d20, bonus:r.bonus, total:r.total, ok:r.ok })) });
   log(`🎲 ${c.label}${A.dc != null ? ` DC ${A.dc}` : ''}: ${rows.map(r => `${r.name} ${r.total}${r.ok == null ? '' : r.ok ? ' ✓' : ' ✗'}`).join(', ')}.`);
   for (const id of A.who) if (seated(id)) sendToSeat(id, { t:'askDone', id:A.id });
   refresh();
@@ -67,7 +68,7 @@ export function renderAskBar(){
 /* ---------- the player's side: the prompt on their phone ---------- */
 export function askPrompt(m){
   const me = tokById(m.tok);
-  $('#askBox').innerHTML = `<h3>🎲 ${esc(m.label)}</h3><div class="muted">${esc(me?.name || 'You')}${m.dc != null ? ` · DC ${m.dc}` : ''}${m.mode === 'adv' ? ' · with <b>advantage</b> (roll two, keep the higher)' : m.mode === 'dis' ? ' · with <b>disadvantage</b> (roll two, keep the lower)' : ''}</div>
+  $('#askBox').innerHTML = `${m.check ? `<div class="ask-emblem">${checkEmblemSVG(m.check, { w:110 })}</div>` : ''}<h3>🎲 ${esc(m.label)}</h3><div class="muted">${esc(me?.name || 'You')}${m.dc != null ? ` · DC ${m.dc}` : ''}${m.mode === 'adv' ? ' · with <b>advantage</b> (roll two, keep the higher)' : m.mode === 'dis' ? ' · with <b>disadvantage</b> (roll two, keep the lower)' : ''}</div>
     <div class="muted">Roll your d20 and tap what it shows — the app adds your bonus.</div>
     <div class="d20grid">${Array.from({ length:20 }, (_, i) => `<button class="btn ${i === 19 ? 'primary' : i === 0 ? 'danger' : ''}" data-ask="${i + 1}">${i + 1}</button>`).join('')}</div>
     <div class="row"><button class="btn" data-ask="roll">🎲 Roll for me</button></div>`;

@@ -17,6 +17,7 @@ import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { courtPortraitSVG } from '../engine/court-portrait.js';
+import { checkEmblemSVG } from '../engine/check-emblem.js';
 import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
 import { gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeals } from '../engine/cond-seals.js';
@@ -167,7 +168,7 @@ export function screenMsg(m){
     // ask the table (game/asks.js): who's still rolling, then everyone's result at once
     case 'askState': {
       const el = $('#scAsk'); el.classList.remove('hidden');
-      el.innerHTML = `<b>🎲 ${esc(m.label)}</b>${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}<div>${m.who.map(w => `<span class="${w.done ? 'done' : ''}">${esc(w.name)}${w.done ? ' ✓' : ' …'}</span>`).join('')}</div>`;
+      el.innerHTML = `${m.check ? `<span class="ask-emblem small">${checkEmblemSVG(m.check, { w:64 })}</span>` : ''}<b>🎲 ${esc(m.label)}</b>${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}<div>${m.who.map(w => `<span class="${w.done ? 'done' : ''}">${esc(w.name)}${w.done ? ' ✓' : ' …'}</span>`).join('')}</div>`;
       return true;
     }
     case 'askClear': $('#scAsk').classList.add('hidden'); return true;
@@ -181,7 +182,7 @@ export function screenMsg(m){
       $('#scAsk').classList.add('hidden');
       const rows = m.rows.map((r, i) => { const t = tokById(r.id) || { name:r.name };
         return `<div class="sc-roll ${r.ok === true ? 'ok' : r.ok === false ? 'no' : ''} ${r.d20 === 20 ? 'n20' : r.d20 === 1 ? 'n1' : ''}" style="animation-delay:${.35 + i * .45}s">${face(t, true)}<b>${r.total}</b><span>🎲 ${r.d20} ${r.bonus >= 0 ? '+' : '−'} ${Math.abs(r.bonus)}</span><i>${esc(r.name)}${r.ok === true ? ' ✓' : r.ok === false ? ' ✗' : ''}</i></div>`; }).join('');
-      show(`<div class="sc-reveal"><h2>${esc(m.label)}${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}</h2><div class="sc-rolls">${rows}</div>${m.group == null ? '' : `<h3 style="animation-delay:${.6 + m.rows.length * .45}s">${m.group ? 'They make it — together.' : 'Not enough of them.'}</h3>`}</div>`);
+      show(`<div class="sc-reveal">${m.check ? `<div class="ask-emblem big">${checkEmblemSVG(m.check, { w:170, ok:m.group ?? (m.rows.length === 1 ? m.rows[0].ok : null) })}</div>` : ''}<h2>${esc(m.label)}${m.dc != null ? ` <span>DC ${m.dc}</span>` : ''}</h2><div class="sc-rolls">${rows}</div>${m.group == null ? '' : `<h3 style="animation-delay:${.6 + m.rows.length * .45}s">${m.group ? 'They make it — together.' : 'Not enough of them.'}</h3>`}</div>`);
       clearTimeout(S.revealT); S.revealT = setTimeout(() => over.classList.add('hidden'), 14000);
       return true;
     }
