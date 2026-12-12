@@ -86,22 +86,32 @@ export function showCard(c, share = true){
   if (calm){ remember(c); if ($('#cardLayer').children.length){ waitingCards.push(c); moreChip(); return; } }
   renderCard(c, share, calm);
 }
+/* The picture over a card, drawn here from its few fields (each device paints it itself); the Chronicle uses it too. */
+export function cardPoster(c, w = 960){
+  if (!c || typeof c !== 'object') return '';
+  return Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w, h:Math.round(w * 9 / 16) })
+    : c.place ? placePoster(placeById(String(c.place)), { w, h:Math.round(w * 9 / 16), mood:String(c.mood || '') })
+    : c.creature ? creatureSVG(c.creature, { w })
+    : c.find?.length ? findSVG(c.find, { w })
+    : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w })
+    : c.relic ? relicCardSVG(String(c.relic), { w })
+    : c.downtime && DOWNTIME_KINDS.includes(c.downtime.a) ? downtimeSVG(c.downtime.a, { col:String(c.downtime.col || ''), seed:c.downtime.seed >>> 0 }, { w })   // 🌙 days off
+    : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') }, { w })   // 🌙 the night's rest
+    : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w, seed:c.seed >>> 0 })   // 🌙 the valley by night
+    : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w })   // 🃏 the fortune's spread
+    : c.clock && CLOCKS.find(k => k.id === c.clock) ? clockCardSVG(CLOCKS.find(k => k.id === c.clock), 99, { w }) : '';   // ⏱ a clock of the campaign, full   // 🏺 one of Arc II's arms, won
+}
+/* A small picture for a card kept in the Chronicle: its poster, or its face, or its sigil. */
+export function cardThumb(c, w = 360){
+  if (!c || typeof c !== 'object') return '';
+  try { return cardPoster(c, w) || (c.face ? portraitSVG(String(c.face), { w:Math.round(w / 3) }) : '') || (c.sigil ? sigilSVG(c.sigil, { w:Math.round(w / 3) }) : ''); } catch { return ''; }
+}
 function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
   el.className = 'pop ' + (c.kind || '');
   // a picture over the card, drawn here from a few fields: 🎬 a session's title card, 🏞 a place in the valley,
   // 👹 a creature's plate, 💰 what was found on a candle-lit table, 👁 the Count's eye open as wide as his Gaze
-  const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 })
-    : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540, mood:String(c.mood || '') })
-    : c.creature ? creatureSVG(c.creature, { w:960 })
-    : c.find?.length ? findSVG(c.find, { w:960 })
-    : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 })
-    : c.relic ? relicCardSVG(String(c.relic), { w:960 })
-    : c.downtime && DOWNTIME_KINDS.includes(c.downtime.a) ? downtimeSVG(c.downtime.a, { col:String(c.downtime.col || ''), seed:c.downtime.seed >>> 0 }, { w:960 })   // 🌙 days off
-    : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') }, { w:960 })   // 🌙 the night's rest
-    : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w:960, seed:c.seed >>> 0 })   // 🌙 the valley by night
-    : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w:960 })   // 🃏 the fortune's spread
-    : c.clock && CLOCKS.find(k => k.id === c.clock) ? clockCardSVG(CLOCKS.find(k => k.id === c.clock), 99, { w:960 }) : '';   // ⏱ a clock of the campaign, full   // 🏺 one of Arc II's arms, won
+  const poster = cardPoster(c, 960);
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');
