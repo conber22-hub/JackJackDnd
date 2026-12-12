@@ -19,6 +19,8 @@ import { syncTokens } from '../render/minis.js';
 import { buildFloor } from '../render/floors.js';
 import { focusTile } from '../render/scene.js';
 import { toast, showCard } from '../ui/hud.js';
+import { plateFor } from '../engine/monster-moment.js';
+import { ROAD_EVENT_ART } from '../engine/road-event-art.js';
 import { renderPanel } from '../ui/panels.js';
 import { addToInit, riseFrom } from './combat.js';
 import { newDelve } from './build.js';
@@ -116,7 +118,10 @@ export function makeCamp(L = ui.floor){
 
 /* ---------- what happens on the road ---------- */
 const eventOn = (L, id) => state.floors[L]?.events?.find(e => e.id === id);
-export function readEvent(L, id){ const e = eventOn(L, id); if (e) showCard({ kind:'', title:e.label, flair:e.text }); }
+// 🧭 its picture: the creature that comes (its own plate), or what the road shows (engine/road-event-art.js)
+export function readEvent(L, id){ const e = eventOn(L, id); if (!e) return;
+  const b = Array.isArray(e.enc) && e.enc.length ? BEST[e.enc[0]?.[0]] : null;
+  showCard({ kind:'', title:e.label, flair:e.text, ...(b ? { creature:plateFor(b) } : ROAD_EVENT_ART.includes(e.label) ? { roadev:e.label } : {}) }); }
 export function springEvent(L, id){
   const e = eventOn(L, id);
   if (e?.nem){ springNemesis(L, e); e.sprung = true; buildFloor(L); changed(); return; }   // one of the Count's court
