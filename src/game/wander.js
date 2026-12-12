@@ -117,7 +117,7 @@ export function startWander(sheet){
   t.floor = 0; t.x = at.x; t.y = at.y;
   placeCompanions();
   enterView(); syncTokens();
-  showCard({ kind:'seep', ...WAKE, ...(ui.handheld ? { lines:WAKE_HANDHELD } : {}), stay:true }, false);   // (it waits to be read: it says how to play)
+  showCard({ kind:'seep', ...WAKE, ...(ui.handheld ? { lines:WAKE_HANDHELD } : {}), journey:'wake', stay:true }, false);   // (it waits to be read: it says how to play)
   log(`🗡 ${t.name} wakes in the Village of Barovia.`);
   addQuest('west', true);
   changed(); saveNow();
@@ -386,7 +386,7 @@ export const levelReady = () => { const s = sheetOf(); return !!s && partyLevel(
 export function checkLevels(){
   const w = W(), L = levelFor(w.xp);
   for (const m of members().slice(1)){ const sh = state.characters[m.charId]; if (sh && (+sh.lvl || 1) < L){ applyCharacter(autoLevel(sh, L), { place:false }); m.hp = m.maxHp; toast(`${m.name} is level ${L} now.`); } }
-  if (levelReady() && w.lvlSeen < L){ w.lvlSeen = L; showCard({ kind:'', title:`Level ${L}!`, flair:'You feel the road in your bones, and something more than the road. Open the menu (☰) to level up.' }, false); }
+  if (levelReady() && w.lvlSeen < L){ w.lvlSeen = L; showCard({ kind:'', journey:'level', seed:L, title:`Level ${L}!`, flair:'You feel the road in your bones, and something more than the road. Open the menu (☰) to level up.' }, false); }
   syncTokens();
 }
 // Level the hero up: the game's choices (auto), or a sheet the player made in the creator.
@@ -748,7 +748,7 @@ function finishFight(won){
     openVictory(summary, { party, names, faces:{}, callings:Object.fromEntries(order.map(tokById).filter(o => o?.calling).map(o => [o.id, { calling:o.calling, color:o.callColor }])), xp:{ before:xpWas, after:w.xp, next:nextWas || w.xp, level:lvlWas },
       onClose:() => { if (moods.length) showCard({ kind:'', title:'The party', lines:moods }, false); if (levelReady()) bus.emit('levelReady'); } });   // (how the companions took it; a level to take: straight to it)
     setTimeout(() => { for (const m of members()){ try { const f = faceOf(m); if (f) setVictoryFace(m.id, f); } catch {} } }, 60);
-  } else showCard({ kind:'', title:'The fight is over', flair:pick(WON), lines }, false);
+  } else showCard({ kind:'', title:'The fight is over', flair:pick(WON), lines, journey:'won', seed:W().fights | 0 }, false);
   Object.assign(rt, { endAt:0, acting:'', heroKey:'', target:null, cast:false, bonus:false });
   const V = valley();
   if (xp) questEvent({ k:'win', road:onRoad(), from:V.journey?.from, to:V.journey?.to, place:onRoad() ? null : V.at });
@@ -762,7 +762,7 @@ function finishFight(won){
 function fallen(summary = null, order = []){
   rt.endAt = 0;
   const wake = () => { if (!continueWander({ safe:true })){ for (const m of members()){ m.dead = false; m.dying = null; if (m.flags) m.flags.slain = false; m.hp = m.maxHp; } syncTokens(); changed(); } else wakeAtOven(); };
-  if (!summary || typeof document === 'undefined'){ showCard({ kind:'seep', ...LOST }, false); setTimeout(wake, 2600); return; }
+  if (!summary || typeof document === 'undefined'){ showCard({ kind:'seep', ...LOST, journey:'lost' }, false); setTimeout(wake, 2600); return; }
   const party = members().map(m => m.id);
   const names = Object.fromEntries([...party, ...order].map(tokById).filter(Boolean).map(o => [o.id, o.name]));
   openDefeat(summary, { party, names, faces:{}, from:wakePlace(), onClose:wake });
@@ -840,7 +840,7 @@ export function setOut(to, { quiet = false } = {}){
   if (!onRoad()) return false;
   W().quiet = 0; fresh(); enterView();
   const p = placeById(to);
-  if (!quiet) showCard({ kind:'', title:`The road to ${p.name}`, sub:clockText(), flair:'The last house falls behind. The fog closes in, and the trees come right down to the road.' }, false);
+  if (!quiet) showCard({ kind:'', place:to, title:`The road to ${p.name}`, sub:clockText(), flair:'The last house falls behind. The fog closes in, and the trees come right down to the road.' }, false);
   changed(); saveNow(); return true;
 }
 // The menu's Travel, as a crossing (the screen fogs over, the road's name slides in)
