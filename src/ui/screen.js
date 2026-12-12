@@ -22,6 +22,7 @@ import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
 import { gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeals } from '../engine/cond-seals.js';
 import { skySVG } from '../engine/sky-art.js';
+import { narrFrameSVG } from '../engine/narr-art.js';
 import { BEST } from '../data/bestiary.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -138,7 +139,7 @@ export function screenMsg(m){
   switch (m.t){
     case 'narrate':
       if (m.off){ over.classList.add('hidden'); return true; }
-      show(`<div class="sc-narr">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<p class="type">${esc(m.text || '').replace(/\n/g, '<br>')}</p></div>`);
+      show(`<div class="sc-frame">${narrFrameSVG({ gaze:state?.dread || 1, seed:String(m.text || '').length })}</div><div class="sc-narr">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<p class="type">${esc(m.text || '').replace(/\n/g, '<br>')}</p></div>`);
       return true;
     case 'intro':
       show(`<div class="sc-intro">${m.face ? `<div class="sc-face">${portraitSVG(String(m.face), { w:520 })}</div>` : m.nem ? `<div class="sc-face">${courtPortraitSVG(m.nem, { w:520 })}</div>` : m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
@@ -156,7 +157,7 @@ export function screenMsg(m){
       show(`<div class="sc-cover">${coverSVG({ w:1600, h:900 })}</div><div class="sc-join">${scannable(m.url) ? `<div class="qr">${qrSvg(m.url)}</div>` : ''}<div><h2>Join the table</h2><p>${scannable(m.url) ? 'Point your phone\'s camera here' : 'Open Dread Delve on your phone'}, choose <i>Accept the invitation</i>, and the code is</p><div class="code">${esc(m.code || '')}</div></div></div>`);
       return true;
     case 'handout':
-      show(`<div class="sc-hand">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<img src="${m.img}" alt=""></div>`);
+      show(`<div class="sc-frame">${narrFrameSVG({ gaze:state?.dread || 1, seed:7 })}</div><div class="sc-hand">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<img src="${m.img}" alt=""></div>`);
       return true;
     case 'scMode':
       S.dark = m.mode === 'dark';
