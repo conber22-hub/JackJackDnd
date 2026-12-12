@@ -26,3 +26,7 @@ test('no nameplate when asked, and a stranger without a recipe still gets a stea
   assert.equal(faceRecipe('someone-new').name, 'someone-new');
   assert.ok(!/NaN|undefined/.test(portraitSVG('someone-new')));
 });
+test('every companion of the Wanderer has a painted face for the conversation window', async () => {
+  const { COMPANIONS } = await import('../src/data/wander.js');
+  for (const c of COMPANIONS){ assert.ok(FACES[c.id], `no portrait for ${c.id}`); assert.equal(FACES[c.id].name, c.name); assert.ok(!/NaN|undefined/.test(portraitSVG(c.id, { plate:false }))); }
+});

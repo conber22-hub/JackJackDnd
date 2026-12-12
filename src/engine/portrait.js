@@ -44,6 +44,13 @@ export const FACES = {
   hag:       { name:'The hag of Berez', title:'Who trades in memories', skin:'sallow', head:[52, 78, .45], hair:['wild', '#c8c4b0'], garb:['shawl', '#2a3020', '#6a7a3a'], eyes:'#d8f070', back:['reeds', 'marsh'], mark:'warts', prop:'none', nose:'long' },
   knight:    { name:'The last knight', title:'Of Argynvostholt', skin:'grey', head:[56, 76, .8], hair:['short', '#3a3430'], garb:['armour', '#3a3836', '#ff7a2a'], eyes:'#a8e0ff', back:['banner', 'ember'], mark:'burns', prop:'sword' },
   singer:    { name:'The first singer', title:'Of Yester Hill', skin:'warm', head:[50, 72, .5], hair:['long', '#3a2a1a'], garb:['dress', '#2a4a24', '#d8c890'], eyes:'#a0ff80', back:['vines', 'moss'], mark:'rot', prop:'none', crown:'flowers' },
+  // the Wanderer's companions (data/wander.js), met on the roads when the valley is walked alone
+  ilse:      { name:'Ilse Varga', title:'The last of the village watch', skin:'light', head:[52, 76, .7], hair:['bun', '#6a4a30'], garb:['coat', '#4a3a2a', '#9a6a4a'], eyes:'', back:['mist', 'night'], mark:'scar', prop:'sword', brows:'sharp' },
+  dorin:     { name:'Brother Dorin', title:'A priest who stopped praying', skin:'pale', head:[48, 78, .5], hair:['short', '#4a3a30'], garb:['cowl', '#6a6a70', '#9a98a8'], eyes:'', back:['candles', 'stone'], mark:'tired', prop:'candle' },
+  tamas:     { name:'Tamas Holt', title:'A lamplighter with light fingers', skin:'warm', head:[52, 64, .6], hair:['hat', '#3a3020'], garb:['jacket', '#3a4a2a', '#5f7a52'], eyes:'', back:['window', 'night'], mark:'smile', prop:'none' },
+  ness:      { name:'Ness Vale', title:'The last voice on the wire', skin:'olive', head:[50, 72, .6], hair:['short', '#1e1a18'], garb:['armour', '#4a5a64', '#658594'], eyes:'', back:['mist', 'sea'], mark:'scar', prop:'none' },
+  melas:     { name:'Melas of the Quay', title:'The wrestler with one sandal', skin:'olive', head:[62, 72, .95], hair:['bald', '#8a8a80'], garb:['jacket', '#5a4a3a', '#e0d4b8'], eyes:'', back:['candles', 'ember'], mark:'lines', prop:'none', beard:'#c8c0b0' },
+  rada:      { name:'Rada Vesk', title:'The woman who rang for bread', skin:'warm', head:[52, 72, .6], hair:['bun', '#b8b4ac'], garb:['apron', '#3a2a24', '#c8b898'], eyes:'', back:['candles', 'candle'], mark:'lines', prop:'none' },
   undertow:  { name:'The Undertow', title:'Under every floor', skin:'grey', head:[60, 84, .5], hair:['wild', '#0a2a2a'], garb:['cowl', '#062024', '#2ac0b0'], eyes:'#5af0e0', back:['halo', 'sea'], mark:'rot', prop:'none' },
 };
 export const FACE_IDS = Object.keys(FACES);

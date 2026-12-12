@@ -5,6 +5,7 @@
    The follow camera (below) eases after the hero and turns, cranes and cycles views with the right stick, L / R, [ ] - = V. */
 import { heroLook } from '../engine/look.js';
 import { heroBadgeSVG } from '../engine/hero-portrait.js';
+import { portraitSVG } from '../engine/portrait.js';
 import { magicWord } from '../game/calling.js';
 import { emblemSvg } from './emblems.js';
 import { deathSaveOpen, deathSavePress, dyingBadge } from './deathsave.js';
@@ -153,7 +154,7 @@ export function renderHud(){
   // a conversation
   const tv = talkView(); show('wdTalk', !!tv);
   if (tv){ talkSel.i = Math.min(talkSel.i, tv.options.length - 1);
-    put('wdTalk', `<div class="wd-tt"><b>${esc(tv.title)}</b>${tv.sub ? `<span>${esc(tv.sub)}</span>` : ''}</div><div class="wd-tx">${esc(tv.text)}</div>
+    put('wdTalk', `${tv.face ? `<div class="wd-talk-face">${portraitSVG(tv.face, { w:150, plate:false })}</div>` : ''}<div class="wd-tt"><b>${esc(tv.title)}</b>${tv.sub ? `<span>${esc(tv.sub)}</span>` : ''}</div><div class="wd-tx">${esc(tv.text)}</div>
       <div class="wd-opts">${optList(tv.options.map(talkRow), talkSel.i, k => `data-act="wdSay" data-k="${esc(tv.options[k].k)}"`)}</div>`);  keepInView('wdTalk'); }
   // the menu
   show('wdMenuBox', menu.open); $('#wdMenuBox')?.classList.toggle('wd-dock', menu.open && !!state.combat.active && ['strike', 'actions', 'spells'].includes(menu.page));

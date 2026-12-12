@@ -264,13 +264,13 @@ export function talkView(){
   const c = companionById(tk.id);
   if (tk.party){
     const n = approvalOf(c.id), lo = loyalty(n), qd = QUESTS.find(q => q.from === c.id), can = questOpen(qd, W());
-    return { title:c.name, sub:`${c.title} · ${lo.label} (${n})`, text:tk.text || MOOD[c.id]?.[lo.k] || c.ask,
+    return { face:c.id, title:c.name, sub:`${c.title} · ${lo.label} (${n})`, text:tk.text || MOOD[c.id]?.[lo.k] || c.ask,
       options:[...(can ? [{ k:'quest', label:'"Is there something you need?"' }] : []), { k:'ask', label:'"What keeps you going?"' }, { k:'bye', label:'Leave' }] };
   }
   const met = (W().met[c.id] ||= {});
   const waiting = met.refused !== undefined && W().fights <= met.refused;
   const ch = c.check;
-  return { title:c.name, sub:c.title, text:tk.text || (met.seen ? c.ask : c.hello),
+  return { face:c.id, title:c.name, sub:c.title, text:tk.text || (met.seen ? c.ask : c.hello),
     options:[
       { k:'pitch', label:`${c.pitch}${ch ? ` (${ch.skill} or ${ch.alt}, ${ch.dc})` : ''}`, off:waiting ? 'Not until you have done something.' : '' },
       { k:'ask', label:'"What keeps you here?"' },
