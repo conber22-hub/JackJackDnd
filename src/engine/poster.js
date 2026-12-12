@@ -29,6 +29,9 @@ export const PALETTES = {
   mill:    { sky:['#0c0812', '#2e1e3a', '#7a5a7a'], glow:'#f0c070', ridges:['#2a1e30', '#1c1422', '#120c16', '#07050a'], mist:'#c0a8c8', moon:'#f6ecf6', title:'#eedcf0', accent:'#a07ab0' },
   town:    { sky:['#0a0a10', '#2a2638', '#8a6a5a'], glow:'#ffc070', ridges:['#26222e', '#1a1720', '#100e14', '#070609'], mist:'#c8b8b8', moon:'#f8eedc', title:'#f8e4c0', accent:'#c88a3a' },
   church:  { sky:['#06080e', '#18223a', '#4a5a80'], glow:'#ffe0a0', ridges:['#1a2030', '#121724', '#0b0e16', '#05060a'], mist:'#b0b8d0', moon:'#eef2ff', title:'#e8ecfa', accent:'#7a8ac8' },
+  mists:   { sky:['#0e1014', '#3a3e48', '#9aa0aa'], glow:'#e8eef8', ridges:['#3a3e46', '#2c3038', '#1e2128', '#0e1014'], mist:'#e0e4ec', moon:'#ffffff', title:'#f0f2f8', accent:'#a8b0c0' },
+  gates:   { sky:['#0a0a0c', '#2a2a30', '#70707a'], glow:'#d8d0c0', ridges:['#28282e', '#1c1c22', '#121216', '#07070a'], mist:'#c8c8d0', moon:'#f4f2ee', title:'#ecebe6', accent:'#9a9aa8' },
+  crossroads:{ sky:['#0c0806', '#2e2018', '#7a5a40'], glow:'#e8a060', ridges:['#2a1e16', '#1c140e', '#120c08', '#070403'], mist:'#c8b098', moon:'#f8e8d0', title:'#f4e0c4', accent:'#b07a4a' },
   warrens: { sky:['#060204', '#200810', '#5a1a24'], glow:'#ff6a5a', ridges:['#1e0a10', '#14060a', '#0c0306', '#050103'], mist:'#c87a80', moon:'#ffd8d8', title:'#f8d0d0', accent:'#c83040' },
   village: { sky:['#0c0a10', '#2a2430', '#6a5a5a'], glow:'#f0b070', ridges:['#2a2228', '#1c171c', '#110e12', '#070608'], mist:'#c0b0b0', moon:'#f4ece0', title:'#f2e0c0', accent:'#a07a4a' },
 };
@@ -194,10 +197,35 @@ function church(cx, gy, s, P, r){
     <circle cx="${cx}" cy="${f(gy - 92 * s)}" r="${f(60 * s)}" fill="url(#${P.id}h)"/><circle cx="${cx}" cy="${f(gy - 92 * s)}" r="${f(19 * s)}" fill="${P.glow}"/>${rose}
     <path d="M${f(cx - 10 * s)} ${gy} V${f(gy - 30 * s)} a${f(10 * s)} ${f(10 * s)} 0 0 1 ${f(20 * s)} 0 V${gy} Z" fill="${P.glow}" opacity=".55"/>`;
 }
+// The Gates of Barovia: two great pillars, their headless watchers, the iron gates standing half open on the road.
+function gates(cx, gy, s, P){
+  const pillar = x => `<rect x="${f(cx + (x - 16) * s)}" y="${f(gy - 150 * s)}" width="${f(32 * s)}" height="${f(152 * s)}"/><rect x="${f(cx + (x - 20) * s)}" y="${f(gy - 158 * s)}" width="${f(40 * s)}" height="${f(10 * s)}"/>
+    <path d="M${f(cx + (x - 12) * s)} ${f(gy - 158 * s)} L${f(cx + (x - 10) * s)} ${f(gy - 200 * s)} L${f(cx + (x - 18) * s)} ${f(gy - 214 * s)} L${f(cx + (x + 14) * s)} ${f(gy - 214 * s)} L${f(cx + (x + 10) * s)} ${f(gy - 200 * s)} L${f(cx + (x + 12) * s)} ${f(gy - 158 * s)} Z"/>`;
+  const bars = (x0, dir) => Array.from({ length:6 }, (_, i) => { const x = cx + (x0 + dir * i * 9) * s; return `<rect x="${f(x)}" y="${f(gy - 110 * s)}" width="${f(2.6 * s)}" height="${f(110 * s)}"/><path d="M${f(x - 2 * s)} ${f(gy - 110 * s)} l${f(3.3 * s)} ${f(-9 * s)} l${f(3.3 * s)} ${f(9 * s)} Z"/>`; }).join('');
+  return `<g fill="#050506">${pillar(-90)}${pillar(90)}<g transform="rotate(-6 ${f(cx - 74 * s)} ${gy})">${bars(-70, 1)}<rect x="${f(cx - 74 * s)}" y="${f(gy - 80 * s)}" width="${f(52 * s)}" height="${f(3 * s)}"/></g>
+    <g transform="rotate(14 ${f(cx + 74 * s)} ${gy})">${bars(68, -1)}<rect x="${f(cx + 22 * s)}" y="${f(gy - 80 * s)}" width="${f(52 * s)}" height="${f(3 * s)}"/></g>
+    <path d="M${f(cx - 40 * s)} ${f(gy + 2 * s)} L${f(cx - 140 * s)} ${f(gy + 200 * s)} L${f(cx + 140 * s)} ${f(gy + 200 * s)} L${f(cx + 40 * s)} ${f(gy + 2 * s)} Z" opacity=".5"/></g>`;
+}
+// The crossroads: a gallows with its rope, a leaning signpost with four arms.
+function crossroads(cx, gy, s, P){
+  return `<g fill="#050302" stroke="#050302" stroke-linecap="round"><rect x="${f(cx - 70 * s)}" y="${f(gy - 160 * s)}" width="${f(10 * s)}" height="${f(162 * s)}" stroke="none"/><rect x="${f(cx - 74 * s)}" y="${f(gy - 162 * s)}" width="${f(110 * s)}" height="${f(9 * s)}" stroke="none"/>
+    <path d="M${f(cx - 60 * s)} ${f(gy - 124 * s)} L${f(cx - 26 * s)} ${f(gy - 156 * s)}" stroke-width="${f(5 * s)}" fill="none"/><path d="M${f(cx + 24 * s)} ${f(gy - 154 * s)} L${f(cx + 24 * s)} ${f(gy - 96 * s)}" stroke-width="${f(1.6 * s)}" fill="none"/>
+    <circle cx="${f(cx + 24 * s)}" cy="${f(gy - 88 * s)}" r="${f(8 * s)}" fill="none" stroke-width="${f(1.8 * s)}"/>
+    <g transform="rotate(6 ${f(cx + 120 * s)} ${gy})"><rect x="${f(cx + 116 * s)}" y="${f(gy - 110 * s)}" width="${f(7 * s)}" height="${f(112 * s)}" stroke="none"/>
+      <path d="M${f(cx + 122 * s)} ${f(gy - 100 * s)} h${f(50 * s)} l${f(8 * s)} ${f(6 * s)} l${f(-8 * s)} ${f(6 * s)} h${f(-50 * s)} Z M${f(cx + 116 * s)} ${f(gy - 80 * s)} h${f(-46 * s)} l${f(-8 * s)} ${f(6 * s)} l${f(8 * s)} ${f(6 * s)} h${f(46 * s)} Z M${f(cx + 122 * s)} ${f(gy - 58 * s)} h${f(40 * s)} l${f(7 * s)} ${f(5 * s)} l${f(-7 * s)} ${f(5 * s)} h${f(-40 * s)} Z" stroke="none"/></g></g>
+    <circle cx="${f(cx - 110 * s)}" cy="${f(gy - 20 * s)}" r="${f(30 * s)}" fill="url(#${P.id}h)" opacity=".7"/><circle cx="${f(cx - 110 * s)}" cy="${f(gy - 20 * s)}" r="${f(3 * s)}" fill="${P.glow}"/>`;
+}
+// The Mist Wall: nothing but the road running into a white that does not end.
+function mistWall(cx, gy, s, P, r){
+  const banks = Array.from({ length:9 }, (_, i) => `<ellipse cx="${f(cx + (r() - .5) * 500 * s)}" cy="${f(gy - (20 + i * 22) * s)}" rx="${f((220 + r() * 200) * s)}" ry="${f((30 + r() * 30) * s)}" fill="${P.mist}" opacity="${f(.16 + r() * .12)}"/>`).join('');
+  return `<path d="M${f(cx - 30 * s)} ${f(gy + 200 * s)} L${f(cx - 6 * s)} ${gy} L${f(cx + 6 * s)} ${gy} L${f(cx + 30 * s)} ${f(gy + 200 * s)} Z" fill="#0a0b0e" opacity=".7"/>
+    <g filter="url(#${P.id}b)">${banks}<ellipse cx="${cx}" cy="${f(gy - 90 * s)}" rx="${f(420 * s)}" ry="${f(120 * s)}" fill="${P.mist}" opacity=".3"/></g>
+    <g filter="url(#${P.id}b)" opacity=".8"><ellipse cx="${cx}" cy="${f(gy - 60 * s)}" rx="${f(260 * s)}" ry="${f(80 * s)}" fill="#fff" opacity=".25"/></g>`;
+}
 // the far-off castle that watches every other poster from its rock
 const farCastle = (x, y, s) => `<g fill="#000" opacity=".55"><path d="M${f(x - 18 * s)} ${f(y)} l${f(4 * s)} ${f(-24 * s)} l${f(3 * s)} 0 l${f(2 * s)} ${f(-14 * s)} l${f(2 * s)} ${f(14 * s)} l${f(6 * s)} 0 l${f(2 * s)} ${f(-30 * s)} l${f(2 * s)} ${f(30 * s)} l${f(5 * s)} 0 l${f(4 * s)} ${f(24 * s)} Z"/></g>`;
 
-const LANDMARK = { castle, tower, beacon:hall, abbey, winery, marsh, hill:hillTree, depths, lake:village, village, inn, house:narrowHouse, cellar:depths, camp, wreck, mill, town:walledTown, church, warrens:depths };
+const LANDMARK = { castle, tower, beacon:hall, abbey, winery, marsh, hill:hillTree, depths, lake:village, village, inn, house:narrowHouse, cellar:depths, camp, wreck, mill, town:walledTown, church, warrens:depths, gates, crossroads, mists:mistWall };
 const UNDER = new Set(['depths', 'cellar', 'warrens']);   // below ground: no sky, a shaft of light from above
 
 /* The poster. scene: a PALETTES key; title, sub (a line under it), kicker (small, above: "Session 11"); w×h in px. */
@@ -215,7 +243,7 @@ export function posterSVG({ scene = 'village', title = '', sub = '', kicker = ''
     ? `<rect x="0" y="${f(gy + 4)}" width="${W}" height="${f(H - gy)}" fill="url(#${id}w)"/>` + Array.from({ length:26 }, () => { const y = gy + 10 + r() * (H - gy - 20), x = r() * W, l = 30 + r() * 160; return `<rect x="${f(x)}" y="${f(y)}" width="${f(l)}" height="1.4" fill="${P.moon}" opacity="${f(.08 + r() * .2)}"/>`; }).join('')
       + (under ? '' : Array.from({ length:18 }, (_, i) => { const y = gy + 8 + i * (H - gy) / 18, wd = moonR * (1.6 - i * .06) * (.5 + r() * .7); return `<rect x="${f(moonX - wd / 2 + (r() - .5) * moonR * .4)}" y="${f(y)}" width="${f(wd)}" height="${f(1.5 + r() * 2)}" fill="${P.moon}" opacity="${f(.5 - i * .025)}"/>`; }).join(''))
     : '';
-  const lm = (LANDMARK[scene] || village)(lmX, gy, H / 900 * ({ castle:1.7, marsh:1.9, village:1.6, lake:1.6, inn:1.6, camp:1.5, mill:1.6, church:1.5, wreck:2.1, house:1.45 }[scene] || 1.35), P, r);
+  const lm = (LANDMARK[scene] || village)(lmX, gy, H / 900 * ({ castle:1.7, marsh:1.9, village:1.6, lake:1.6, inn:1.6, camp:1.5, mill:1.6, church:1.5, wreck:2.1, gates:1.4, crossroads:1.5, mists:1.5, house:1.45 }[scene] || 1.35), P, r);
   const far = scene === 'castle' || under ? '' : farCastle(W * (.86 + r() * .06), H * .47, H / 900 * 1.2);
   const mistFront = Array.from({ length:5 }, (_, i) => `<ellipse cx="${f(r() * W)}" cy="${f(gy + (i - 1) * H * .03)}" rx="${f(W * (.25 + r() * .2))}" ry="${f(H * .03)}" fill="${P.mist}" opacity="${f(.1 + r() * .1)}" filter="url(#${id}b)"/>`).join('');
   const titleSize = Math.min(H * .11, W * 1.25 / Math.max(10, title.length));   // (long titles shrink to fit inside the frame)
@@ -263,4 +291,15 @@ export function posterForNumber(sessions, n, size){ const s = sessions.find(x =>
 export function sessionPoster(session, { w, h } = {}){
   const [title, sub] = String(session?.title || '').split(/\s+[—–-]\s+/);
   return posterSVG({ scene:sceneFor(session), title:title || '', sub:sub || '', kicker:`Session ${session?.n ?? ''}`, seed:(session?.n ?? 0) + 7, w, h });
+}
+
+// A place in the valley as a painted vista (the Valley's arrivals, the Wanderer's first sight of somewhere): its kind picks
+// the scene; Krezk is the abbey's, Argynvostholt the beacon's. Same place → the same picture everywhere.
+const PLACE_SCENE = { mists:'mists', gates:'gates', village:'village', crossroads:'crossroads', castle:'castle', coffin:'wreck', camp:'camp', mill:'mill',
+  town:'town', lake:'lake', ruin:'beacon', swamp:'marsh', vineyard:'winery', hill:'hill', tower:'tower' };
+const PLACE_BY_ID = { krezk:'abbey', argyn:'beacon' };
+export const sceneForPlace = place => PLACE_BY_ID[place?.id] || PLACE_SCENE[place?.kind] || 'village';
+export function placePoster(place, { w = 1600, h = 900, kicker = 'The valley of Barovia', sub = '' } = {}){
+  if (!place) return '';
+  return posterSVG({ scene:sceneForPlace(place), title:String(place.name || '').replace(/^The /, ''), sub, kicker, seed:hash(place.id) % 997 + 3, w, h });
 }

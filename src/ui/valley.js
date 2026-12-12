@@ -14,7 +14,8 @@ import { transport } from '../game/workshop.js';
 import { wagonOut, wagonHours, describeWagon, EVENT_KINDS } from '../game/wagons.js';
 import { mountAtlas } from '../render/atlas.js';
 import { gfx } from '../render/gfx.js';
-import { mapIcon } from '../engine/map-icons.js';   // ink drawings for the places, not emoji
+import { mapIcon } from '../engine/map-icons.js';
+import { placePoster } from '../engine/poster.js';   // 🏞 each place painted   // ink drawings for the places, not emoji
 
 // The 3D view needs its models (loaded from beside the app): no button in the offline
 // file or on a device with models off — the SVG is the map there.
@@ -110,8 +111,9 @@ export function valleyTab(){
     <div class="muted">${V.journey ? `On the road to <b>${esc(placeById(V.journey.to).name)}</b>.` : `The party is at <b>${esc(here.name)}</b>.`} ${V.visited.length} of ${VALLEY_PLACES.length} places seen · ${V.journeys} journey${V.journeys === 1 ? '' : 's'}.</div>
     <div class="trait">🕯 <b>${esc(clockText())}</b>${V.weather ? ` · ${esc(V.weather)}` : ''}</div>
     ${ui.atlas3d ? '<div id="atlasBox"></div>' : mapSVG(V, sel, onRoute)}
-    <div class="card sel"><div class="hd"><span class="nm">${GLYPH[p.kind] || ''} ${esc(p.name)}</span>${V.visited.includes(p.id) ? '' : '<span class="muted">not yet seen</span>'}</div>
+    <div class="card sel"><div class="poster-thumb" data-act="placeTv" data-k="${p.id}" title="Show this place on the TV">${placePoster(p, { w:640, h:360 })}</div><div class="hd"><span class="nm">${GLYPH[p.kind] || ''} ${esc(p.name)}</span>${V.visited.includes(p.id) ? '' : '<span class="muted">not yet seen</span>'}</div>
       <div class="look">${esc(p.blurb)}</div>
+      <div class="row"><button class="btn small" data-act="placeTv" data-k="${p.id}">🏞 Show on the TV</button></div>
       ${p.sessions.length ? `<div class="trait"><b>Sessions here.</b> ${p.sessions.map(n => `<span class="chip" data-act="session" data-k="${n}">${n}</span>`).join('')}</div>` : ''}
       ${p.state ? `<div class="row"><label>Mood</label><select class="txt" style="width:auto" data-edit="place" data-k="${p.state}">${PLACE_STATES.map(st => opt(st, st, (state.campaign.places[p.state] || 'quiet') === st)).join('')}</select></div>` : ''}`;
   if (plan && !V.journey) h += `<div class="trait"><b>The way.</b> ${plan.path.map(id => esc(placeById(id).name)).join(' → ')} · ${plan.stretches.length} stretch${plan.stretches.length === 1 ? '' : 'es'} of road · about ${plan.stretches.reduce((h, st) => h + (WAY_HOURS[VALLEY_ROADS.find(r => r.id === st.road).way] || 2), 0)} hours on foot</div>

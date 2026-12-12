@@ -27,7 +27,8 @@ import { PROPS } from '../data/props.js';
 import { fightCandidates } from '../engine/fight.js';
 import { renderAskBar } from '../game/asks.js';
 import { sfx } from '../audio/sound.js';
-import { posterForNumber } from '../engine/poster.js';
+import { posterForNumber, placePoster } from '../engine/poster.js';
+import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -77,7 +78,8 @@ export function showCard(c, share = true){
 function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
   el.className = 'pop ' + (c.kind || '');
-  const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 }) : '';   // 🎬 a session's title card, drawn here
+  const poster = Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w:960, h:540 })
+    : c.place ? placePoster(placeById(String(c.place)), { w:960, h:540 }) : '';   // 🏞 or a place in the valley, painted   // 🎬 a session's title card, drawn here
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');

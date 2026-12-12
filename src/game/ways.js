@@ -105,7 +105,9 @@ export function arriveThere(){
   return cross(() => {
     arrive({ quiet:true }); enterPlace(to); W().quiet = 0; freshRun();
     placeCompanions(); enterView(); inAtWay(came); questEvent({ k:'arrive', place:to }); changed(); saveNow();
-    return bannerHere(first ? placeById(to)?.blurb || '' : '');
+    // 🏞 the first time they come somewhere, the place itself, painted (the banner then carries only the name and the hour)
+    if (first && placeById(to)) showCard({ kind:'', title:placeById(to).name, flair:placeById(to).blurb || '', place:to }, false);
+    return bannerHere('');
   });
 }
 // Off the end of a stretch: the next one, in at its far edge

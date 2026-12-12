@@ -13,7 +13,8 @@ import { goFloor } from '../game/actions.js';
 import { currentTurn } from '../game/rules.js';
 import { qrSvg, scannable } from '../util/qr.js';
 import { keepAwake } from '../util/wake.js';
-import { posterForNumber } from '../engine/poster.js';
+import { posterForNumber, placePoster } from '../engine/poster.js';
+import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -130,7 +131,7 @@ export function screenMsg(m){
       show(`<div class="sc-intro">${m.face ? `<div class="sc-face">${portraitSVG(String(m.face), { w:520 })}</div>` : m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
       return true;
     case 'poster': {   // 🎬 a session's title card (drawn here from its number)
-      const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : '';
+      const svg = Number.isInteger(m.n) ? posterForNumber(SESSIONS, m.n, { w:1920, h:1080 }) : m.place ? placePoster(placeById(m.place), { w:1920, h:1080 }) : '';
       if (!svg){ over.classList.add('hidden'); return true; }
       show(`<div class="sc-poster">${svg}</div>`);
       return true; }

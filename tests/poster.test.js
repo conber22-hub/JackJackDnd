@@ -43,3 +43,16 @@ test('Arc I has places of its own, not one village for every session', async () 
   assert.ok(new Set(arc1).size >= 9, `Arc I scenes: ${arc1.join(', ')}`);
   for (const s of SESSIONS){ const svg = sessionPoster(s, { w:800, h:450 }); assert.ok(!/NaN|undefined/.test(svg), `session ${s.n}`); }
 });
+
+test('every place in the valley paints as its own vista', async () => {
+  const { VALLEY_PLACES } = await import('../src/data/barovia-map.js');
+  const { placePoster, sceneForPlace } = await import('../src/engine/poster.js');
+  for (const p of VALLEY_PLACES){
+    const svg = placePoster(p, { w:640, h:360 });
+    assert.match(svg, /^<svg /); assert.ok(!/NaN|undefined/.test(svg), p.id);
+    assert.ok(svg.includes(p.name.replace(/^The /, '').toUpperCase().replace(/'/g, '&#39;')), `${p.id} titled`);
+    assert.ok(PALETTES[sceneForPlace(p)], `${p.id} has a palette`);
+  }
+  assert.equal(sceneForPlace({ id:'krezk', kind:'town' }), 'abbey');
+  assert.equal(placePoster(null), '');
+});
