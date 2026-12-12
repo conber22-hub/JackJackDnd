@@ -35,6 +35,7 @@ import { findSVG, itemFind } from '../engine/find-art.js';
 import { relicCardSVG } from '../engine/relic-art.js';
 import { clockCardSVG } from '../engine/clock-art.js';
 import { fortuneSpreadSVG } from '../engine/fortune-art.js';
+import { nightSVG, NIGHT_KINDS } from '../engine/night-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
 import { sigilSVG } from '../engine/spell-sigil.js';
@@ -94,6 +95,7 @@ function renderCard(c, share, calm){
     : c.find?.length ? findSVG(c.find, { w:960 })
     : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 })
     : c.relic ? relicCardSVG(String(c.relic), { w:960 })
+    : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w:960, seed:c.seed >>> 0 })   // 🌙 the valley by night
     : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w:960 })   // 🃏 the fortune's spread
     : c.clock && CLOCKS.find(k => k.id === c.clock) ? clockCardSVG(CLOCKS.find(k => k.id === c.clock), 99, { w:960 }) : '';   // ⏱ a clock of the campaign, full   // 🏺 one of Arc II's arms, won
   if (poster) el.classList.add('has-poster');

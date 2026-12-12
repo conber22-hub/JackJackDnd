@@ -6,6 +6,7 @@ import { BEST } from '../data/bestiary.js';
 import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT, FORTUNE } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
 import { armsReport } from '../engine/arms.js';
+import { nightKindOf, hashText } from '../engine/night-art.js';
 import { dinnerCourses } from '../engine/bonds.js';
 import { pickNight } from '../engine/night-pool.js';
 import { rollDice, pick, clamp } from '../util/core.js';
@@ -85,7 +86,7 @@ export function showFortune(){
   const C = camp(), up = FORTUNE.filter(f => String(C.fortune?.[f.id] || '').trim()).map(f => f.id);
   showCard({ kind:'', title:'The cards are read', sub:up.length ? `${up.length} of ${FORTUNE.length} turned` : 'Five cards, face down', fortune:up, cat:'world' });
 }
-export function shareNight(){ const C = camp(); if (!C.lastNight) return; if (/^Omen/.test(C.lastNight)) sendWhisper(C.lastNight.replace(/^Omen:\s*/, '')); else showCard({ kind:'', title:'The valley', flair:C.lastNight.replace(/^\w+:\s*/, '') }); }
+export function shareNight(){ const C = camp(); if (!C.lastNight) return; if (/^Omen/.test(C.lastNight)) sendWhisper(C.lastNight.replace(/^Omen:\s*/, '')); else showCard({ kind:'', title:'The valley', flair:C.lastNight.replace(/^\w+:\s*/, ''), night:nightKindOf(C.lastNight) || undefined, seed:hashText(C.lastNight) }); }   // 🌙 with its scene painted
 export function setSessionGaze(n){ const s = sessionById(n); if (s) setDread(s.gaze); }
 export function markBeat(n, key, on){ const C = camp(); (C.done[n] ||= {})[key] = on; changed(); }
 // Arc II: which arms against the Undertow the party holds (Story tab)

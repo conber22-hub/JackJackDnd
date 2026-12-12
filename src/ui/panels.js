@@ -51,6 +51,7 @@ import { armsReport } from '../engine/arms.js';
 import { armsShelfSVG } from '../engine/relic-art.js';
 import { clockSVG } from '../engine/clock-art.js';
 import { fortuneSpreadSVG } from '../engine/fortune-art.js';
+import { nightSVG, nightKindOf, hashText } from '../engine/night-art.js';
 import { sessionPoster } from '../engine/poster.js';
 import { handoutsFor, handoutSVG } from '../engine/handouts.js';
 import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
@@ -575,7 +576,7 @@ function storyTab(){
     ${armsDesk(C)}
     <h4>Roll the night</h4>
     <div class="row">${['omen', 'road', 'dinner', 'rumor', 'stain'].map(k => `<button class="btn small" data-act="night" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
-    ${C.lastNight ? `<div class="look">${esc(C.lastNight)}</div><div class="row"><button class="btn small" data-act="shareNight">Show the table</button></div>` : ''}
+    ${C.lastNight ? `${nightKindOf(C.lastNight) ? `<div class="fortune-art">${nightSVG(nightKindOf(C.lastNight), { w:340, seed:hashText(C.lastNight) })}</div>` : ''}<div class="look">${esc(C.lastNight)}</div><div class="row"><button class="btn small" data-act="shareNight">Show the table</button></div>` : ''}
     <h4>Counsel</h4><div class="look">${esc(C.counsel || 'Draw a card.')}</div><div class="row"><button class="btn small" data-act="night" data-k="counsel">Draw another</button></div>
     <h4>The fortune</h4><div class="fortune-art">${fortuneSpreadSVG(FORTUNE.filter(f => (C.fortune[f.id] || '').trim()).map(f => f.id), { w:340 })}</div><div class="muted">Write down what the cards said, so it is never lost. A card turns face up once it has words.</div>
     <div class="row"><button class="btn small" data-act="showFortune">Show the table the spread</button></div>
