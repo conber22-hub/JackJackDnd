@@ -681,33 +681,34 @@ export function runFx(src, fx, quiet){
     const [rad, save, dc, dice, type, cond] = p;
     const targets = state.tokens.filter(t => t.floor === L && !t.dead && !t.flags.gone && t.id !== src.id &&
       cheb(t.x, t.y, src.x, src.y) <= +rad && (kind === 'aoeall' || side(t) !== side(src)));
-    const base = rollDice(dice).total, lines = [];
+    const base = rollDice(dice).total, lines = []; let savedN = 0;
     for (const t of targets){
       let dmg = base, ok = false, r = 0;
-      if (save !== 'none'){ const S = saveRoll(t, save); r = saveTxt(S); ok = S.tot >= +dc; if (ok) dmg = Math.floor(dmg / 2); }
+      if (save !== 'none'){ const S = saveRoll(t, save); r = saveTxt(S); ok = S.tot >= +dc; if (ok){ dmg = Math.floor(dmg / 2); savedN++; } }
       const df = defend(t, dmg, type);
       lines.push(`${esc(t.name)}${save !== 'none' ? ` — ${save.toUpperCase()} save ${r} vs ${dc}: <b>${ok ? 'saved' : 'failed'}</b> →` : ' →'} <b>${df.n}</b>${defNote(df, dmg)}${!ok && cond ? condTxt(t, cond) : ''}`);
       if (cond && !ok && CONDITIONS[cond]) addCond(t, cond, 1);
       applyDamage(t, df.n, type, src, true);
     }
     if (!targets.length) lines.push('No one was close enough.');
-    showCard({ kind:'seep', title:`${src.name}: ${type}`, sub:`${dice} ${type}${save !== 'none' ? ` · DC ${dc} ${save.toUpperCase()}` : ''} · ${+rad * 5} ft.`, lines });
+    showCard({ kind:'seep', burst:{ ty:String(type || ''), ft:+rad * 5, n:targets.length, s:savedN }, title:`${src.name}: ${type}`, sub:`${dice} ${type}${save !== 'none' ? ` · DC ${dc} ${save.toUpperCase()}` : ''} · ${+rad * 5} ft.`, lines });
     log(`${src.name} area effect: ${targets.length} caught.`);
   }
   else if (kind === 'party' || kind === 'save'){
     // party:<save>:<dc>:<dice>:<type>:<cond|pit|->:<all|random>   save:<save>:<dc>:<cond>[:all|random]
     const [save, dc, dice, type, cond, who] = kind === 'save' ? [p[0], p[1], '0', 'psychic', p[2], p[3] || 'all'] : p;
     let targets = partyOn(L); if (who === 'random' && targets.length) targets = [pick(targets)];
-    const base = dice && dice !== '0' ? rollDice(dice).total : 0, lines = [];
+    const base = dice && dice !== '0' ? rollDice(dice).total : 0, lines = [], held = [];
     for (const t of targets){
-      const S = saveRoll(t, save), r = saveTxt(S), ok = S.tot >= +dc, raw = ok ? Math.floor(base / 2) : base, df = defend(t, raw, type), dmg = df.n;
+      const S = saveRoll(t, save), r = saveTxt(S), ok = S.tot >= +dc; held.push(ok); const raw = ok ? Math.floor(base / 2) : base, df = defend(t, raw, type), dmg = df.n;
       lines.push(`${esc(t.name)} — ${String(save).toUpperCase()} ${r} vs ${dc}: <b>${ok ? 'saved' : 'failed'}</b>${raw ? ` → ${dmg} ${type}${defNote(df, raw)}` : ''}${!ok && cond && cond !== '-' ? (cond === 'pit' ? ' + dragged down' : condTxt(t, cond)) : ''}`);
       if (dmg) applyDamage(t, dmg, type, src, true);
       if (!ok && cond === 'pit' && !t.dead) setTimeout(() => fall(t), 500);
       else if (!ok && cond && CONDITIONS[cond]) addCond(t, cond, 1);
     }
     if (!targets.length) lines.push('No one is on this floor.');
-    if (!quiet) showCard({ kind:'', title:`${String(save).toUpperCase()} save · DC ${dc}`, sub:src.name, lines });
+    const ab = String(save).slice(0, 3).toLowerCase(), all = held.length && held.every(Boolean), none = held.length && !held.some(Boolean);   // 🎲 the ability's emblem, like any roll asked of the table
+    if (!quiet) showCard({ kind:'', ...(['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(ab) ? { check:{ id:`save:${ab[0].toUpperCase()}${ab.slice(1)}`, ok:all ? true : none ? false : null } } : {}), title:`${String(save).toUpperCase()} save · DC ${dc}`, sub:src.name, lines });
   }
   else if (kind === 'condall'){
     const [tag, cond, rounds] = p, hit = state.tokens.filter(t => t.floor === L && !t.dead && hasTag(t, tag));

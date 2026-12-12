@@ -1,10 +1,10 @@
 /* The few small fields a card's picture is drawn from (a session number, a place id and its mood, a creature,
-   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding, a hidden refuge, a signpost, a roadside horror, a side road's place, what the road shows, a word with the folk, the Whim Die).
+   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a turn of the Wanderer's road, a thing handled, a sigil, the party's holding, a hidden refuge, a signpost, a roadside horror, a side road's place, what the road shows, a word with the folk, the Whim Die, a blast).
    The Chronicle keeps these with each card it records, so the record is illustrated, and each device paints the
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate', 'refuge', 'sign', 'horror', 'site', 'roadev', 'talk', 'whim'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'journey', 'obj', 'cm', 'sigil', 'estate', 'refuge', 'sign', 'horror', 'site', 'roadev', 'talk', 'whim', 'burst'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
@@ -30,6 +30,10 @@ export function artFields(c){
   if (c.sign && typeof c.sign === 'object'){   // 🪧 a signpost: its arms, or scraped bare
     const arms = (Array.isArray(c.sign.w) ? c.sign.w : []).filter(a => Array.isArray(a) && isId(a[0]) && ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se'].includes(a[1])).slice(0, 6).map(a => [a[0], a[1]]);
     if (arms.length || c.sign.x) out.sign = arms.length ? { w:arms } : { x:1 };
+  }
+  if (c.burst && typeof c.burst === 'object'){   // 💥 a blast: its damage, its reach, how many it caught, how many saved
+    const ty = isId(c.burst.ty) ? c.burst.ty.toLowerCase() : '';
+    out.burst = { ty, ft:Math.max(0, Math.min(999, c.burst.ft | 0)), n:Math.max(0, Math.min(99, c.burst.n | 0)), s:Math.max(0, Math.min(99, c.burst.s | 0)) };
   }
   if (c.whim && typeof c.whim === 'object' && [4, 6, 8, 10, 12].includes(c.whim.d)){   // 🦇 the Whim Die: its size, what it rolled, the row's name
     out.whim = { d:c.whim.d, r:Math.max(1, Math.min(12, c.whim.r | 0)), n:typeof c.whim.n === 'string' ? c.whim.n.slice(0, 60) : '' };
