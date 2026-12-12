@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { moonOf, moonPhase, phaseName, moonSVG, calendarDays, calendarPage, MOONS, MOON_DAYS, YEAR_DAYS } from '../src/engine/valley-calendar.js';
+import { weatherFor } from '../src/engine/weather.js';
+import { PRINT_SHELF } from '../src/engine/print-shelf.js';
+
+test('thirteen moons of 28 days make the weather\'s year', () => {
+  assert.equal(MOONS.length * MOON_DAYS, YEAR_DAYS);
+  assert.deepEqual(moonOf(1), { n:1, name:MOONS[0], first:1, year:1, season:'autumn' });
+  assert.equal(moonOf(29).n, 2); assert.equal(moonOf(29).first, 29);
+  assert.equal(moonOf(365).n, 1); assert.equal(moonOf(365).year, 2);
+  // the moon's season agrees with the weather's season at the moon's middle day
+  for (let n = 0; n < 13; n++){ const mid = n * 28 + 14; assert.equal(moonOf(mid).season, weatherFor(mid, { seed:'x' }).season, `moon ${n + 1}`); }
+});
+
+test('the moon is new on the first day and full on the fifteenth', () => {
+  assert.equal(moonPhase(1), 0); assert.equal(phaseName(moonPhase(1)), 'New moon');
+  assert.equal(phaseName(moonPhase(15)), 'Full moon'); assert.equal(phaseName(moonPhase(8)), 'First quarter');
+  assert.match(moonSVG(.5), /<circle[^>]*fill="#f0e8c8"/);
+  assert.doesNotMatch(moonSVG(0), /f0e8c8/);
+  assert.match(moonSVG(.8), /scale\(-1 1\)/);   // waning lit on the left
+});
+
+test('the DM sees three likely days ahead, the players none', () => {
+  const where = { 3:'Vallaki' };
+  const dm = calendarDays({ day:10, seed:'s', gaze:3, where, here:'Krezk' });
+  assert.equal(dm.length, 28); assert.equal(dm[0].day, 1);
+  assert.ok(dm.slice(0, 10).every(b => b.wx)); assert.ok(dm.slice(10, 13).every(b => b.wx && b.likely)); assert.ok(dm.slice(13).every(b => !b.wx));
+  assert.equal(dm[9].today, true); assert.equal(dm[9].place, 'Krezk'); assert.equal(dm[2].place, 'Vallaki');
+  assert.equal(dm[14].full, true);
+  assert.equal(dm[4].wx.kind, weatherFor(5, { seed:'s', gaze:3, hour:12 }).kind);
+  const pl = calendarDays({ day:10, seed:'s', gaze:3, players:true });
+  assert.ok(pl.slice(10).every(b => !b.wx && !b.likely));
+});
+
+test('the page has a box a day, today ringed, and only the DM\'s copy says likely', () => {
+  const html = calendarPage({ day:33, seed:'s', gaze:2, where:{ 30:'Krezk & Co' } });
+  assert.equal((html.match(/<td class="day/g) || []).length, 28);
+  assert.equal((html.match(/day today/g) || []).length, 1);
+  assert.match(html, /The Smoke Moon/); assert.match(html, /Krezk &amp; Co/); assert.match(html, /Likely:/);
+  assert.doesNotMatch(calendarPage({ day:33, seed:'s', players:true }), /Likely:/);
+});
+
+test('both calendars are on the print shelf', () => {
+  const all = PRINT_SHELF.flatMap(g => g.items).filter(i => i.act === 'printCalendar');
+  assert.deepEqual(all.map(i => i.k || ''), ['', 'players']);
+});

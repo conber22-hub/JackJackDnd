@@ -22,6 +22,7 @@ export const PRINT_SHELF = [
     { act:'printCards', label:'Creature cards', about:'Everyone on this floor with stats, attacks and wound boxes', paper:'4 to a page', home:'Tokens tab' },
     { act:'printImprov', label:'Improv sheets', about:'Names for the folk and the Vistani, then trades, habits, voices, looks, wants and fears, all d30 tables to roll a stranger', paper:'3 pages, sideways', home:'Tokens tab' },
     { act:'printFaces', label:'DM face cards', about:'All eighteen faces: wants, fears, voice, if they die', paper:'5 pages', home:'Story tab' },
+    { act:'printCalendar', label:'The valley\'s calendar', about:'This moon a day to a box: the moon\'s face, the sky painted, where they arrived, and the next three days\' likely weather', paper:'1 page', home:'Valley tab' },
     { act:'printValley', label:'The valley map', about:'Every place in ink on parchment, one page and a four-page poster', paper:'5 pages', home:'Valley tab' },
   ] },
   { g:'On the table', items:[
@@ -36,6 +37,7 @@ export const PRINT_SHELF = [
   ] },
   { g:'In the players\' hands', items:[
     { act:'printSlips', label:'Whispers and omens', about:'Every rumour and omen the story has reached, on slips with a night painting, to hand over one at a time', paper:'2 or 3 pages', home:'Story tab' },
+    { act:'printCalendar', k:'players', label:'Their calendar', about:'The days so far, each with its moon, its sky and where they were, to pencil the story in', paper:'1 page', home:'Valley tab' },
     { act:'printPrices', label:'What things cost', about:'The smith, the peddler and the priest, their goods painted and priced at the Gaze as it stands', paper:'1 page', home:'Valley tab' },
     { act:'printCrib', label:'Crib cards', about:'A turn in a fight and the rules they meet on the front, every condition with its seal on the back', paper:'1 sheet, both sides, for four', home:'Tokens tab' },
     { act:'printSpells', label:'Spell cards', about:'Every spell a hero has, with their save DC and attack', paper:'4 to a page', home:'Tokens tab' },

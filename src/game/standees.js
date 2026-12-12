@@ -13,6 +13,8 @@ import { primerPage, PRIMER_CSS } from '../engine/primer-print.js';
 import { fortunePrintPage, FORTUNE_PRINT_CSS } from '../engine/fortune-print.js';
 import { valleyPrintPage, VALLEY_PRINT_CSS } from '../engine/valley-print.js';
 import { valley } from './overworld.js';
+import { calendarPage, CAL_CSS } from '../engine/valley-calendar.js';
+import { VALLEY_PLACES } from '../data/barovia-map.js';
 import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
 import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
@@ -268,5 +270,17 @@ export function printWanted(town = ''){
   const towns = town && TOWN_LAWS[town] ? [town] : Object.keys(TOWN_LAWS).filter(k => bountyNotices(L, k).length);
   const body = towns.length ? towns.map(k => wantedPages(bountyNotices(L, k), { town:k, likenessFor })).join('') : wantedPages([], { town:town || 'vallaki' });
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Wanted</title><style>${WANTED_CSS}</style></head><body>${body}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The valley's calendar (engine/valley-calendar.js): the moon they are living through, a day to a box with its sky and
+// where they arrived. players: their copy, with no likely weather for the days to come.
+export function printCalendar(players = false){
+  const V = valley();
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the calendar.'); return; }
+  const name = id => VALLEY_PLACES.find(p => p.id === id)?.name || '';
+  const where = Object.fromEntries(Object.entries(V?.days || {}).map(([d, id]) => [d, name(id)]));
+  const here = V?.journey ? '' : name(V?.at);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${players ? 'Our days in the valley' : 'The valley\'s calendar'}</title><style>${CAL_CSS}</style></head><body>${calendarPage({ day:V?.day || 1, seed:V?.seed || 'barovia', gaze:state.dread || 1, players, where, here })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
