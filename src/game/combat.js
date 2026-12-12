@@ -1,6 +1,7 @@
 /* COMBAT — initiative, attacks, damage, death hooks, the fx language, and the Dread's round-end tide. */
 import { walk } from '../engine/tiles.js';
 import { blowKind } from '../engine/blow-art.js';
+import { seepSeed } from '../engine/seep-art.js';
 import { buildFloor } from '../render/floors.js';
 import { state, ui, tokById, tokenAt, side, makeMonster, log, dreadLevel, isDM } from '../engine/state.js';
 import { freeTilesNear, randomRoomTile, updateVision, spotFor, seenNow, reach, pathTo } from '../engine/grid.js';
@@ -311,7 +312,7 @@ export function startTurn(){
   }
   if (t.flags.rising){
     t.dead = false; t.hp = 1; t.flags.rising = false; t.flags.rose = true;
-    showCard({ kind:'seep', title:`${t.name} gets back up`, flair:'The tendrils pull the body upright by the collarbones. It was never finished dying.', lines:['Unfinished Death — it returns at 1 HP. Radiant or fire damage keeps it down.'] });
+    showCard({ kind:'seep', seep:{ k:'rise', s:seepSeed(t.id) }, title:`${t.name} gets back up`, flair:'The tendrils pull the body upright by the collarbones. It was never finished dying.', lines:['Unfinished Death — it returns at 1 HP. Radiant or fire damage keeps it down.'] });
     syncTokens(); burst(t.floor, t.x, t.y, '#9cc23c');
   }
   // ⛨ a Ward comes back whole at the start of its bearer's turn, if nothing touched them since their last one
@@ -581,7 +582,7 @@ export function kill(t, type, by){
       const bloom = (seed && BEST[seed.src]?.fam === 'bloom') || (latched && BEST[latcher.bid]?.fam === 'bloom') || hasTag(by || {}, 'bloom');
       t.flags.seeded = true; t.flags.riser = bloom && BEST['bloom-vessel'] ? 'bloom-vessel' : 'husk';
       const what = BEST[t.flags.riser].name;
-      showCard({ kind:'seep', title:`${t.name} has been seeded`, flair:bloom ? 'Green-black threads bloom under the skin. Something is already using the bones.' : 'The Seepling stops feeding and starts burrowing.',
+      showCard({ kind:'seep', seep:{ k:'seeded', s:seepSeed(t.id) }, title:`${t.name} has been seeded`, flair:bloom ? 'Green-black threads bloom under the skin. Something is already using the bones.' : 'The Seepling stops feeding and starts burrowing.',
         lines:[`<b>Seeded:</b> rises as a ${what} at the start of the next round unless they get magical healing (or Lesser Restoration) first. Fire or radiant on the body stops it.`] });
     }
   }
@@ -589,7 +590,7 @@ export function kill(t, type, by){
   const hooks = BEST[t.bid]?.hooks?.onDeath || [];
   if (hooks.includes('unfinished') && !t.flags.rose && !radiant){
     t.flags.rising = true;
-    showCard({ kind:'seep', title:`${t.name} drops…`, flair:'…and keeps twitching. Something under the skin is still deciding.', lines:['Unfinished Death: it rises at 1 HP on its next turn unless the corpse takes radiant or fire damage or is destroyed.'] });
+    showCard({ kind:'seep', seep:{ k:'twitch', s:seepSeed(t.id) }, title:`${t.name} drops…`, flair:'…and keeps twitching. Something under the skin is still deciding.', lines:['Unfinished Death: it rises at 1 HP on its next turn unless the corpse takes radiant or fire damage or is destroyed.'] });
     return;
   }
   t.flags.rising = false;
@@ -608,7 +609,7 @@ export function kill(t, type, by){
       else toast(`Endless Division d6 = ${r}: the hands stay down… for now.`);
       continue;
     }
-    if (fx.startsWith('aoeall')) showCard({ kind:'seep', title:`${t.name} bursts`, flair:'The membrane gives. Everything inside it comes out at once.' });
+    if (fx.startsWith('aoeall')) showCard({ kind:'seep', seep:{ k:'burst', s:seepSeed(t.id) }, title:`${t.name} bursts`, flair:'The membrane gives. Everything inside it comes out at once.' });
     runFx(t, fx);
   }
 }
@@ -618,7 +619,7 @@ function seedRises(t){
     const h = spawnAt(t.flags.riser || 'husk', t.floor, t.x, t.y, true);
     if (h){ h.name = `${t.flags.riser === 'bloom-vessel' ? 'Vessel' : 'Husk'} of ${t.name}`; h.flags.from = t.id; if (state.art[t.id]) state.art[h.id] = state.art[t.id]; }
     const i = state.combat.order.indexOf(t.id); if (i >= 0){ state.combat.order.splice(i, 1); if (i < state.combat.idx) state.combat.idx--; }
-    showCard({ kind:'seep', title:`${t.name} stands up`, flair:`It is ${t.name}'s face. It is not ${t.name}.`, lines:['The Seep has taken the body. Restore them from the Tokens tab if the table rules otherwise.'] });
+    showCard({ kind:'seep', seep:{ k:'mimic', s:seepSeed(t.id) }, title:`${t.name} stands up`, flair:`It is ${t.name}'s face. It is not ${t.name}.`, lines:['The Seep has taken the body. Restore them from the Tokens tab if the table rules otherwise.'] });
     log(`☣ ${t.name} is taken by the Seep.`);
   } else infest(t, 'The seed has finished growing.', t.flags.riser);
 }
@@ -885,7 +886,7 @@ export function infest(t, why, as = 'husk'){
   Object.assign(t, { kind:'monster', bid:nb.id, name:his ? `Risen ${base}` : `${nb.id === 'husk' ? 'Husk' : 'Vessel'} of ${base}`, color:nb.color, ac:nb.ac, maxHp:avgDice(nb.hp), speed:nb.speed,
     attacks:nb.attacks.map(a => ({ ...a })), dead:false, flags:{}, conds:[], size:1, init:nb.init });
   t.hp = t.maxHp;
-  showCard({ kind:his ? '' : 'seep', title:his ? 'The dead are his' : 'The Seep takes the body', flair:why || `Grey-green threads stitch through what used to be ${base}. It stands.` });
+  showCard({ kind:his ? '' : 'seep', seep:{ k:his ? 'his' : 'takes', s:seepSeed(base) }, title:his ? 'The dead are his' : 'The Seep takes the body', flair:why || `Grey-green threads stitch through what used to be ${base}. It stands.` });
   if (state.combat.active && state.combat.floor === t.floor) addToInit(t);
   syncTokens(); riseFrom(t); changed();
 }
