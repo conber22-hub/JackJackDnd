@@ -9,6 +9,7 @@ import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
 import { dmScreenPage, SCREEN_CSS } from '../engine/dm-screen-print.js';
 import { creatureCardsPage, creatureCardList, CARD_CSS } from '../engine/creature-cards.js';
 import { BEST } from '../data/bestiary.js';
+import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
 import { CAMPAIGN } from '../data/campaign.js';
 
 export function printStandees(){
@@ -64,5 +65,16 @@ export function printCreatureCards(){
   if (!list.length){ toast('No creatures on this floor to print.'); return; }
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the creature cards.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Creature cards</title><style>${CARD_CSS}</style></head><body>${creatureCardsPage(list, { title:`Creature cards · ${state.floors?.[ui.floor]?.name || 'this floor'}` })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// A card for every spell a hero knows (engine/spell-cards.js), four to a page: the one hero asked for, or every caster.
+export function printSpellCards(id){
+  const all = Object.values(state?.characters || {}), list = id ? all.filter(c => c.id === id) : all;
+  const cards = list.flatMap(heroSpellCards);
+  if (!cards.length){ toast(id ? 'This hero has no spells to print yet.' : 'Nobody has spells to print yet.'); return; }
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the spell cards.'); return; }
+  const title = list.length === 1 ? `${String(list[0].name || 'Hero').replace(/[<>&"]/g, '')}'s spells` : 'Spell cards';
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${SPELLCARD_CSS}</style></head><body>${spellCardsPage(cards, { title })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
