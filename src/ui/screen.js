@@ -24,6 +24,7 @@ import { condSeals } from '../engine/cond-seals.js';
 import { skySVG } from '../engine/sky-art.js';
 import { narrFrameSVG } from '../engine/narr-art.js';
 import { noteSVG } from '../engine/note-art.js';
+import { darkSVG } from '../engine/dark-art.js';
 import { BEST } from '../data/bestiary.js';
 import { SESSIONS } from '../data/campaign.js';
 
@@ -163,6 +164,7 @@ export function screenMsg(m){
     case 'scMode':
       S.dark = m.mode === 'dark';
       $('#scDark').classList.toggle('hidden', !S.dark);
+      if (S.dark) $('#scDark').innerHTML = `<div class="dk">${darkSVG({ gaze:state?.dread || 1, seed:Date.now() % 97 })}</div>`;   // 🕯 one candle, and eyes in the dark
       if (m.mode !== 'dark') over.classList.add('hidden');
       afterScreenState(); return true;
     case 'scFollow': S.follow = !!m.on; if (S.follow) frameAction(true); afterScreenState(); return true;
