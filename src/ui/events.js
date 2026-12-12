@@ -78,7 +78,7 @@ import { propAction, selectProp, selectedProp, actorFor, editProp } from '../gam
 import { goToMap, returnToParty, forgetMap } from '../game/maps.js';
 import { setCardOnly, cardAct, cardStep } from './cards.js';
 import { askTable, answerAsk, revealAsk, cancelAsk, clearAsk, currentAsk } from '../game/asks.js';
-import { passNote, recapText, showPoster } from '../game/night.js';
+import { passNote, recapText, showPoster, sendArtHandout } from '../game/night.js';
 import { openScreenWindow, setMode as nightMode, setFollow, sendLook, narrate, clearScreen, showJoin, toggleQr, partyRoom, introduce, reshowHandout, setTimer, showHandout } from '../game/night.js';
 import { valleyMapHTML } from './valley.js';
 import { makeCamp, setHour } from '../game/overworld.js';
@@ -315,6 +315,7 @@ document.addEventListener('click', e => {
     case 'sessGaze': setSessionGaze(+k); break;
     case 'readOpen': { const se = sessionById(k); readAloud(se.title, se.open, { poster:se.n, stay:true }); } break;   // 🎬 with its title card
     case 'posterTv': showPoster(+k); break;
+    case 'artHandout': sendArtHandout(k); break;   // 📜 a handout drawn in code (Story tab)
     case 'readEnd': { const se = sessionById(k); readAloud(`End of session ${se.n}`, se.ending); } break;
     case 'sessDelve': buildSessionDelve(+k, +id); break;
     case 'sessEnc': placeSessionEncounter(+k, +id); break;

@@ -45,6 +45,7 @@ import { mapStatus, away, library } from '../game/maps.js';
 import { sessionKey } from '../game/campaign.js';
 import { armsReport } from '../engine/arms.js';
 import { sessionPoster } from '../engine/poster.js';
+import { handoutsFor, handoutSVG } from '../engine/handouts.js';
 import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
 import { libraryList, KIND_LABEL } from '../engine/maps.js';
 import { nightState, screenCount, screenLink, partyRoom, introducible, realDice } from '../game/night.js';
@@ -549,6 +550,7 @@ function storyTab(){
       ${sc.enc ? `<div class="row"><button class="btn small seep" data-act="sessEnc" data-k="${s.n}" data-id="${k}">⚔ Place: ${esc(sc.enc.label)}</button><span class="muted">${sc.enc.group.map(([b, n]) => `${n} ${esc(name(b))}`).join(', ')} · ${sc.enc.where === 'party' ? 'near the party' : sc.enc.where === 'nest' ? 'in a nest or lair' : 'in a room'}</span></div>` : ''}
     </div>`;
   });
+  if (handoutsFor(s.n).length) h += `<div class="card"><div class="hd"><span class="nm">📜 Handouts</span></div><div class="handout-row">${handoutsFor(s.n).map(o => `<div class="handout-pick"><div class="handout-thumb">${handoutSVG(o.id)}</div><div class="muted">${esc(o.note)}</div><button class="btn small" data-act="artHandout" data-k="${o.id}">📜 Send: ${esc(o.title)}</button></div>`).join('')}</div></div>`;
   h += `${s.npcs?.length ? `<div class="trait"><b>Faces.</b> ${s.npcs.map(id => esc(CAST.find(c => c.id === id)?.name || id)).join(' · ')}</div>` : ''}
     ${s.loot?.length ? `<div class="trait"><b>Loot.</b> ${s.loot.map(esc).join(' · ')}</div>` : ''}
     <div class="trait"><b>Clocks (suggested).</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'} ${Object.keys(s.tick || {}).length ? `<button class="btn small" data-act="sessTicks" data-k="${s.n}">Apply</button>` : ''}</div>

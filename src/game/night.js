@@ -10,6 +10,8 @@ import { setStage, portrait, portraitOfObject } from '../render/forge/studio.js'
 import { buildFigure, forgeLook } from '../render/minis.js';
 import { toast } from '../ui/hud.js';
 import { changed } from './session.js';
+import { toPlayers } from './outbox.js';
+import { HANDOUTS } from '../engine/handouts.js';
 
 // What the screen is showing, so a screen that (re)connects shows the same.
 const N = { mode:'map', follow:true, timer:0, over:null };
@@ -94,6 +96,22 @@ export function showHandout(file, title = ''){
     };
     r.readAsDataURL(file);
   });
+}
+// 📜 A handout drawn in code (engine/handouts.js): made into a picture here, then sent like a photo handout, to the
+// TV and the players' phones (held in the outbox if the DM holds world cards).
+export function sendArtHandout(id){
+  const H = HANDOUTS.find(h => h.id === id); if (!H) return;
+  const im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    const h = { title:H.title, img:cv.toDataURL('image/jpeg', .88) };
+    (ui.handouts ||= []).unshift(h); ui.handouts = ui.handouts.slice(0, 8);
+    toPlayers({ t:'handout', ...h, text:`📜 Handout: ${H.title}` }, 'world');
+    log(`📜 Handout sent to the table: ${H.title}.`, true); toast(`📜 ${H.title}: on the TV and the players' phones.`);
+  };
+  im.onerror = () => toast('That handout could not be drawn on this device.');
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(H.draw());
 }
 export const reshowHandout = i => { const h = ui.handouts?.[i]; if (h) over({ t:'handout', ...h }); };
 // The room the party's leader is standing in, for "read this room".
