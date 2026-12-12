@@ -177,7 +177,7 @@ export function wayOnBump(t, dx, dy){
 /* ---------- buildings ---------- */
 function enterBuilding(L, i){
   const b = state.floors[L].buildings[i];
-  if (b.decay === 'abandoned' || b.decay === 'infested'){ showCard({ kind:'', title:b.name || 'The house', flair:'The door is nailed shut. Through the cracks, the dark smells of old smoke.' }, false); return true; }
+  if (b.decay === 'abandoned' || b.decay === 'infested'){ showCard({ kind:'', obj:{ a:'force', m:'wood', ok:false }, title:b.name || 'The house', flair:'The door is nailed shut. Through the cracks, the dark smells of old smoke.' }, false); return true; }
   return cross(() => {
     goInside(L, i); freshRun(); enterView(); follow(hero(), .6);
     changed(); saveNow();

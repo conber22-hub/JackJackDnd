@@ -62,6 +62,10 @@ import { faceOf } from './night.js';
 import { syncTokens, tokenViews, faceStep } from '../render/minis.js';
 import { camTo, wx, wz, floorY } from '../render/scene.js';
 import * as THREE from 'three';
+import { findKinds } from '../engine/find-art.js';
+import { ROAD_EVENT_ART } from '../engine/road-event-art.js';
+// 🧭 what an event on the Wanderer's road shows: the road's own painting for it, where it has one
+const evArt = e => ROAD_EVENT_ART.includes(e.label) ? { roadev:e.label } : {};
 
 export const W = () => state?.campaign?.wander || null;
 export const wandering = () => !!(ui.wander && W());
@@ -368,7 +372,7 @@ export function usePotion(itemId = null, onId = null){
   const n = rollDice(POTION[it.n] || '2d4+2').total;
   editSheet(h => { const x = h.inv.find(i => i.id === it.id); x.qty = (x.qty ?? 1) - 1; if (x.qty <= 0) h.inv = h.inv.filter(i => i !== x); });
   const tok = tokById(on.id); heal(tok, n); if (state.combat.active) rt.bonus = true;
-  showCard({ kind:'', title:`${t.name}: ${it.n}`, sub:tok.id === t.id ? 'drunk' : `poured into ${tok.name}`, big:`+${n} HP` }, false);
+  showCard({ kind:'', find:findKinds(it.n), title:`${t.name}: ${it.n}`, sub:tok.id === t.id ? 'drunk' : `poured into ${tok.name}`, big:`+${n} HP` }, false);
   log(`🗡 ${tok.name} drinks a ${it.n}: +${n} HP.`); syncTokens(); changed(); return n;
 }
 // Where potions are sold: the valley's towns, at the book's price.
@@ -546,7 +550,7 @@ function direct(t){
     if (e.done || e.sprung || cheb(e, t) > 3) continue;
     const key = `${state.meta.mapId}:${L}:${e.id}`;
     if (e.enc){ springEvent(L, e.id); beginFight('none', [], { title:e.label, flair:e.text }); return; }
-    if (!rt.seen.has(key) && !w.seen.includes(key)){ rt.seen.add(key); w.seen.push(key); showCard({ kind:'', title:e.label, flair:e.text }, false); }
+    if (!rt.seen.has(key) && !w.seen.includes(key)){ rt.seen.add(key); w.seen.push(key); showCard({ kind:'', ...evArt(e), title:e.label, flair:e.text }, false); }
   }
   // off the end of the road, back off its start, or out of a place by one of its ways (game/ways.js)
   if (wayAfterStep(t, rt.step)) return;
@@ -816,7 +820,7 @@ export function hereAction(){
   const st = onStairs(t);
   if (st && !onRoad()) return { label:st === 'down' ? `Go down to ${state.floors[L + 1].name}` : `Go up to ${state.floors[L - 1].name}`, run:() => { takeStairs(t); rt.trail = []; goFloor(t.floor, false); follow(t, .8); saveNow(); } };
   const ev = (f.events || []).find(e => !e.done && cheb(e, t) <= 1);
-  if (ev) return { label:`Look: ${ev.label}`, run:() => showCard({ kind:'', title:ev.label, flair:ev.text }, false) };
+  if (ev) return { label:`Look: ${ev.label}`, run:() => showCard({ kind:'', ...evArt(ev), title:ev.label, flair:ev.text }, false) };
   const fd = findNear(t); if (fd && fd.kind !== 'read') return { label:findLabel(fd), run:() => useFind(fd) };
   if (signpostNear(t)) return { label:'Read the signpost', run:() => readSignpost(t) };
   if (fd) return { label:findLabel(fd), run:() => useFind(fd) };

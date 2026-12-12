@@ -164,7 +164,7 @@ function turnedBack(t){
   setTimeout(() => {
     if (t.dead || !f.mistWall?.includes(t.y * f.W + t.x)) return;
     t.x = from.x; t.y = from.y; syncTokens(); updateVision();
-    showCard({ kind:'seep', title:`The Mists turn ${t.name} around`, flair:'You walk into the white, and keep walking, and walk out of it again: here, facing the way you came. Your boots are wet to the knee. It has been longer than it felt.',
+    showCard({ kind:'seep', place:'mists', title:`The Mists turn ${t.name} around`, flair:'You walk into the white, and keep walking, and walk out of it again: here, facing the way you came. Your boots are wet to the knee. It has been longer than it felt.',
       lines:['Constitution save <b>DC 20</b> or gain one level of exhaustion.', 'Nobody leaves Barovia this way. Not while he wants you here.'] });
     toPlayers({ t:'banner', text:`The Mists turn ${t.name} around` }, 'world');
     log(`🌫 The Mists turn ${t.name} back.`); changed();
@@ -263,7 +263,7 @@ export function springSnare(t, s){
   s.armed = false; sfx('trap');
   const S = saveRoll(t, s.save || 'dex'), ok = S.tot >= s.dc, by = tokById(s.by);
   if (!ok && !immuneTo(t, s.cond || 'prone')) addCond(t, s.cond || 'prone', 1);
-  showCard({ kind:ok ? '' : 'crit', title:`${t.name} hits the tripline`, sub:by ? `${by.name}'s snare` : 'a snare',
+  showCard({ kind:ok ? '' : 'crit', trap:{ k:'wire', s:1, seed:t.x * 31 + t.y }, title:`${t.name} hits the tripline`, sub:by ? `${by.name}'s snare` : 'a snare',
     lines:[`${String(s.save || 'dex').toUpperCase()} save ${S.r}${S.tot - S.r >= 0 ? '+' : ''}${S.tot - S.r} = <b>${S.tot}</b> vs ${s.dc}: <b>${ok ? 'keeps their feet' : `falls ${esc(s.cond || 'prone')}`}</b>`] });
   log(`🪤 ${t.name} ${ok ? 'stumbles over' : 'is brought down by'} a tripline.`);
 }
@@ -312,7 +312,7 @@ export function doorAction(actor, L, id, act){
   const before = dr.state, x = dr.i % f.W, y = (dr.i / f.W) | 0;
   if (act.startsWith('set:')) dr.state = act.slice(4);
   else if (act === 'toggle'){
-    if (dr.state === 'locked'){ showCard({ kind:'miss', title:'Locked', sub:`DC ${dr.dc} to pick or force`, flair:'The handle turns a quarter-inch and stops.' }); return; }
+    if (dr.state === 'locked'){ showCard({ kind:'miss', obj:{ a:'pick', m:'wood', ok:false }, title:'Locked', sub:`DC ${dr.dc} to pick or force`, flair:'The handle turns a quarter-inch and stops.' }); return; }
     if (dr.state === 'open' && tokenAt(L, x, y)){ toast('Someone is standing in the doorway.'); return; }
     dr.state = dr.state === 'open' ? 'closed' : 'open';
     if (actor) log(`${actor.name} ${dr.state === 'open' ? 'opens' : 'closes'} a door.`);
@@ -337,7 +337,7 @@ export function search(actor){
   const f = state.floors[actor.floor], r = d(20), tot = r + ((actor.passive || 10) - 10), found = [];
   for (const tr of f.traps) if (tr.armed && !tr.found && cheb(actor.x, actor.y, tr.i % f.W, (tr.i / f.W) | 0) <= 3 && tot >= (TRAP_KINDS[tr.kind]?.find ?? 13)){ tr.found = true; found.push(TRAP_KINDS[tr.kind]?.n || 'a trap'); }
   for (const dr of f.doors) if (dr.state === 'secret' && cheb(actor.x, actor.y, dr.i % f.W, (dr.i / f.W) | 0) <= 3 && tot >= dr.dc){ dr.state = 'closed'; dr.found = true; found.push('a secret door'); }
-  showCard({ kind:found.length ? '' : 'miss', title:`${actor.name} searches`, sub:'Perception · 15 ft.', lines:[`d20 <b>${r}</b> ${tot - r >= 0 ? '+' : '−'} ${Math.abs(tot - r)} = <b>${tot}</b>`, found.length ? `Found: <b>${esc(found.join(', '))}</b>` : 'Nothing — or nothing they can find.'] });
+  showCard({ kind:found.length ? '' : 'miss', check:{ id:'skill:Perception', ok:found.length > 0 }, title:`${actor.name} searches`, sub:'Perception · 15 ft.', lines:[`d20 <b>${r}</b> ${tot - r >= 0 ? '+' : '−'} ${Math.abs(tot - r)} = <b>${tot}</b>`, found.length ? `Found: <b>${esc(found.join(', '))}</b>` : 'Nothing — or nothing they can find.'] });
   log(`${actor.name} searches${found.length ? ` and finds ${found.join(', ')}` : ''}.`);
   // containers next to the searcher open (one roll each on their table, data/loot.js, unless the DM wrote what's
   // inside); a locked one stays shut. Hidden stashes in the furniture beside them are found on a good enough roll.
