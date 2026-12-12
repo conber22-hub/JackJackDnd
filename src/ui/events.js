@@ -1,5 +1,6 @@
 /* UI EVENT WIRING — every [data-act] button, [data-edit] field, and keyboard shortcut. */
 import { thresholdSVG } from '../engine/threshold-art.js';
+import { worldSVG } from '../engine/world-art.js';
 import { heroLook } from '../engine/look.js';
 import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { takeChorus } from '../game/rot.js';
@@ -689,7 +690,7 @@ function pickTemplate(id){
 }
 function worldCard(t){
   const th = THEMES.find(x => x.id === t.floors[0]?.theme) || THEMES[0];
-  return `<button class="th-world" data-act="pickTpl" data-k="${t.id}"><span class="art" style="background:radial-gradient(circle at 75% 30%,${th.trim}44,transparent 55%),linear-gradient(135deg,${th.wall},${th.floor} 60%,${th.mist})">${TPL_GLYPH[t.id] || '✦'}</span>
+  return `<button class="th-world" data-act="pickTpl" data-k="${t.id}"><span class="art" style="background:radial-gradient(circle at 75% 30%,${th.trim}44,transparent 55%),linear-gradient(135deg,${th.wall},${th.floor} 60%,${th.mist})">${worldSVG(t.id, { c:[th.floor, th.wall, th.trim, th.mist] }) || TPL_GLYPH[t.id] || '✦'}</span>
     <span class="nm">${esc(t.name)}</span><span class="meta">${t.floors.length} floor${t.floors.length === 1 ? '' : 's'}${t.campaign ? ' · campaign' : ''}</span></button>`;
 }
 export function showStart(){
