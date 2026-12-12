@@ -1,5 +1,6 @@
 /* COMBAT — initiative, attacks, damage, death hooks, the fx language, and the Dread's round-end tide. */
 import { walk } from '../engine/tiles.js';
+import { blowKind } from '../engine/blow-art.js';
 import { buildFloor } from '../render/floors.js';
 import { state, ui, tokById, tokenAt, side, makeMonster, log, dreadLevel, isDM } from '../engine/state.js';
 import { freeTilesNear, randomRoomTile, updateVision, spotFor, seenNow, reach, pathTo } from '../engine/grid.js';
@@ -462,7 +463,9 @@ export function doAttack(aId, tId, i, mode = 'normal', { d20 = null, at = null }
   if (hits.length) setTimeout(() => animate(tg.id, 'hit', self ? null : a.id, { r:shareOf(total, tg.maxHp), crit, kill:!!tg.dead || tg.hp <= 0, el, n:total, ranged, w, wt, sz }), 330);
   else if (!self) setTimeout(() => animate(tg.id, 'miss', a.id, { ranged, el, block, fumble:R0?.r === 1 }), 330);   // (n, ranged: for the players' screens, which draw the number and the arrow: ui/fightfx.js remoteBlow)
   // (the Wanderer's card waits for the blow to land, so it doesn't cover the swing: one hero, one camera, on them)
-  const card = { kind:crit ? 'crit' : hits.length ? '' : 'miss', title:`${a.name} → ${tg.name}`, sub:atk.n, flair, lines, big:hits.length ? `${total} ${atk.t}` : '', die };
+  // ⚔ the blow painted on the card (engine/blow-art.js): what struck, in its damage's colour, and how it went
+  const blow = { w:blowKind(atk.wn || atk.n, atk.t, !!el), t:atk.t || '', o:crit ? 'crit' : hits.length ? 'hit' : R0?.r === 1 ? 'fumble' : block ? 'block' : 'miss' };
+  const card = { kind:crit ? 'crit' : hits.length ? '' : 'miss', title:`${a.name} → ${tg.name}`, sub:atk.n, flair, lines, big:hits.length ? `${total} ${atk.t}` : '', die, blow };
   if (ui.wander) setTimeout(() => showCard(card), 700); else showCard(card);
   log(`${a.name} ${atk.n} → ${tg.name}: ${hits.length ? `${total} ${atk.t}${crit ? ' (crit)' : ''}` : 'miss'}`);
   for (const x of hits){ critNext = !!x.crit; applyDamage(tg, x.dmg, atk.t, a, true); }   // already through its defences (above); 💀 a crit on one down is two failures
