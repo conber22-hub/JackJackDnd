@@ -9,6 +9,7 @@ import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
 import { dmScreenPage, SCREEN_CSS } from '../engine/dm-screen-print.js';
 import { creatureCardsPage, creatureCardList, CARD_CSS } from '../engine/creature-cards.js';
 import { BEST } from '../data/bestiary.js';
+import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
 import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
 import { CAMPAIGN } from '../data/campaign.js';
 
@@ -76,5 +77,16 @@ export function printSpellCards(id){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the spell cards.'); return; }
   const title = list.length === 1 ? `${String(list[0].name || 'Hero').replace(/[<>&"]/g, '')}'s spells` : 'Spell cards';
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${SPELLCARD_CSS}</style></head><body>${spellCardsPage(cards, { title })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Treasure cards (engine/item-cards.js), four to a page: every magic thing the heroes carry ('carried'), or the six
+// arms against the Undertow ('relics'), to hand across the table when one is won.
+export function printItemCards(which = 'carried'){
+  const cards = which === 'relics' ? (CAMPAIGN?.arms || []).map(relicCardHTML).filter(Boolean) : carriedMagic(Object.values(state?.characters || {}));
+  if (!cards.length){ toast(which === 'relics' ? 'No relics to print.' : 'Nobody carries anything magic yet.'); return; }
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the treasure cards.'); return; }
+  const title = which === 'relics' ? 'Arms against the Undertow' : 'Treasure cards';
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${ITEMCARD_CSS}</style></head><body>${itemCardsPage(cards, { title })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

@@ -140,7 +140,7 @@ function tokensTab(){
       <div class="row"><label class="muted" style="flex:1">🎮 Player <input class="txt" style="width:auto" data-edit="charOwner" data-id="${c.id}" value="${esc(c.owner || '')}" placeholder="their sign-in name"></label>${c.key ? `<span title="Locked to the player's secret word">🔒</span><button class="btn small" data-act="unlockChar" data-id="${c.id}" title="They forgot their word? Clear it.">Unlock</button>` : ''}</div>
       <div class="stat">AC ${st.ac} · HP ${st.hp} · Speed ${st.spd} · PP ${st.passive}${st.dc ? ` · Spell DC ${st.dc}` : ''}${c.goBackFor ? ` · would go back for <i>${esc(c.goBackFor)}</i>` : ''}${c.homeSmell ? ` · home smells of <i>${esc(c.homeSmell)}</i>` : ''}</div>${packHTML(c)}</div>`;
   }
-  h += `<div class="row"><button class="btn small primary" data-act="dmNewChar">✚ Create a character</button>${chars.length ? `<button class="btn small" data-act="printSheet" title="Every sheet, one to a Letter page, to hand round the real table">🖨 Print every sheet</button><button class="btn small" data-act="printSpells" title="A card for every spell each hero knows, four to a page, with its sigil and their save DC">✨ Spell cards</button>` : ''}<button class="btn small" data-act="workshop" title="Build weapons, armour, trinkets and wagons from parts; commission the smith">🔨 Workshop</button></div>`;
+  h += `<div class="row"><button class="btn small primary" data-act="dmNewChar">✚ Create a character</button>${chars.length ? `<button class="btn small" data-act="printSheet" title="Every sheet, one to a Letter page, to hand round the real table">🖨 Print every sheet</button><button class="btn small" data-act="printSpells" title="A card for every spell each hero knows, four to a page, with its sigil and their save DC">✨ Spell cards</button><button class="btn small" data-act="printItems" title="A card for every magic thing the heroes carry, painted and glowing its rarity, to keep with their sheets">🖨 Treasure cards</button>` : ''}<button class="btn small" data-act="workshop" title="Build weapons, armour, trinkets and wagons from parts; commission the smith">🔨 Workshop</button></div>`;
   const foes = state.tokens.filter(t => t.kind === 'monster' && t.floor === ui.floor);
   h += `<h3>Horrors on this floor (${foes.filter(t => !t.dead).length})</h3>`;
   if (!foes.length) h += `<div class="muted">Nothing — yet. Use the Bestiary tab to place creatures, or Populate in the Build tab.</div>`;
@@ -620,7 +620,7 @@ function armsDesk(C){
   if (!CAMPAIGN.arms?.length) return '';
   const held = C.arms || {}, r = armsReport(CAMPAIGN.arms, held);
   if (C.session < 11 && !r.have.length) return '';
-  return `<h4>Against the Undertow</h4><div class="arms-shelf">${armsShelfSVG(CAMPAIGN.arms, held, { w:340 })}</div><div class="muted">${esc(r.line)}</div>
+  return `<h4>Against the Undertow</h4><div class="arms-shelf">${armsShelfSVG(CAMPAIGN.arms, held, { w:340 })}</div><div class="muted">${esc(r.line)}</div><div class="row"><button class="btn small" data-act="printItems" data-k="relics" title="All six arms as cards on velvet, four to a page, to hand across the real table when the party wins one">🖨 Relic cards</button></div>
     ${CAMPAIGN.arms.map(a => `<label class="beat"><input type="checkbox" data-edit="arm" data-k="${a.id}" ${held[a.id] ? 'checked' : ''}><span><b>${esc(a.name)}</b> <span class="chip" data-act="session" data-k="${a.where}" title="Open session ${a.where}">${a.where}</span> ${esc(a.does)}</span></label>`).join('')}`;
 }
 
