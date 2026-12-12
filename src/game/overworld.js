@@ -49,7 +49,7 @@ export function travel(to, { quiet = false } = {}){   // (quiet: the Wanderer sl
   const pace = state.campaign.wx?.travel || 1;   // on foot, the day's mud, snow or fog slows them (the wagon has its own reckoning)
   const hours = byWagon ? byWagon.hours : Math.round(legs.reduce((h, l) => h + l.walk, 0) / pace);
   V.journey = { from:V.at, to, path:plan.path, hours, left:{ day:V.day, hour:V.hour } };
-  const journey = { from:V.at, to, seed:V.seed, n:V.journeys, gaze:state.dread, bloom:bloomLoose(), trailSeed:V.seed };   // trailSeed: the road may fork (game/trails.js)
+  const journey = { from:V.at, to, seed:V.seed, n:V.journeys, gaze:state.dread, bloom:bloomLoose(), undertow:state.campaign?.clocks?.undertow || 0, trailSeed:V.seed };   // trailSeed: the road may fork (game/trails.js)
   V.trail = null;
   newDelve({ name:`The road to ${dest.name}`, seed:`${V.seed}|road|${V.journeys}`, floors:plan.stretches.length, size:40, template:'journey', journey }, true, { kind:'road', key:`road:${V.journeys}` });
   if (plantAmbushes(plan.path).length) state.floors.forEach((_, L) => buildFloor(L));   // the Count's court waits on the road
@@ -133,7 +133,7 @@ export function doneEvent(L, id){ const e = eventOn(L, id); if (!e) return; e.do
 // Something new on the road, somewhere on this stretch the party has not reached yet.
 export function newRoadEvent(L = ui.floor){
   const f = state.floors[L]; if (!f) return;
-  const [ev] = rollEvents(Math.random, { gaze:state.dread, bloom:bloomLoose() }, 1); if (!ev) return;
+  const [ev] = rollEvents(Math.random, { gaze:state.dread, bloom:bloomLoose(), undertow:state.campaign?.clocks?.undertow || 0 }, 1); if (!ev) return;
   const party = state.tokens.filter(t => t.floor === L && t.kind !== 'monster' && !t.dead);
   const spots = []; for (let i = 0; i < f.grid.length; i++) if (walk(f.grid[i])){ const x = i % f.W, y = (i / f.W) | 0; if (!party.some(t => Math.abs(t.x - x) + Math.abs(t.y - y) < 6)) spots.push({ x, y }); }
   const at = pick(spots.length ? spots : [{ x:f.rooms[0].cx, y:f.rooms[0].cy }]);

@@ -90,6 +90,13 @@ export const ROAD_EVENTS = [
   { w:2, label:'The road forks', text:'The road forks where it did not before. Both ways look the same. The mist decides.', module:'fork' },
   { w:2, label:'The castle lights up', text:'Far off on its rock, every window in the castle lights at once. Then, one by one, they go out — all but one, high in the tallest tower, which stays lit until they look away.', gaze:2 },
   { w:1, label:'The black carriage', text:'A black carriage drawn by two black horses comes up the road behind them at a gallop and stops beside them. The door swings open. There is no one inside. It waits, and the horses do not breathe.', gaze:3, module:'wagon' },
+  // 🌊 Arc II: the Undertow waking under Lake Zarovich. Each comes up once its clock reaches the number.
+  { w:2, label:'The wells are humming', text:'Every well they pass hums the same low note. A bucket left down one comes up full of warm water, and the note stops until they walk on.', undertow:1 },
+  { w:2, label:'The ditch water stands up', text:'The water in the ditch beside the road rises in four thin columns, each the height of a child, and leans toward the warmest of them.', enc:[['seepling', 4]], undertow:2 },
+  { w:2, label:'A drowned man walking home', text:'A man soaked to the bone walks the road toward the lake, leaving a trail that does not dry. He greets them by name in a fisher\'s voice. He drowned last spring, and he has a friend with him.', enc:[['husk', 2]], undertow:3, module:'graves' },
+  { w:2, label:'The river runs to the lake', text:'Every stream they cross is running toward Lake Zarovich, whichever way the ground slopes. Fish lie gasping on the stones where the water left them.', undertow:4 },
+  { w:1, label:'The Chorus on the wind', text:'Voices come up out of every ditch at once, singing the same song in a hundred drowned voices. Something tall is conducting from the middle of the road.', enc:[['quill', 1], ['seepling', 3]], undertow:5, module:'mistbank' },
+  { w:1, label:'A puddle with no bottom', text:'A puddle in a rut, no wider than a cartwheel. Look into it and it goes down much farther than the road does, and something down there looks back up.', enc:[['stalker', 1]], undertow:6 },
   { w:1, label:'A Vistana on the road', text:'A Vistana walking alone, who will read a single card for anyone who shares their bread. The card is always true.', module:'camp' },
 ];
 
