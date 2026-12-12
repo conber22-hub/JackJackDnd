@@ -26,6 +26,7 @@ import { handoutPick, handoutPackPage, HANDOUT_PACK_CSS } from '../engine/handou
 import { bondCardsPage, BONDCARD_CSS } from '../engine/bond-cards.js';
 import { cribCardsPage, CRIB_CSS } from '../engine/crib-cards.js';
 import { bondRows } from '../engine/bonds.js';
+import { priceBoardPage, PRICE_CSS } from '../engine/price-board.js';
 import { improvPages, npcTables, IMPROV_CSS } from '../engine/improv-print.js';
 import * as NPC_STARTER from '../data/npc-starter.js';
 import { TRAP_KINDS } from '../data/rooms.js';
@@ -207,5 +208,12 @@ export function printCribCards(){
 export function printImprov(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the improv sheets.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Names in the mist</title><style>${IMPROV_CSS}</style></head><body>${improvPages(npcTables(NPC_STARTER))}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// What things cost in the valley (engine/price-board.js): the sellers' boards for the players, priced at the Gaze.
+export function printPrices(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the prices.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>What things cost in the valley</title><style>${PRICE_CSS}</style></head><body>${priceBoardPage({ gaze:state.dread || 1 })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
