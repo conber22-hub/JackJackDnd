@@ -3,6 +3,8 @@
    turn, a conversation, and the menu (travel, rest, save, leave). Input: a gamepad (engine/pad.js; the loop below
    reads it every frame), the keyboard, the handheld skin's touch buttons (ui/handheld.js), or taps on the map.
    The follow camera (below) eases after the hero and turns, cranes and cycles views with the right stick, L / R, [ ] - = V. */
+import { heroLook } from '../engine/look.js';
+import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { magicWord } from '../game/calling.js';
 import { emblemSvg } from './emblems.js';
 import { deathSaveOpen, deathSavePress, dyingBadge } from './deathsave.js';
@@ -84,7 +86,7 @@ export function renderWanderStart(){
   const list = myHeroes();
   box.innerHTML = cont + `<h3 class="th-h3">${w ? 'Or begin again with' : 'Who walks into the fog?'}</h3>
     <div class="th-heroes">${list.map(h => `<div class="th-hero">
-      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : esc((h.name || '?')[0])}</div>
+      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : heroBadgeSVG(heroLook(h), { name:h.name, id:h.id })}</div>
       <div class="nm">${esc(h.name || 'Unnamed')}</div><div class="meta">${esc(originLine(h))} ${esc(classLine(h))}</div>
       <div class="acts"><button class="btn small primary" data-act="wdBegin" data-id="${h.id}">Begin</button></div></div>`).join('')}
       <button class="th-hero new" data-act="wdNewHero"><b>+</b><span>Create a character</span></button></div>

@@ -10,6 +10,8 @@ const f = n => Math.round(n * 10) / 10;
 function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 // skin: lit, shadow
+// a skin given as a colour (a hero's): its shadow, a darker and cooler shade of it
+const shade = c => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return '#' + [r * .5, g * .44, b * .5 + 12].map(v => Math.round(Math.min(255, v)).toString(16).padStart(2, '0')).join(''); };
 const SKIN = {
   pale:  ['#e8d6cc', '#7a6470'], light:['#efc9a8', '#8a5a48'], warm:['#d9a07a', '#6e3e2a'],
   olive: ['#c89a6a', '#5e4228'], brown:['#9a6440', '#3e2416'], sallow:['#c8bc8a', '#5a5236'],
@@ -216,9 +218,12 @@ function prop(kind, l, c1){
 }
 
 /* The portrait. opts: { w, h, plate (default true): the nameplate } */
+// id: a face of the campaign by its id, or a recipe of its own (a hero's, from engine/hero-portrait.js)
 export function portraitSVG(id, opts = {}){
-  const R = faceRecipe(id), P = `pt${hash(id).toString(36)}`;
-  const [w, l, jaw] = R.head, skin = SKIN[R.skin] || SKIN.light, B = BACK[R.back?.[1]] || BACK.night;
+  const own = id && typeof id === 'object', R = own ? id : faceRecipe(id);
+  if (own) id = String(R.id || R.name || 'hero');
+  const P = `pt${hash(own ? id + JSON.stringify(R) : id).toString(36)}`;
+  const [w, l, jaw] = R.head, skin = SKIN[R.skin] || (/^#[0-9a-f]{6}$/i.test(R.skin || '') ? [R.skin, shade(R.skin)] : SKIN.light), B = BACK[R.back?.[1]] || BACK.night;
   const [style, hcol] = R.hair, [gk, g0, g1] = R.garb, acc = B[2];
   const ey = CY + l * .04, ex = w * .42, ny = CY + l * .78;
   const plate = opts.plate !== false;
@@ -253,7 +258,9 @@ export function portraitSVG(id, opts = {}){
     ? `<path d="M${CX - 34} ${f(my - 2)} Q${CX - 16} ${f(my - 16)} ${CX} ${f(my - 8)} Q${CX + 16} ${f(my - 16)} ${CX + 34} ${f(my - 2)} Q${CX + 16} ${f(my - 6)} ${CX} ${f(my - 3)} Q${CX - 16} ${f(my - 6)} ${CX - 34} ${f(my - 2)} Z" fill="${R.beard}"/>`
     : `<path d="M${f(CX - w + 2)} ${f(CY + l * .15)} C${f(CX - w + 4)} ${f(CY + l * .9)} ${CX - 20} ${f(CY + l * 1.22)} ${CX} ${f(CY + l * 1.24)} C${CX + 20} ${f(CY + l * 1.22)} ${f(CX + w - 4)} ${f(CY + l * .9)} ${f(CX + w - 2)} ${f(CY + l * .15)} C${f(CX + w - 10)} ${f(CY + l * .6)} ${CX + 26} ${f(my - 10)} ${CX} ${f(my - 6)} C${CX - 26} ${f(my - 10)} ${f(CX - w + 10)} ${f(CY + l * .6)} ${f(CX - w + 2)} ${f(CY + l * .15)} Z M${CX - 14} ${f(my - 1)} Q${CX} ${f(my + 6)} ${CX + 14} ${f(my - 1)} Q${CX} ${f(my + 12)} ${CX - 14} ${f(my - 1)} Z" fill="${R.beard}" fill-rule="evenodd"/>`;
   const neck = `<path d="M${f(CX - w * .46)} ${f(CY + l * .55)} L${f(CX - w * .5)} ${f(ny + 44)} Q${CX} ${f(ny + 60)} ${f(CX + w * .5)} ${f(ny + 44)} L${f(CX + w * .46)} ${f(CY + l * .55)} Z" fill="url(#${P}skin)"/><path d="M${f(CX - w * .46)} ${f(CY + l * .8)} Q${CX} ${f(CY + l * 1.05)} ${f(CX + w * .46)} ${f(CY + l * .8)}" fill="none" stroke="#000" stroke-width="10" opacity=".2"/>`;
-  const ears = [-1, 1].map(s => `<ellipse cx="${f(CX + s * (w - 2))}" cy="${f(ey + 10)}" rx="9" ry="17" fill="${s < 0 ? skin[0] : skin[1]}"/>`).join('');
+  const ears = [-1, 1].map(s => R.ears === 'pointed'   // an elf's (or a half-elf's): long and swept back
+    ? `<path d="M${f(CX + s * (w - 6))} ${f(ey - 4)} L${f(CX + s * (w + 30))} ${f(ey - 40)} L${f(CX + s * (w - 2))} ${f(ey + 26)} Z" fill="${s < 0 ? skin[0] : skin[1]}"/>`
+    : `<ellipse cx="${f(CX + s * (w - 2))}" cy="${f(ey + 10)}" rx="9" ry="17" fill="${s < 0 ? skin[0] : skin[1]}"/>`).join('');
   const head = `${ears}<path d="${headPath(w, l, jaw)}" fill="url(#${P}skin)"/>
     <path d="${headPath(w, l, jaw)}" fill="none" stroke="${acc}" stroke-width="3" opacity=".45" clip-path="url(#${P}rim)"/>
     <ellipse cx="${f(CX - w * .5)}" cy="${f(CY + l * .3)}" rx="${f(w * .22)}" ry="${f(l * .12)}" fill="#e06a5a" opacity=".12"/>`;
@@ -262,7 +269,9 @@ export function portraitSVG(id, opts = {}){
        <path d="M${CX - w - 8} ${H} C${CX - w - 16} ${f(CY + l * .5)} ${CX - w - 10} ${f(CY - l * 1.06)} ${CX} ${f(CY - l * 1.1)}" stroke="#000" stroke-width="10" fill="none" opacity=".35"/>
        <path d="M${CX + w + 8} ${H} C${CX + w + 16} ${f(CY + l * .5)} ${CX + w + 10} ${f(CY - l * 1.06)} ${CX} ${f(CY - l * 1.1)}" stroke="#000" stroke-width="18" fill="none" opacity=".45"/>`
     : '';
-  const crown = R.crown === 'flowers'
+  const crown = R.crown === 'horns'   // a tiefling's (or anyone's): two horns sweeping back from the brow
+    ? [-1, 1].map(s => `<path d="M${f(CX + s * w * .45)} ${f(CY - l * .78)} C${f(CX + s * w * .9)} ${f(CY - l * 1.5)} ${f(CX + s * (w + 40))} ${f(CY - l * 1.3)} ${f(CX + s * (w + 46))} ${f(CY - l * .7)} C${f(CX + s * (w + 20))} ${f(CY - l * 1.02)} ${f(CX + s * w * .8)} ${f(CY - l * 1.0)} ${f(CX + s * w * .7)} ${f(CY - l * .62)} Z" fill="${R.hornCol || '#2a2224'}" stroke="#000" stroke-opacity=".4" stroke-width="2"/>`).join('')
+    : R.crown === 'flowers'
     ? Array.from({ length:9 }, (_, i) => { const a = Math.PI * (1.08 + i * .105), x = CX + Math.cos(a) * (w + 6), y = CY - l * .35 + Math.sin(a) * (l * .78);
         const c = ['#f8e0f0', '#f0c040', '#ffffff', '#e8a0c8'][i % 4]; return `<g transform="translate(${f(x)} ${f(y)})">${[0, 1, 2, 3, 4].map(p => `<ellipse cx="0" cy="-6" rx="4" ry="7" fill="${c}" transform="rotate(${p * 72})"/>`).join('')}<circle r="3" fill="#c87a10"/></g>`; }).join('')
     : '';

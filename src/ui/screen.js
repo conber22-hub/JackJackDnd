@@ -16,6 +16,7 @@ import { keepAwake } from '../util/wake.js';
 import { posterForNumber, placePoster, coverSVG } from '../engine/poster.js';
 import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
+import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { creatureSVG, creatureBadgeSVG } from '../engine/creature-art.js';
 import { BEST } from '../data/bestiary.js';
 import { SESSIONS } from '../data/campaign.js';
@@ -47,6 +48,7 @@ const face = (t, big) => {
   const col = t.kind === 'monster' ? '#c0303a' : t.color || '#e9a54a';
   const b = !img && t.kind === 'monster' && BEST[t.bid];   // 👹 a creature with no art of its own: its painted badge
   if (b) return `<span class="sc-face cr${big ? ' big' : ''}">${creatureBadgeSVG(b)}</span>`;
+  if (!img && t.kind !== 'monster' && t.look) return `<span class="sc-face cr${big ? ' big' : ''}">${heroBadgeSVG(t.look, { name:t.name, id:t.id })}</span>`;   // a hero with no picture: their painted cameo
   return img ? `<img class="sc-face${big ? ' big' : ''}" src="${img}" alt="">` : `<span class="sc-face${big ? ' big' : ''}" style="background:${col}">${esc((t.name || '?')[0])}</span>`;
 };
 const hp = t => `<i class="sc-hp"><b style="width:${Math.round(100 * clamp(t.hp / (t.maxHp || 1), 0, 1))}%"></b></i>`;

@@ -1,4 +1,6 @@
 /* UI EVENT WIRING — every [data-act] button, [data-edit] field, and keyboard shortcut. */
+import { heroLook } from '../engine/look.js';
+import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { takeChorus } from '../game/rot.js';
 import { classLine, originLine } from '../game/calling.js';
 import { state, setState, ui, tokById, isDM, makePC, makeNPC, dreadLevel } from '../engine/state.js';
@@ -621,7 +623,7 @@ addEventListener('keydown', e => {
 export function renderHeroList(){
   const list = myHeroes();
   $('#heroList').innerHTML = list.map(h => `<div class="th-hero">
-      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : esc((h.name || '?')[0])}</div>
+      <div class="pt" style="background:radial-gradient(circle at 50% 40%,${h.color}66,#120b10 75%)">${h.portrait ? `<img src="${h.portrait}" alt="">` : heroBadgeSVG(heroLook(h), { name:h.name, id:h.id })}</div>
       <div class="nm">${esc(h.name || 'Unnamed')}</div><div class="meta">${esc(originLine(h))} ${esc(classLine(h))}</div>
       <div class="acts"><button class="btn small" data-act="editHero" data-id="${h.id}">Edit</button><button class="btn small" data-act="exportHero" data-id="${h.id}" title="Download">⬇</button><button class="btn small danger" data-act="delHero" data-id="${h.id}" title="Delete">✕</button></div></div>`).join('')
     + `<button class="th-hero new" data-act="newHero"><b>+</b><span>Create a character</span></button>`;
