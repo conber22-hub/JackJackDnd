@@ -6,6 +6,7 @@ import { BEST } from '../data/bestiary.js';
 import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT, FORTUNE } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
 import { armsReport } from '../engine/arms.js';
+import { PRINT_CSS, printCover, printPoster, printHandouts } from '../engine/print-art.js';
 import { nightKindOf, hashText } from '../engine/night-art.js';
 import { dinnerCourses } from '../engine/bonds.js';
 import { pickNight } from '../engine/night-pool.js';
@@ -115,7 +116,7 @@ function tableNotes(s){
 export function sessionHTML(s){
   const enc = e => e ? `<p class="enc">⚔ <b>${esc(e.label)}:</b> ${e.group.map(([b, n]) => `${n} × ${esc(BEST[b]?.name || b)} (CR ${esc(BEST[b]?.cr || '?')})`).join(', ')}</p>` : '';
   const del = d => d ? `<p class="enc">▦ <b>Dungeon:</b> ${esc((TEMPLATES.find(t => t.id === d.template) || {}).name || d.template)} — ${esc(d.note || '')}</p>` : '';
-  return `<section><h2>Session ${s.n} · ${esc(s.title)}</h2>
+  return `<section><h2>Session ${s.n} · ${esc(s.title)}</h2>${printPoster(s)}
     <p class="meta">Level ${esc(s.level)} · start at Gaze ${s.gaze} · ${esc(s.length)}</p>
     <p><b>Hook.</b> ${esc(s.hook)}</p><p>${esc(s.premise)}</p>
     <p><b>From your book.</b> ${esc(s.book)}</p><p><b>Flood Edition.</b> ${esc(s.flood)}</p>
@@ -124,7 +125,7 @@ export function sessionHTML(s){
     ${tableNotes(s)}
     ${s.loot?.length ? `<p><b>Loot.</b> ${s.loot.map(esc).join(' · ')}</p>` : ''}
     <p><b>Clocks.</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'}</p>
-    <p><b>End on.</b> ${esc(s.ending)}</p><p><b>Level.</b> ${esc(s.levelUp)}</p></section>`;
+    <p><b>End on.</b> ${esc(s.ending)}</p><p><b>Level.</b> ${esc(s.levelUp)}</p></section>${printHandouts(s.n)}`;
 }
 export function printSessions(list = SESSIONS){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the guide.'); return; }
@@ -133,7 +134,8 @@ export function printSessions(list = SESSIONS){
     h1{letter-spacing:.12em;text-transform:uppercase} h2{border-bottom:2px solid #6b3a2c;padding-bottom:4px;margin-top:36px;page-break-before:always}
     h2:first-of-type{page-break-before:auto} blockquote{font-style:italic;border-left:4px solid #b3303a;margin:12px 0;padding:6px 14px;background:#f6efe6}
     .meta{color:#6a5a4a;font-style:italic} .enc{background:#eef3e6;border-left:4px solid #56702a;padding:4px 10px} li{margin:3px 0}
-  </style></head><body><h1>${esc(CAMPAIGN.name)}</h1><p><i>${esc(CAMPAIGN.tagline)}</i></p>${list.map(sessionHTML).join('')}</body></html>`);
+    ${PRINT_CSS}
+  </style></head><body>${list.length > 1 ? printCover(CAMPAIGN) : ""}${list.map(sessionHTML).join('')}</body></html>`);   // 🖨 cover, title cards and handouts painted in (engine/print-art.js)
   w.document.close(); setTimeout(() => w.print(), 400);
 }
 export { SESSIONS, CAMPAIGN };
