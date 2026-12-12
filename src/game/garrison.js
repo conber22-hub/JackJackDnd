@@ -23,6 +23,7 @@ import { changed, snapshot } from './session.js';
 import { addToInit } from './combat.js';
 import { setDread } from './actions.js';
 import { uid, esc } from '../util/core.js';
+import { THEMES } from '../data/themes.js';
 
 const partyLevels = () => { const pcs = state.tokens.filter(t => t.kind === 'pc' && !t.dead); return pcs.length ? pcs.map(t => t.level || 1) : [3, 3, 3, 3]; };
 const groupTokens = (L, id) => state.tokens.filter(t => t.floor === L && t.garrison === id && !t.dead);
@@ -71,7 +72,8 @@ export function alarmAt(L, x, y, loud = 3){
   });
   const coming = moves.filter(m => m.kind === 'group' && m.to !== m.from);
   if (coming.length) lines.push(`<button class="btn small primary" data-act="garrisonArrive">⚔ Bring them in now</button>`);
-  showCard({ kind:'bad', title:'🔔 The site hears the fight', sub:r.name, lines }, false);   // (the DM's alone)
+  const th = THEMES[f.theme] || {}, count = k => moves.filter(m => m.kind === k).length;
+  showCard({ kind:'bad', title:'🔔 The site hears the fight', sub:r.name, lines, alarm:{ g:coming.length, w:count('wait'), r:count('runner'), c:[th.floor, th.wall, th.trim] } }, false);   // (the DM's alone)
   log(`🔔 The fight in ${r.name} is heard: ${coming.length} group(s) coming.`, true);
   changed();
   return s;

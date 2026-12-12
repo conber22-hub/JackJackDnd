@@ -116,7 +116,8 @@ export function settleTrouble(id, outcome){
   if (r) lines.push(r.kind === 'coins' ? `Reward: ${r.gp} gp, all they have` : r.kind === 'favour' ? `Reward: “${r.text}”` : `Reward, a true word: ${r.text}`);
   if (effects.court){ const m = court()?.members.find(x => x.id === effects.court.member && x.alive); if (m){ m.power += effects.court.power; m.hunting = true; lines.push(`${m.name} ${m.epithet} grows bolder, and hunts.`); } }
   if (effects.returning){ const m = court()?.members.find(x => x.id === effects.returning.member); lines.push(`They come home, and ask: “${effects.returning.line}”`, m ? `(They are ${m.name}'s eyes.)` : ''); }
-  showCard({ kind:'', title:`Trouble ${outcome === 'done' ? 'put right' : outcome === 'failed' ? 'not put right' : 'left alone'}`, lines:lines.filter(Boolean) }, false);
+  let asker = null; for (const f of state.floors){ asker ||= f.folk?.find(x => x.id === effects.mood.id) || null; }
+  showCard({ kind:'', ...(asker ? { folk:{ r:asker.role, n:asker.name || '', s:asker.id } } : {}), title:`Trouble ${outcome === 'done' ? 'put right' : outcome === 'failed' ? 'not put right' : 'left alone'}`, lines:lines.filter(Boolean) }, false);
   log(`Trouble ${outcome}: ${trouble.text}`, true);
   changed();
 }
