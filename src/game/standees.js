@@ -9,6 +9,8 @@ import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
 import { dmScreenPage, SCREEN_CSS } from '../engine/dm-screen-print.js';
 import { creatureCardsPage, creatureCardList, CARD_CSS } from '../engine/creature-cards.js';
 import { BEST } from '../data/bestiary.js';
+import { valleyPrintPage, VALLEY_PRINT_CSS } from '../engine/valley-print.js';
+import { valley } from './overworld.js';
 import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
 import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
@@ -101,5 +103,15 @@ export function printFaceCards(mode = 'dm', id){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the face cards.'); return; }
   const title = mode === 'player' ? 'For the players' : 'Faces of Barovia, for the DM';
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${FACECARD_CSS}</style></head><body>${faceCardsPage(cards, { title })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The valley as an ink map on parchment (engine/valley-print.js): the DM's copy with every place, or the players'
+// copy with only where they have walked; one landscape page and then the same map across four pages as a poster.
+export function printValleyMap(player = false){
+  const V = valley();
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the map.'); return; }
+  const title = player ? 'The valley, as far as we have walked it' : 'The Valley of Barovia';
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${VALLEY_PRINT_CSS}</style></head><body>${valleyPrintPage({ visited:V?.visited || [], at:V?.at, player }, { poster:true })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
