@@ -136,7 +136,7 @@ export function talkTo(p, { by = null } = {}){
     ...(p.role === 'dog' ? [] : [talkRow(p)]),
     ...(life ? lifeLines(life, p) : []),
   ];
-  if (notes.length) showCard({ kind:m ? 'seep' : '', title:'For your eyes', lines:notes }, false);
+  if (notes.length) showCard({ kind:m ? 'seep' : '', folk:{ r:p.role, n:p.name || '', s:p.id }, title:'For your eyes', lines:notes }, false);
 }
 
 // What a trouble leads to, for the DM: the goal, the court member behind a raid, the reward.

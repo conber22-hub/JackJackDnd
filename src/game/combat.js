@@ -90,7 +90,7 @@ function burstFrom(bearer, at, r){
   burst(at.floor, at.x, at.y, m.type === 'poison' ? '#9cc23c' : '#e8c25a');
   bus.emit('react', { t:bearer, src:r.n, k:'burst' });
   for (const o of hit) applyDamage(o, amountOf(m.dice || '2d6', ctx), m.type || '', bearer);
-  const p = payPrice(bearer, m); if (p.length) showCard({ kind:'seep', title:`${bearer.name}: ${r.n}`, lines:p }, false);
+  const p = payPrice(bearer, m); if (p.length) showCard({ kind:'seep', seep:{ k:'burst', s:seepSeed(bearer.id) }, title:`${bearer.name}: ${r.n}`, lines:p }, false);
   log(`⚙ ${bearer.name}: ${r.n} (${hit.length} caught).`); changed();
 }
 /* ⚙ A reaction fires (game/mechfx.js reactNow): what it does — the blow less, a strike back, a breath of temporary hit
@@ -514,7 +514,7 @@ export function applyDamage(t, n, type = '', by = null, defended = false){
   }
   // ⚙ a Calling's: held at 1 hit point (the Hollowed's packed wound), once a rest — not against a blow that kills outright
   if (t.hp <= 0 && t.kind !== 'monster' && n - before < (t.maxHp || 1)){ const r = autoLeft(t, 'holdAtOne');
-    if (r){ t.hp = 1; t.res[r.id]--; bus.emit('react', { t, src:r.n, k:'holdAtOne' }); const p = payPrice(t, r.mech); showCard({ kind:'seep', title:`${t.name}: ${r.n}`, flair:'The wound packs itself shut. They stay on their feet.', lines:p }, false); } }
+    if (r){ t.hp = 1; t.res[r.id]--; bus.emit('react', { t, src:r.n, k:'holdAtOne' }); const p = payPrice(t, r.mech); showCard({ kind:'seep', seep:{ k:'rise', s:seepSeed(t.id) }, title:`${t.name}: ${r.n}`, flair:'The wound packs itself shut. They stay on their feet.', lines:p }, false); } }
   // ⚙ a burst when its bearer drops (the Carrier's satchel)
   if (t.hp <= 0 && t.kind !== 'monster'){ const r = autoLeft(t, 'burst', 'selfDown'); if (r){ t.res[r.id]--; burstFrom(t, t, r); } }
   if (t.hp <= 0 && t.kind !== 'monster' && !t.dead){   // 💀 a hero drops: dying, or gone outright
@@ -713,7 +713,7 @@ export function runFx(src, fx, quiet){
   else if (kind === 'condall'){
     const [tag, cond, rounds] = p, hit = state.tokens.filter(t => t.floor === L && !t.dead && hasTag(t, tag));
     hit.forEach(t => addCond(t, cond, +rounds || 1));
-    showCard({ kind:'seep', title:`${hit.length} ${tag} creatures ${cond}`, flair:'Every one of them stops at once, like puppets with the strings cut.' });
+    showCard({ kind:'seep', ...(hit[0] && BEST[hit[0].bid] ? { creature:plateFor(BEST[hit[0].bid], hit[0]) } : {}), title:`${hit.length} ${tag} creatures ${cond}`, flair:'Every one of them stops at once, like puppets with the strings cut.' });
   }
   else if (kind === 'heal'){
     if (p[0] === 'seep'){ const n = rollDice(p[1] || '2d10').total; for (const t of state.tokens.filter(t => t.floor === L && !t.dead && hasTag(t, 'seep'))) t.hp = Math.min(t.maxHp, t.hp + n); toast(`The Seep knits itself: +${n} HP`); }
