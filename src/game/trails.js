@@ -7,6 +7,7 @@
 import { state, ui, log } from '../engine/state.js';
 import { newRoadExploration, discoverTrailhead, trailOptions, completeTrailLeg, trailLegSpecs, trailsForPlayers } from '../engine/road-exploration.js';
 import { placeById } from '../engine/overland.js';
+import { placeMood } from '../engine/place-mood.js';
 import { TRAIL_SITES } from '../data/road-exploration.js';
 import { goToMap, mapStatus } from './maps.js';
 import { passTime, clockText, valley, bloomLoose } from './overworld.js';
@@ -53,7 +54,7 @@ export function endTrailLeg(){
   const base = placeById(r.at);
   if (base){   // out on one of the valley's own places: the trail is done, the journey with it
     V.at = base.id; if (!V.visited.includes(base.id)) V.visited.push(base.id); V.journey = null; V.trail = null; ui.valleySel = base.id;
-    showCard({ kind:'', title:base.name, sub:clockText(), flair:base.blurb, lines:['They come out of the side road. The way is known now.'] });
+    showCard({ kind:'', title:base.name, sub:clockText(), flair:base.blurb, place:base.id, mood:placeMood(base, state.campaign), lines:['They come out of the side road. The way is known now.'] });
     log(`🍂 The side road comes out at ${base.name} (${clockText()}).`);
   } else {
     V.trail = { ...V.trail, at:r.at, leg:null };

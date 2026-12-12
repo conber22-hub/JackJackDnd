@@ -81,10 +81,10 @@ export function signpostNear(t){
   const f = state.floors[t.floor];
   const sp = (f.props || []).find(p => p.k === 'signpost' && Math.max(Math.abs(p.x - t.x), Math.abs(p.y - t.y)) <= 1); if (!sp) return null;
   const id = placeHere(), ways = id ? (f.ways || []) : [];
-  if (!ways.length) return { title:'A signpost', lines:['The words have been scraped off. Someone has cut a crescent into the wood instead.'] };
-  return { title:`${placeName(id)}: the roads out`, lines:signLines(ways.map(w => { const p = planJourney(id, w.to); return { to:placeName(w.to), dir:w.dir, far:p ? `${p.stretches.length} stretch${p.stretches.length === 1 ? '' : 'es'} of road` : '' }; })) };
+  if (!ways.length) return { title:'A signpost', lines:['The words have been scraped off. Someone has cut a crescent into the wood instead.'], sign:{ x:1 } };
+  return { title:`${placeName(id)}: the roads out`, lines:signLines(ways.map(w => { const p = planJourney(id, w.to); return { to:placeName(w.to), dir:w.dir, far:p ? `${p.stretches.length} stretch${p.stretches.length === 1 ? '' : 'es'} of road` : '' }; })), sign:{ w:ways.slice(0, 6).map(w => [placeName(w.to), w.dir]) } };
 }
-export function readSignpost(t = hero()){ const s = t && signpostNear(t); if (s) showCard({ kind:'', title:s.title, lines:s.lines }, false); return !!s; }
+export function readSignpost(t = hero()){ const s = t && signpostNear(t); if (s) showCard({ kind:'', title:s.title, lines:s.lines, sign:s.sign }, false); return !!s; }
 
 /* ---------- arriving somewhere by a road ---------- */
 // Put the party in at the way that road comes by (from: the place they came from), a step or two in.

@@ -107,7 +107,8 @@ export function makeCamp(L = ui.floor){
   // the night itself (game/rest.js): a camp, with the party taking turns on watch; a wagon's bunks make it the road
   const night = sleep(wagonOut()?.bunks ? 'road' : 'camp', sleepers().map(t => t.id), { quiet:true });
   const omen = pickNight(NIGHT, 'omen', state.campaign?.clocks);   // the Undertow's omens join as its clock fills
-  showCard({ kind:'', title:'The night on the road', sub:clockText(), flair:omen, lines:[...night.card, 'If the Gaze is 3 or more, something comes to the fire (added to this stretch).', ...wagonNight()] }, false);
+  const who = sleepers(), col = who.map(t => /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '');   // 🌙 the camp painted: one on watch at a time, the rest asleep
+  showCard({ kind:'', title:'The night on the road', sub:clockText(), flair:omen, rest:{ k:wagonOut()?.bunks ? 'road' : 'camp', s:Math.max(0, who.length - 1), w:who.length ? 1 : 0, c:night.quality?.comfort || '', col:[...col.slice(1), ...col.slice(0, 1)] }, lines:[...night.card, 'If the Gaze is 3 or more, something comes to the fire (added to this stretch).', ...wagonNight()] }, false);
   log(`🧭 They make camp. ${clockText()}.`);
   if (state.dread >= 3) newRoadEvent(L);
   changed(); renderPanel();
