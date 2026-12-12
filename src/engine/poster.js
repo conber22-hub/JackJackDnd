@@ -229,7 +229,7 @@ const LANDMARK = { castle, tower, beacon:hall, abbey, winery, marsh, hill:hillTr
 const UNDER = new Set(['depths', 'cellar', 'warrens']);   // below ground: no sky, a shaft of light from above
 
 /* The poster. scene: a PALETTES key; title, sub (a line under it), kicker (small, above: "Session 11"); w×h in px. */
-export function posterSVG({ scene = 'village', title = '', sub = '', kicker = '', seed = 1, w = 1600, h = 900 } = {}){
+export function posterSVG({ scene = 'village', title = '', sub = '', kicker = '', seed = 1, w = 1600, h = 900, bare = false } = {}){
   const id = `p${hash(`${scene}${seed}${title}${w}x${h}`) % 1e6}`, P = { ...(PALETTES[scene] || PALETTES.village), id }, r = rng(hash(`${scene}|${seed}`)), W = w, H = h;
   const gy = H * (UNDER.has(scene) ? .62 : .66);   // the ground line the landmark stands on
   const under = UNDER.has(scene);   // below the lake: no sky, a shaft of light from the hole above
@@ -247,7 +247,7 @@ export function posterSVG({ scene = 'village', title = '', sub = '', kicker = ''
   const far = scene === 'castle' || under ? '' : farCastle(W * (.86 + r() * .06), H * .47, H / 900 * 1.2);
   const mistFront = Array.from({ length:5 }, (_, i) => `<ellipse cx="${f(r() * W)}" cy="${f(gy + (i - 1) * H * .03)}" rx="${f(W * (.25 + r() * .2))}" ry="${f(H * .03)}" fill="${P.mist}" opacity="${f(.1 + r() * .1)}" filter="url(#${id}b)"/>`).join('');
   const titleSize = Math.min(H * .11, W * 1.25 / Math.max(10, title.length));   // (long titles shrink to fit inside the frame)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}"${bare ? ' preserveAspectRatio="xMidYMax slice"' : ''}>
 <defs>
   <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky[0]}"/><stop offset=".55" stop-color="${P.sky[1]}"/><stop offset="1" stop-color="${P.sky[2]}"/></linearGradient>
   <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky[1]}" stop-opacity=".9"/><stop offset="1" stop-color="#000"/></linearGradient>
@@ -272,7 +272,7 @@ ${lm}
 ${mistFront}
 <rect width="${W}" height="${H}" fill="url(#${id}v)"/>
 <rect width="${W}" height="${H}" filter="url(#${id}g)" opacity=".14" style="mix-blend-mode:overlay"/>
-<rect y="${f(H * .66)}" width="${W}" height="${f(H * .34)}" fill="url(#${id}f)"/>
+${bare ? '' : `<rect y="${f(H * .66)}" width="${W}" height="${f(H * .34)}" fill="url(#${id}f)"/>
 <rect x="${f(W * .02)}" y="${f(H * .03)}" width="${f(W * .96)}" height="${f(H * .94)}" fill="none" stroke="${P.title}" stroke-opacity=".55" stroke-width="${f(H * .003)}"/>
 <rect x="${f(W * .028)}" y="${f(H * .042)}" width="${f(W * .944)}" height="${f(H * .916)}" fill="none" stroke="${P.title}" stroke-opacity=".25" stroke-width="1"/>
 <g font-family="'Cormorant Garamond',Georgia,'Times New Roman',serif" text-anchor="middle" filter="url(#${id}t)">
@@ -280,8 +280,13 @@ ${mistFront}
   <text x="${W / 2}" y="${f(H * .84)}" fill="${P.title}" font-size="${f(titleSize)}" font-weight="700" letter-spacing="${f(titleSize * .06)}">${esc(String(title).toUpperCase())}</text>
   ${sub ? `<text x="${W / 2}" y="${f(H * .91)}" fill="${P.title}" fill-opacity=".8" font-size="${f(H * .036)}" font-style="italic">${esc(sub)}</text>` : ''}
 </g>
+`}
 </svg>`;
 }
+
+// 🏰 The cover: the castle on its crag under the moon, with no frame and no title, to stand behind the threshold
+// (the start page) and the TV's join card. It fills whatever box it is put in, anchored at the bottom.
+export function coverSVG({ w = 1600, h = 900 } = {}){ return posterSVG({ scene:'castle', seed:13, w, h, bare:true }); }
 
 // A poster for a card or a screen message that names a session by number (each device draws its own: nothing but
 // the number crosses the network). Returns '' for a number that isn't a session.

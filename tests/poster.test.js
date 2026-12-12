@@ -56,3 +56,13 @@ test('every place in the valley paints as its own vista', async () => {
   assert.equal(sceneForPlace({ id:'krezk', kind:'town' }), 'abbey');
   assert.equal(placePoster(null), '');
 });
+
+test('the cover is the castle with no frame and no title, filling its box', async () => {
+  const { coverSVG, posterSVG } = await import('../src/engine/poster.js');
+  const s = coverSVG();
+  assert.ok(!s.includes('<text'), 'no title on the cover');
+  assert.match(s, /preserveAspectRatio="xMidYMax slice"/);
+  assert.ok(!/NaN|undefined/.test(s));
+  assert.equal(s, coverSVG());
+  assert.ok(posterSVG({ scene:'castle', title:'Still titled' }).includes('STILL TITLED'), 'posters keep their titles');
+});

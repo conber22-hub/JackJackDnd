@@ -38,6 +38,7 @@ import { roomById, carve } from '../engine/generator.js';
 import { floorToAscii, floorToJSON } from '../engine/importer.js';
 import { parseTable } from '../engine/tables.js';
 import { BEST, bestList, rebuildBestiary } from '../data/bestiary.js';
+import { coverSVG } from '../engine/poster.js';
 import { ROOM_TYPES } from '../data/rooms.js';
 import { TEMPLATES, THEMES } from '../data/themes.js';
 import { $, esc, parseAttacks, clamp } from '../util/core.js';
@@ -697,6 +698,7 @@ export function showStart(){
   $('#newSeed').value = randomSeed();
   $('#tplGrid').innerHTML = TEMPLATES.filter(t => t.id !== 'saltroad').map(worldCard).join('');
   pickTemplate('andral');
+  const sc = $('#thScene'); if (sc && !sc.firstChild) sc.innerHTML = coverSVG({ w:1600, h:900 });   // 🏰 the castle on its crag, behind the threshold
   $('#startModal').classList.remove('hidden');
   let last = ''; try { last = localStorage.getItem('dreaddelve.role') || ''; } catch {}
   const invited = readInvite();

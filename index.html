@@ -513,6 +513,9 @@ body.screen #turnBanner{font-size:52px;top:46%}
 .th-fog.f3{left:10%;bottom:-20vmax;animation:th-drift 52s ease-in-out infinite alternate;opacity:.8}
 .th-eyes{position:absolute;left:50%;top:9vh;transform:translateX(-50%);display:flex;gap:46px}
 .th-eyes i{display:block;width:30px;height:9px;border-radius:50%;background:radial-gradient(ellipse,#ff4a4a 0,#b3121e 45%,transparent 72%);box-shadow:0 0 24px 6px rgba(200,20,30,.35);animation:th-blink 11s ease-in-out infinite;transform:scaleY(.05)}
+.th-scene{position:fixed;left:0;right:0;bottom:0;height:72vh;pointer-events:none;opacity:.62;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%);animation:thScene 4s ease-out both}.th-scene svg{width:100%;height:100%;display:block}
+@keyframes thScene{from{opacity:0;transform:translateY(3vh)}to{opacity:.62;transform:none}}
+.sc-cover{position:fixed;inset:0;z-index:0;opacity:.55;line-height:0}.sc-cover svg{width:100vw;height:100vh}.sc-join{position:relative;z-index:1}
 .th-wrap{position:relative;max-width:1080px;margin:0 auto;padding:7vh 16px 40px}
 .th-head{text-align:center;margin-bottom:26px}
 .th-kicker{font-family:Cinzel,"Cormorant Garamond",Georgia,serif;letter-spacing:.42em;text-transform:uppercase;font-size:12px;color:#a8887a}
@@ -952,7 +955,7 @@ body.hh #cardLayer .pop .t{font-size:17px}body.hh #cardLayer .pop .f{font-size:1
   .th-door span:last-child{font-size:12px;line-height:1.2}
   .th-sigil{font-size:23px}
 }
-@media (prefers-reduced-motion:reduce){ .th-bg *,.th-title,.th-sigil,.th-panel{animation:none!important} .th-eyes i{transform:none;opacity:.5} }
+@media (prefers-reduced-motion:reduce){ .th-bg *,.th-scene,.th-title,.th-sigil,.th-panel{animation:none!important} .th-eyes i{transform:none;opacity:.5} }
 
 /* ---------- the Valley tab: the map of Barovia ---------- */
 .vcastle .vcwin{animation:vcw 3.2s ease-in-out infinite}@keyframes vcw{0%,100%{opacity:.55}50%{opacity:1}}
@@ -1110,6 +1113,7 @@ body.hh #cardLayer .pop .t{font-size:17px}body.hh #cardLayer .pop .f{font-size:1
     <div class="th-fog f1"></div><div class="th-fog f2"></div><div class="th-fog f3"></div>
     <div class="th-eyes"><i></i><i></i></div>
   </div>
+  <div class="th-scene" id="thScene" aria-hidden="true"></div>
   <div class="th-wrap">
     <header class="th-head">
       <div class="th-kicker">The Dark Powers present, for their champion</div>

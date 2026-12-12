@@ -13,7 +13,7 @@ import { goFloor } from '../game/actions.js';
 import { currentTurn } from '../game/rules.js';
 import { qrSvg, scannable } from '../util/qr.js';
 import { keepAwake } from '../util/wake.js';
-import { posterForNumber, placePoster } from '../engine/poster.js';
+import { posterForNumber, placePoster, coverSVG } from '../engine/poster.js';
 import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
 import { creatureSVG } from '../engine/creature-art.js';
@@ -141,7 +141,7 @@ export function screenMsg(m){
       show(`<div class="sc-poster">${svg}</div>`);
       return true; }
     case 'joinCard':   // players sitting down: scan to join (or type the code)
-      show(`<div class="sc-join">${scannable(m.url) ? `<div class="qr">${qrSvg(m.url)}</div>` : ''}<div><h2>Join the table</h2><p>${scannable(m.url) ? 'Point your phone\'s camera here' : 'Open Dread Delve on your phone'}, choose <i>Accept the invitation</i>, and the code is</p><div class="code">${esc(m.code || '')}</div></div></div>`);
+      show(`<div class="sc-cover">${coverSVG({ w:1600, h:900 })}</div><div class="sc-join">${scannable(m.url) ? `<div class="qr">${qrSvg(m.url)}</div>` : ''}<div><h2>Join the table</h2><p>${scannable(m.url) ? 'Point your phone\'s camera here' : 'Open Dread Delve on your phone'}, choose <i>Accept the invitation</i>, and the code is</p><div class="code">${esc(m.code || '')}</div></div></div>`);
       return true;
     case 'handout':
       show(`<div class="sc-hand">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<img src="${m.img}" alt=""></div>`);
