@@ -102,7 +102,7 @@ const logList = (n = 999) => state.log.slice().reverse().slice(0, n).map(l => `<
 
 function tokensTab(){
   let h = `<h3>The party</h3><div class="row"><button class="btn small" data-act="shortRest" title="An hour: short-rest features come back; spend Hit Dice from each hero's card">☕ Short rest</button><button class="btn small" data-act="longRest" title="Eight hours: full HP, every slot and feature">🌙 Long rest</button></div>`;
-  h += `<div class="row"><button class="btn small ${ui.follow !== false ? 'on' : ''}" data-act="toggle" data-k="follow" title="Outside a fight, when you move a hero the others nearby fall in behind, single file">🚶 Party follows the leader</button><button class="btn small" data-act="printMinis" title="Fold-over paper standees of the heroes and everyone on this floor, one inch to a square, for the real table">🖨 Print paper minis</button></div>
+  h += `<div class="row"><button class="btn small ${ui.follow !== false ? 'on' : ''}" data-act="toggle" data-k="follow" title="Outside a fight, when you move a hero the others nearby fall in behind, single file">🚶 Party follows the leader</button><button class="btn small" data-act="printMinis" title="Fold-over paper standees of the heroes and everyone on this floor, one inch to a square, for the real table">🖨 Print paper minis</button><button class="btn small" data-act="printTokens" title="Condition rings to drop over a mini's base, and an initiative tent for each hero and each creature on this floor">🖨 Rings and tents</button></div>
     <div class="muted">Listed in marching order — ⇡ moves a hero up the line; 🚩 Stays keeps them where they are.</div>`;
   for (const [n, t] of marchOrder().entries()){
     const open = ui.openPc === t.id;

@@ -4,6 +4,7 @@ import { state, ui } from '../engine/state.js';
 import { toast } from '../ui/hud.js';
 import { standeePage, standeeList, STANDEE_CSS } from '../engine/standee-art.js';
 import { battleMapPage, BATTLEMAP_CSS } from '../engine/battlemap-print.js';
+import { tableTokensPage, TOKENS_CSS } from '../engine/table-tokens.js';
 
 export function printStandees(){
   const list = standeeList(state?.tokens, ui.floor);
@@ -22,5 +23,14 @@ export function printBattleMap(mode = 'all'){
   if (!body){ toast(mode === 'seen' ? 'They have not seen any of this floor yet.' : 'This floor has no open ground to print.'); return; }
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the battle map.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Battle map · ${String(f.name || '').replace(/[<>&"]/g, '')}</title><style>${BATTLEMAP_CSS}</style></head><body>${body}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Condition rings to drop over a mini's base, and an initiative tent for each hero and each kind of creature on this
+// floor (engine/table-tokens.js). Rings print even with nobody on the board.
+export function printTableTokens(){
+  const list = standeeList(state?.tokens, ui.floor);
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the table tokens.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Table tokens</title><style>${TOKENS_CSS}</style></head><body>${tableTokensPage(list, { title:`Table tokens · ${state.floors?.[ui.floor]?.name || 'the party'}` })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

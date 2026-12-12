@@ -84,3 +84,4 @@ export function standeePage(tokens, { title = 'Paper minis' } = {}){
   const list = (tokens || []).map(standeeOf).filter(Boolean);
   return `<h1>${clean(title)}</h1><p>Cut round each strip. Fold on the dashed lines so the two pictures stand back to back, and glue or tape the two end tabs together underneath as a base. ${list.length} ${list.length === 1 ? 'figure' : 'figures'}, one inch to a square.</p><div class="sheet">${list.map(standeeSVG).join('')}</div>`;
 }
+export { place as placeArt };
