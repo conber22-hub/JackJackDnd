@@ -35,6 +35,7 @@ import { courtPortraitSVG } from '../engine/court-portrait.js';
 import { blowSVG } from '../engine/blow-art.js';
 import { seepSVG, SEEP_KINDS } from '../engine/seep-art.js';
 import { puzzleArtSVG } from '../engine/puzzle-art.js';
+import { questScrollSVG } from '../engine/quest-art.js';
 import { checkEmblemSVG } from '../engine/check-emblem.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
@@ -108,6 +109,7 @@ export function cardPoster(c, w = 960){
     : c.wagon && typeof c.wagon === 'object' ? wagonSVG(c.wagon.p || {}, { dmg:+c.wagon.d || 0, event:String(c.wagon.e || ''), seed:7 }, { w })   // 🛞 the wagon, and trouble on the road
     : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') }, { w })   // 🌙 the night's rest
     : c.puzzle && typeof c.puzzle === 'object' && c.puzzle.kind ? puzzleArtSVG(c.puzzle, { w, tap:false })   // 🧩 a puzzle, as it stood when it gave
+    : c.quest && typeof c.quest === 'object' && typeof c.quest.id === 'string' ? questScrollSVG(c.quest, { w })   // 📜 a quest's scroll: its picture, its steps, its seal
     : c.seep && SEEP_KINDS.includes(c.seep.k) ? seepSVG(c.seep.k, { w, seed:c.seep.s >>> 0 })   // 🌿 the Seep shows itself: seeded, twitching, rising, bursting, taking the body
     : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w, seed:c.seed >>> 0 })   // 🌙 the valley by night
     : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w })   // 🃏 the fortune's spread

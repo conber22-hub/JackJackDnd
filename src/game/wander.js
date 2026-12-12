@@ -193,7 +193,7 @@ function join(c){
   if (npc) removeToken(npc.id);
   W().party.push({ id:c.id, tok:t.id });
   W().approval[c.id] ??= 10;   // (they came: they think something of you already)
-  showCard({ kind:'', title:`${c.name} joins you`, flair:c.join }, false);
+  showCard({ kind:'', title:`${c.name} joins you`, flair:c.join, face:c.id }, false);   // 🎭 their painted face
   log(`🗡 ${c.join}`); syncTokens(); changed(); saveNow();
 }
 
@@ -218,7 +218,7 @@ function leaves(id){
   const t = tokById(p.tok); if (t) removeToken(t.id);
   w.met[id] = { seen:true, refused:w.fights };
   w.approval[id] = 0;
-  showCard({ kind:'seep', title:`${c.name} leaves you`, flair:MOOD[id]?.leaving || '' }, false);
+  showCard({ kind:'seep', title:`${c.name} leaves you`, flair:MOOD[id]?.leaving || '', face:c.id }, false);
   log(`🗡 ${c.name} leaves the party.`); syncTokens(); changed();
 }
 
@@ -226,7 +226,7 @@ function leaves(id){
 export function addQuest(id, quiet = false){
   const w = W(), d = questById(id); if (!d || w.quests.some(q => q.id === id)) return false;
   w.quests.push({ id, step:0, n:0, done:false });
-  if (!quiet) showCard({ kind:'', title:`New quest: ${d.title}`, flair:d.text, lines:[`<b>${esc(d.steps[0].say)}</b>`] }, false);
+  if (!quiet) showCard({ kind:'', title:`New quest: ${d.title}`, flair:d.text, lines:[`<b>${esc(d.steps[0].say)}</b>`], quest:{ id, s:0 } }, false);   // 📜 the scroll, painted
   log(`🗡 Quest: ${d.title}.`); changed(); return true;
 }
 // Something happened (engine/wander-life.js advanceQuests): the quests it moves on, and the rewards of those it ends.
@@ -239,7 +239,7 @@ export function questEvent(ev){
     if (rw.xp){ w.xp += rw.xp; lines.push(`<b>${rw.xp} XP</b>`); }
     if (rw.gp || rw.item){ gainLoot({ gp:rw.gp || 0, items:rw.item ? [rw.item] : [] }); if (rw.gp) lines.push(`${rw.gp} gp`); if (rw.item) lines.push(esc(rw.item)); }
     for (const [cid, n] of Object.entries(rw.approve || {})){ approve(cid, n); lines.push(`▲ ${esc(companionById(cid)?.name || cid)} thinks more of you`); }
-    showCard({ kind:'', title:`Quest done: ${d.title}`, flair:rw.text || '', lines }, false);
+    showCard({ kind:'', title:`Quest done: ${d.title}`, flair:rw.text || '', lines, quest:{ id, s:d.steps.length, d:1 } }, false);   // 📜 stamped done
     achieve({ t:'quest', id, done:true });
     log(`🗡 Quest done: ${d.title}.`);
   }

@@ -6,6 +6,7 @@
 import { heroLook } from '../engine/look.js';
 import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { portraitSVG } from '../engine/portrait.js';
+import { questSealSVG } from '../engine/quest-art.js';
 import { magicWord } from '../game/calling.js';
 import { emblemSvg } from './emblems.js';
 import { deathSaveOpen, deathSavePress, dyingBadge } from './deathsave.js';
@@ -177,7 +178,7 @@ function pageInfo(){
   if (menu.page === 'pack'){ const s = sheetOf(); return { sub:`${coinsGp()} gp${s?.coins?.sp ? ` · ${s.coins.sp} sp` : ''}` }; }
   if (menu.page === 'journal'){
     const q = journal(), w = W();
-    const quests = q.length ? q.map(j => `<div class="wd-q${j.done ? ' done' : ''}"><b>${j.done ? '✓ ' : '📜 '}${esc(j.title)}</b><span>${esc(j.step)}</span></div>`).join('') : '<div class="muted">No quests yet.</div>';
+    const quests = q.length ? q.map(j => `<div class="wd-q${j.done ? ' done' : ''}"><b>${questSealSVG(j.id, { w:22, done:j.done })}${esc(j.title)}</b><span>${esc(j.step)}</span></div>`).join('') : '<div class="muted">No quests yet.</div>';
     const pals = w.party.map(p => { const n = approvalOf(p.id); return `<div class="wd-q"><b>${esc(companionById(p.id)?.name || p.id)}</b><span>${loyalty(n).label} (${n > 0 ? '+' : ''}${n})</span></div>`; }).join('');
     const pages = pagesFound().map(p => `<div class="wd-q"><b>📜 ${esc(p.title)}</b><span>${esc(p.text)}</span></div>`).join('');
     return { sub:`Level ${partyLevel()} · ${w.xp} XP${nextLevelXp() ? ` · next at ${nextLevelXp()}` : ''}`, html:quests + (pals ? `<div class="wd-sep">Companions</div>${pals}` : '') + (pages ? `<div class="wd-sep">Pages found</div>${pages}` : '') };

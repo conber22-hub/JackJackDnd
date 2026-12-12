@@ -1,10 +1,10 @@
 /* The few small fields a card's picture is drawn from (a session number, a place id and its mood, a creature,
-   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a sigil).
+   what was found, the Gaze, a relic, a night scene, the rest, days off, the fortune, a clock, a face, one of the folk, one of the court, a quest's scroll, a sigil).
    The Chronicle keeps these with each card it records, so the record is illustrated, and each device paints the
    picture again from them; nothing else of the card is copied, and nothing big is kept. Pure. */
 const isId = v => typeof v === 'string' && v.length <= 60 && /^[\w .'’:-]+$/.test(v);
 const tiny = v => { try { const s = JSON.stringify(v); return s && s.length <= 1600; } catch { return false; } };
-export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'sigil'];
+export const ART_KEYS = ['poster', 'place', 'mood', 'creature', 'find', 'gaze', 'relic', 'downtime', 'wagon', 'trap', 'rest', 'night', 'seed', 'fortune', 'clock', 'face', 'folk', 'nem', 'blow', 'check', 'seep', 'puzzle', 'quest', 'sigil'];
 export function artFields(c){
   if (!c || typeof c !== 'object') return null;
   const out = {};
@@ -24,6 +24,7 @@ export function artFields(c){
     out.nem = { k:c.nem.k, r:Math.max(1, Math.min(4, c.nem.r | 0)), n:str(c.nem.n), e:str(c.nem.e), s:isId(String(c.nem.s ?? '')) ? c.nem.s : '', sc:Math.max(0, Math.min(9, c.nem.sc | 0)), st:['returning', 'dead'].includes(c.nem.st) ? c.nem.st : '' };
   }
   if (c.check && typeof c.check === 'object' && isId(c.check.id)) out.check = { id:c.check.id, ok:typeof c.check.ok === 'boolean' ? c.check.ok : null };   // a roll asked of the table
+  if (c.quest && typeof c.quest === 'object' && isId(c.quest.id)) out.quest = { id:c.quest.id, s:Math.max(0, Math.min(9, c.quest.s | 0)), d:c.quest.d ? 1 : 0 };   // a quest's scroll
   if (isId(c.sigil)) out.sigil = c.sigil;
   return Object.keys(out).filter(k => k !== 'seed' && k !== 'mood').length ? out : null;
 }
