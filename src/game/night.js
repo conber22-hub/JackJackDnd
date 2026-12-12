@@ -6,6 +6,7 @@ import { safetyMessage, safetyTally } from '../engine/safety-tools.js';
 import { breakMessage } from '../engine/break-art.js';
 import { nextTimeMessage } from '../engine/next-time.js';
 import { journeyRoute } from '../engine/valley-print.js';
+import { tonightMessage } from '../engine/tonight-art.js';
 import { SESSIONS } from '../data/campaign.js';
 import { BEST } from '../data/bestiary.js';
 import { state, ui, tokById, log } from '../engine/state.js';
@@ -83,6 +84,10 @@ export function showRoad(){
   const V = state.campaign?.valley, route = journeyRoute(V?.days, V?.visited);
   if (route.length < 2){ toast('The party has only been one place so far: no road to draw yet.'); return; }
   over({ t:'road', visited:[...(V.visited || [])], at:V.at, route, day:V.day || 1 });
+}
+// 🎬 the opening of a night: tonight's title card across the TV, the day and moon, the company's faces along the bottom (engine/tonight-art.js)
+export function showTonight(n){
+  over(tonightMessage(Number.isInteger(+n) ? +n : state.campaign?.session ?? 0, state.tokens, { day:state.campaign?.valley?.day, gaze:state.dread || 1, lookOf:t => t.look || heroLook(state.characters?.[t.charId] || t) }));
 }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.

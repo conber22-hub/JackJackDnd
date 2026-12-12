@@ -570,6 +570,7 @@ function storyTab(){
       <div class="stat">Level <b>${esc(s.level)}</b> · ${esc(s.length)} · start at Gaze <b>${s.gaze}</b> <button class="btn small" data-act="sessGaze" data-k="${s.n}">Set Gaze ${s.gaze}</button></div>
       ${placesForSession(s.n).length ? `<div class="trait"><b>Where.</b> ${placesForSession(s.n).map(p => `<span class="chip" data-act="valleyGo" data-k="${p.id}">🧭 ${esc(p.name)}</span>`).join('')} <span class="muted">— plan the road in the Valley tab</span></div>` : ''}
       <div class="trait"><b>Hook.</b> ${esc(s.hook)}</div>
+      <div class="row"><button class="btn small" data-act="ntTonight" data-k="${s.n}" title="To open the night: this session's title card across the TV, the day and moon in the valley, and the company's faces in gilt medallions along the bottom">📺 Tonight</button></div>
       ${SESSIONS.some(x => x.n > s.n) ? `<div class="row"><button class="btn small" data-act="ntNext" data-k="${s.n}" title="For the end of the night: the next session's title card in a gilt frame on the TV, its hook as a teaser, and when you meet again">📺 Next time…</button><button class="btn small" data-act="printInvites" data-k="${s.n}" title="Postcards for the next session, one for each hero: its title card on the front; on the back its hook, when and where, a painted stamp and lines for an address. To hand round, or post to the players at home">🖨 Invitations</button></div>` : ''}
       <div class="trait">${esc(s.premise)}</div>
       <div class="trait"><b>From your book.</b> ${esc(s.book)}</div>

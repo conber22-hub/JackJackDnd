@@ -30,6 +30,7 @@ import { companySVG } from '../engine/company-art.js';
 import { safetySVG } from '../engine/safety-tools.js';
 import { breakSVG } from '../engine/break-art.js';
 import { nextTimeSVG } from '../engine/next-time.js';
+import { tonightSVG } from '../engine/tonight-art.js';
 import { valleyPosterSVG, roadSub } from '../engine/valley-print.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
@@ -180,6 +181,11 @@ export function screenMsg(m){
     case 'road': {   // 🧭 the party's road so far, on their own map (game/night.js showRoad): only places they have been
       const svg = valleyPosterSVG({ visited:Array.isArray(m.visited) ? m.visited.map(String) : [], at:String(m.at || ''), player:true, route:Array.isArray(m.route) ? m.route.map(e => ({ day:Number.isInteger(e?.day) ? e.day : null, id:String(e?.id || '') })) : [], title:'The road so far', sub:roadSub({ day:m.day }) });
       show(`<div class="sc-chart">${svg.replace(/width="1000" height="640"/, 'width="1600" height="1024"')}</div>`);
+      return true;
+    }
+    case 'tonight': {   // 🎬 the night begins: its title card, the day, the company (game/night.js showTonight)
+      const s = SESSIONS.find(x => x.n === +m.n); if (!s){ over.classList.add('hidden'); return true; }
+      show(`<div class="sc-chart">${tonightSVG(s, m, { w:1600 })}</div>`);
       return true;
     }
     case 'safety':   // 🤚 the table's lines struck through and veils behind a drape (game/night.js showSafety)
