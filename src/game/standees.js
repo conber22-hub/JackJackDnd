@@ -1,6 +1,8 @@
 // 🖨 For the real table. Paper minis: the heroes and everyone on this floor, printed as fold-over standees for the real table
 // (engine/standee-art.js draws them; this opens the print window). The DM's own Tokens tab button.
 import { SAFETY_CSS, safetyPage, safetyTally } from '../engine/safety-tools.js';
+import { INVITE_CSS, invitePage } from '../engine/invite-print.js';
+import { nextSession } from '../engine/next-time.js';
 import { state, ui, whimTable, shiftTable } from '../engine/state.js';
 import { toast } from '../ui/hud.js';
 import { standeePage, standeeList, STANDEE_CSS } from '../engine/standee-art.js';
@@ -167,6 +169,17 @@ export function printPrimer(){
 export function printSafety(k){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the X-card.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The X-card, lines and veils</title><style>${SAFETY_CSS}</style></head><body>${safetyPage({ campaign:CAMPAIGN?.name, tally:k === 'agreed' ? safetyTally(state.campaign?.safety) : null })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// ✉ Postcards for the next session (engine/invite-print.js): one for each hero on the map, two to a page, the backs
+// on the next page for a long-edge flip. k: the session tonight (else the one the campaign is at).
+export function printInvites(k){
+  const cur = k != null && k !== '' && Number.isFinite(+k) ? +k : +(state.campaign?.session ?? 0), s = nextSession(SESSIONS, cur);
+  if (!s){ toast('This is the last session in the book.'); return; }
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the invitations.'); return; }
+  const heroes = state.tokens.filter(t => t.kind === 'pc').length;
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Invitations: session ${s.n}</title><style>${INVITE_CSS}</style></head><body>${invitePage(s, { when:ui.nextWhen || '', copies:heroes || 4, campaign:CAMPAIGN?.name })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
 

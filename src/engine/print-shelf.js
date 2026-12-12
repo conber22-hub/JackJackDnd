@@ -39,6 +39,7 @@ export const PRINT_SHELF = [
     { act:'printFortune', label:'The fortune', about:'Five fold-over cards and slips with what each one said', paper:'2 pages', home:'Night tab' },
   ] },
   { g:'In the players\' hands', items:[
+    { act:'printInvites', label:'Invitations to the next session', about:'A postcard for each hero: the next title card on the front; on the back its hook, when and where, a painted stamp, lines for an address', paper:'2 cards a page, both sides', home:'Story tab' },
     { act:'printSlips', label:'Whispers and omens', about:'Every rumour and omen the story has reached, on slips with a night painting, to hand over one at a time', paper:'2 or 3 pages', home:'Story tab' },
     { act:'printCalendar', k:'players', label:'Their calendar', about:'The days so far, each with its moon, its sky and where they were, to pencil the story in', paper:'1 page', home:'Valley tab' },
     { act:'printPrices', label:'What things cost', about:'The smith, the peddler and the priest, their goods painted and priced at the Gaze as it stands', paper:'1 page', home:'Valley tab' },
