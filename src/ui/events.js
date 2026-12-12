@@ -1,4 +1,5 @@
 /* UI EVENT WIRING — every [data-act] button, [data-edit] field, and keyboard shortcut. */
+import { thresholdSVG } from '../engine/threshold-art.js';
 import { heroLook } from '../engine/look.js';
 import { heroBadgeSVG } from '../engine/hero-portrait.js';
 import { takeChorus } from '../game/rot.js';
@@ -694,14 +695,17 @@ function worldCard(t){
 export function showStart(){
   renderHeroList(); renderProfile();
   const s = loadLocal();
-  $('#continueBox').innerHTML = s ? `<div class="th-continue"><div class="th-feature-art" aria-hidden="true" style="background:radial-gradient(circle at 50% 45%,#9cc23c44,transparent 60%),linear-gradient(#18261f,#0b100d)"><span>⏳</span></div>
+  $('#continueBox').innerHTML = s ? `<div class="th-continue"><div class="th-feature-art" aria-hidden="true" style="background:radial-gradient(circle at 50% 45%,#9cc23c44,transparent 60%),linear-gradient(#18261f,#0b100d)"><span>${thresholdSVG('continue', { w:84 })}</span></div>
     <div class="th-feature-body"><div class="th-tag" style="color:var(--seep)">Continue</div><h3>${esc(s.meta?.name || 'The delve')}</h3>
     <p>${(s.floors || []).length} floor${(s.floors || []).length === 1 ? '' : 's'} · Gaze ${s.dread || 1}${s.campaign ? ` · Session ${s.campaign.session ?? 0}` : ''} · ${Object.keys(s.characters || {}).length} character sheet${Object.keys(s.characters || {}).length === 1 ? '' : 's'}</p>
     <button class="btn primary" data-act="continue">Return to the table</button></div></div>` : '';
   $('#newSeed').value = randomSeed();
   $('#tplGrid').innerHTML = TEMPLATES.filter(t => t.id !== 'saltroad').map(worldCard).join('');
   pickTemplate('andral');
-  const sc = $('#thScene'); if (sc && !sc.firstChild) sc.innerHTML = coverSVG({ w:1600, h:900 });   // 🏰 the castle on its crag, behind the threshold
+  const sc = $('#thScene'); if (sc && !sc.firstChild) sc.innerHTML = coverSVG({ w:1600, h:900 });
+  // ♛ the doors' emblems and Session Zero's, painted (the emoji were a different picture on every phone)
+  document.querySelectorAll('#thDoors .th-door').forEach(b => { const sg = b.querySelector('.th-sigil'); const svg = thresholdSVG(b.dataset.k, { w:58 }); if (sg && svg && !sg.querySelector('svg')) sg.innerHTML = svg; });
+  { const fa = document.querySelector('#thDM .th-feature .th-feature-art span'); if (fa && !fa.querySelector('svg')) fa.innerHTML = thresholdSVG('salt', { w:92 }); }   // 🏰 the castle on its crag, behind the threshold
   $('#startModal').classList.remove('hidden');
   let last = ''; try { last = localStorage.getItem('dreaddelve.role') || ''; } catch {}
   const invited = readInvite();

@@ -550,7 +550,7 @@ body.screen #turnBanner{font-size:52px;top:46%}
 .th-door:hover,.th-door:focus-visible{transform:translateY(-4px);border-color:var(--gold-line);box-shadow:inset 0 1px 0 rgba(255,236,206,.16),inset 0 0 40px rgba(0,0,0,.55),0 0 50px rgba(228,184,102,.22),0 24px 60px rgba(0,0,0,.55);outline:none}
 .th-door b{font-family:Cinzel,"Cormorant Garamond",Georgia,serif;font-size:22px;letter-spacing:.06em;color:#f0d6a8}
 .th-door span:last-child{color:var(--dim);font-size:14px;max-width:300px}
-.th-sigil{font-size:38px;line-height:1;filter:drop-shadow(0 0 14px rgba(233,165,74,.55));animation:th-flicker 3.2s ease-in-out infinite}
+.th-sigil{font-size:38px;line-height:1;display:inline-flex;justify-content:center;filter:drop-shadow(0 0 14px rgba(233,165,74,.55));animation:th-flicker 3.2s ease-in-out infinite}
 .th-panel{max-width:1000px;margin:0 auto;background:linear-gradient(180deg,rgba(30,20,28,.72),rgba(12,8,12,.82));border:1px solid var(--line);border-radius:30px;padding:24px clamp(14px,3vw,32px) 28px;
   box-shadow:var(--spec),0 30px 90px rgba(0,0,0,.65);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);animation:th-rise .8s var(--ease) both}
 .th-panel.hidden{display:none}
@@ -561,6 +561,7 @@ body.screen #turnBanner{font-size:52px;top:46%}
 .th-h3{font-family:Cinzel,Georgia,serif;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#a8887a;margin:22px 0 10px}
 .th-feature,.th-continue{display:flex;gap:16px;align-items:stretch;border:1px solid rgba(228,184,102,.26);border-radius:var(--r-lg);overflow:hidden;background:linear-gradient(100deg,rgba(48,30,20,.7),rgba(18,11,14,.7));box-shadow:var(--spec);margin:10px 0}
 .th-continue{border-color:#3e5a4a;background:linear-gradient(100deg,#0f1a16,#0e0b10)}
+.th-sigil svg{width:58px;height:58px}.th-feature-art svg{width:min(92px,80%);height:auto}
 .th-feature-art{flex:0 0 120px;display:grid;place-items:center;font-size:46px;background:radial-gradient(circle at 50% 45%,#e9a54a55,transparent 60%),linear-gradient(#3a2418,#160d0a)}
 .th-feature-body{padding:14px 16px 16px 0;flex:1;min-width:0}
 .th-feature-body h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;margin:2px 0 6px;color:#f3dcb2}
@@ -972,7 +973,7 @@ body.hh #cardLayer .pop .t{font-size:17px}body.hh #cardLayer .pop .f{font-size:1
   .th-door{min-height:105px;gap:5px;border-radius:58px 58px 18px 18px;padding:14px 9px 10px}
   .th-door b{font-size:clamp(13px,2.1vw,18px);letter-spacing:.035em}
   .th-door span:last-child{font-size:12px;line-height:1.2}
-  .th-sigil{font-size:23px}
+  .th-sigil{font-size:23px} .th-sigil svg{width:34px;height:34px}
 }
 @media (prefers-reduced-motion:reduce){ .th-bg *,.th-scene,.th-title,.th-sigil,.th-panel{animation:none!important} .th-eyes i{transform:none;opacity:.5} }
 
