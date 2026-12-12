@@ -5,6 +5,8 @@ import { randomRoomTile, freeTilesNear, reachSight, passMove } from '../engine/g
 import { BEST } from '../data/bestiary.js';
 import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
+import { armsReport } from '../engine/arms.js';
+import { dinnerCourses } from '../engine/bonds.js';
 import { rollDice, pick, clamp } from '../util/core.js';
 import { syncTokens } from '../render/minis.js';
 import { showCard, toast, sendWhisper } from '../ui/hud.js';
@@ -85,6 +87,19 @@ export function markArm(id, on){ const C = camp(); (C.arms ||= {})[id] = !!on; c
 
 /* ---------- a printable session guide ---------- */
 const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+// What this table has written down that the printed session needs: the silver covers at dinner (11), the arms going into the finale (19)
+function tableNotes(s){
+  const C = state?.campaign; if (!C) return '';
+  if (s.n === 11){
+    const courses = dinnerCourses(state.tokens.filter(t => t.kind === 'pc').map(t => t.name), C.bonds || {});
+    return courses.length ? `<p class="enc">🍷 <b>Under the silver covers:</b> ${courses.map(c => `${esc(c.name)}: ${esc(c.home)}`).join(' · ')}</p>` : '';
+  }
+  if (s.n === 19 && CAMPAIGN.arms?.length){
+    const r = armsReport(CAMPAIGN.arms, C.arms || {});
+    return `<p class="enc">🌊 <b>Against the Undertow:</b> ${r.have.length ? r.have.map(a => esc(a.name)).join(' · ') : 'none in hand'}. ${esc(r.line)}</p>`;
+  }
+  return '';
+}
 export function sessionHTML(s){
   const enc = e => e ? `<p class="enc">⚔ <b>${esc(e.label)}:</b> ${e.group.map(([b, n]) => `${n} × ${esc(BEST[b]?.name || b)} (CR ${esc(BEST[b]?.cr || '?')})`).join(', ')}</p>` : '';
   const del = d => d ? `<p class="enc">▦ <b>Dungeon:</b> ${esc((TEMPLATES.find(t => t.id === d.template) || {}).name || d.template)} — ${esc(d.note || '')}</p>` : '';
@@ -94,6 +109,7 @@ export function sessionHTML(s){
     <p><b>From your book.</b> ${esc(s.book)}</p><p><b>Flood Edition.</b> ${esc(s.flood)}</p>
     <blockquote>${esc(s.open)}</blockquote>
     ${s.scenes.map(sc => `<h3>${esc(sc.t)}</h3><ul>${sc.beats.map(b => `<li>${esc(b)}</li>`).join('')}</ul>${del(sc.delve)}${enc(sc.enc)}`).join('')}
+    ${tableNotes(s)}
     ${s.loot?.length ? `<p><b>Loot.</b> ${s.loot.map(esc).join(' · ')}</p>` : ''}
     <p><b>Clocks.</b> ${Object.entries(s.tick || {}).map(([k, v]) => `${esc(CLOCKS.find(c => c.id === k)?.label || k)} ${v > 0 ? '+' : ''}${v}`).join(' · ') || '—'}</p>
     <p><b>End on.</b> ${esc(s.ending)}</p><p><b>Level.</b> ${esc(s.levelUp)}</p></section>`;
