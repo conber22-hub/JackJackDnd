@@ -37,6 +37,7 @@ import { clockCardSVG } from '../engine/clock-art.js';
 import { fortuneSpreadSVG } from '../engine/fortune-art.js';
 import { nightSVG, NIGHT_KINDS } from '../engine/night-art.js';
 import { restSceneSVG } from '../engine/rest-art.js';
+import { downtimeSVG, DOWNTIME_KINDS } from '../engine/downtime-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
 import { sigilSVG } from '../engine/spell-sigil.js';
@@ -96,6 +97,7 @@ function renderCard(c, share, calm){
     : c.find?.length ? findSVG(c.find, { w:960 })
     : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 })
     : c.relic ? relicCardSVG(String(c.relic), { w:960 })
+    : c.downtime && DOWNTIME_KINDS.includes(c.downtime.a) ? downtimeSVG(c.downtime.a, { col:String(c.downtime.col || ''), seed:c.downtime.seed >>> 0 }, { w:960 })   // 🌙 days off
     : c.rest && typeof c.rest === 'object' ? restSceneSVG({ kind:String(c.rest.k), sleep:c.rest.s, watch:c.rest.w, comfort:String(c.rest.c || ''), colours:(Array.isArray(c.rest.col) ? c.rest.col : []).map(x => /^#[0-9a-f]{6}$/i.test(x) ? x : '') }, { w:960 })   // 🌙 the night's rest
     : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w:960, seed:c.seed >>> 0 })   // 🌙 the valley by night
     : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w:960 })   // 🃏 the fortune's spread
