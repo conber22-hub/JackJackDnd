@@ -15,6 +15,7 @@ import { valleyPrintPage, VALLEY_PRINT_CSS } from '../engine/valley-print.js';
 import { valley } from './overworld.js';
 import { calendarPage, CAL_CSS } from '../engine/valley-calendar.js';
 import { companyMessage, companyPrintPage, COMPANY_PRINT_CSS } from '../engine/company-art.js';
+import { countersPage, COUNTERS_CSS } from '../engine/counters-print.js';
 import { VALLEY_PLACES } from '../data/barovia-map.js';
 import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
@@ -292,5 +293,13 @@ export function printCompany(){
   if (!m.heroes.length){ toast('No heroes on the map yet to hang on the wall.'); return; }
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the company.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The company</title><style>${COMPANY_PRINT_CSS}</style></head><body>${companyPrintPage(m)}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Counters an inch across to cut out (engine/counters-print.js): Inspiration, the Count's eye, salt, the Bloom and the
+// rest, and numbered discs for minis that look alike.
+export function printCounters(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the counters.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Counters for the table</title><style>${COUNTERS_CSS}</style></head><body>${countersPage()}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

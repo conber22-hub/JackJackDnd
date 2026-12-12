@@ -32,6 +32,7 @@ export const PRINT_SHELF = [
     { act:'printMap', k:'all', label:'Battle map', about:'This floor at an inch to a square across Letter pages, no secrets on it', paper:'depends on the floor', home:'Maps tab' },
     { act:'printMap', k:'seen', label:'What they\'ve seen', about:'Only the ground the party has explored', paper:'depends on the floor', home:'Maps tab' },
     { act:'printMinis', label:'Paper minis', about:'Fold-over standees for every hero and each creature on this floor', paper:'a few pages', home:'Tokens tab' },
+    { act:'printCounters', label:'Counters', about:'Inspiration, the Count\'s eye, salt, the Bloom, light, loot, traps, locked doors, holy water and fog, and numbered discs for look-alike minis', paper:'2 pages, card if you have it', home:'Tokens tab' },
     { act:'printTokens', label:'Rings and tents', about:'Condition rings for the bases and initiative tents', paper:'a few pages', home:'Tokens tab' },
     { act:'printRoadDeck', label:'Road deck', about:'Every road event as a playing card, with a page of backs', paper:'5 pages', home:'Valley tab' },
     { act:'printFortune', label:'The fortune', about:'Five fold-over cards and slips with what each one said', paper:'2 pages', home:'Night tab' },
