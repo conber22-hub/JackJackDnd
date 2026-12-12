@@ -22,6 +22,14 @@ Level 1 → 10 across sessions 0–19 (milestone): Arc I is sessions 0–10, Arc
 ## Strahd's Gaze and the Whim Die
 The top bar's **Gaze** (1–10) is how closely the Count is watching: thicker mist, redder light, his creatures fight harder, the dead rise, and from 8 his voice charms a hero each round. The **Whim Die** (d4 → d12) is how he toys with the heroes; it grows when his creatures fall and when they catch his eye.
 
+## Arc II: arms against the Undertow
+- **Salt from the Count's cellars** (session 11) — Dries it. A line of it is a wall the Undertow's water will not cross, and a sack thrown into it is a wound that will not close.
+- **Water from the pool of Krezk** (session 13) — Holy water it cannot skin over. Poured into its water, it makes a patch the Chorus cannot sing in.
+- **The hag of Berez's map of the drains** (session 14) — Where it sleeps: under Lake Zarovich, where the water turns over. Without it the party is fighting a flood, not a creature.
+- **The last hunter's anatomy of the Seep** (session 15) — Where its mind sits, and how long it takes to move. One strike there, at the right moment, is worth a hundred anywhere else.
+- **The flame of Argynvostholt** (session 16) — Fire that burns wet. Carried in a lantern lit from the beacon, it sets the Seep alight like oil.
+- **The green heart of Yester Hill** (session 17) — The valley's own life, before the Bloom. Planted where the water turns over, it gives the land back its say.
+
 ## Clocks
 - **The Count's patience** (6, starts at 2) — He arrives. Not to fight — to be seen. Dinner, a letter, a visit on the road.
 - **Bloom tide** (8, starts at 1) — At 4: cysts in a holy place. At 8: a Carrier walks a street in daylight. Raise his Gaze by one each time it fills a quarter: he takes it as an insult.

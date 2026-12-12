@@ -43,6 +43,7 @@ import { marchOrder } from '../game/moves.js';
 import { NPC_KINDS } from '../data/looks.js';
 import { mapStatus, away, library } from '../game/maps.js';
 import { sessionKey } from '../game/campaign.js';
+import { armsReport } from '../engine/arms.js';
 import { libraryList, KIND_LABEL } from '../engine/maps.js';
 import { nightState, screenCount, screenLink, partyRoom, introducible, realDice } from '../game/night.js';
 import { cardHTML } from './cards.js';
@@ -560,6 +561,7 @@ function storyTab(){
     <h4>Clocks</h4>
     ${CLOCKS.map(c => `<div class="clkrow"><span class="grow" title="${esc(c.full)}">${esc(c.label)}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="-1">−</button><span class="clock">${Array.from({ length:c.max }, (_, i) => `<i class="${i < (C.clocks[c.id] || 0) ? 'on' : ''}"></i>`).join('')}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="1">+</button></div>`).join('')}
     <div class="muted">Patience full: he arrives. Bloom fills a quarter: his Gaze +1. Riot full: the square burns. Salt runs out: the unburied dead rise Seeded.</div>
+    ${armsDesk(C)}
     <h4>Roll the night</h4>
     <div class="row">${['omen', 'road', 'dinner', 'rumor', 'stain'].map(k => `<button class="btn small" data-act="night" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     ${C.lastNight ? `<div class="look">${esc(C.lastNight)}</div><div class="row"><button class="btn small" data-act="shareNight">Show the table</button></div>` : ''}
@@ -574,6 +576,15 @@ function storyTab(){
       <div class="trait"><b>Want</b> ${esc(c.want)}</div><div class="trait"><b>Fear</b> ${esc(c.fear)}</div><div class="trait"><b>Lever</b> ${esc(c.lever)}</div><div class="muted">${esc(c.line)} — ${esc(c.die)}</div></details>`).join('')}
     <h4>Pillars</h4>${CAMPAIGN.pillars.map(p => `<div class="trait">• ${esc(p)}</div>`).join('')}`;
   return h;
+}
+
+// Arc II (sessions 11–19): the arms against the Undertow, ticked off as the party wins them
+function armsDesk(C){
+  if (!CAMPAIGN.arms?.length) return '';
+  const held = C.arms || {}, r = armsReport(CAMPAIGN.arms, held);
+  if (C.session < 11 && !r.have.length) return '';
+  return `<h4>Against the Undertow</h4><div class="muted">${esc(r.line)}</div>
+    ${CAMPAIGN.arms.map(a => `<label class="beat"><input type="checkbox" data-edit="arm" data-k="${a.id}" ${held[a.id] ? 'checked' : ''}><span><b>${esc(a.name)}</b> <span class="chip" data-act="session" data-k="${a.where}" title="Open session ${a.where}">${a.where}</span> ${esc(a.does)}</span></label>`).join('')}`;
 }
 
 export function renderPanel(){

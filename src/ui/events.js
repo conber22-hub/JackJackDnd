@@ -85,7 +85,7 @@ import { makeCamp, setHour } from '../game/overworld.js';
 import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, newRoadEvent, goToEvent } from '../game/overworld.js';
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
-import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, setSessionGaze, markBeat, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
+import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
 
 import { requestAct, answerRequest } from '../game/requests.js';
 import { rollNPC, placeNPC } from '../game/npcgen.js';
@@ -521,6 +521,7 @@ document.addEventListener('change', e => {
       .catch(err => toast('Could not read that model: ' + (err?.message || err)));
   }
   else if (kind === 'beat'){ markBeat(+el.dataset.k, el.dataset.id, el.checked); }
+  else if (kind === 'arm'){ markArm(el.dataset.k, el.checked); renderPanel(); }
   else if (kind === 'sessNotes'){ state.campaign.notes[el.dataset.k] = el.value; changed(); }
   else if (kind === 'camp'){ if (el.dataset.f === 'weather') handWeather(el.value); else state.campaign[el.dataset.f] = el.value; changed(); renderPanel(); }
   else if (kind === 'fortune'){ state.campaign.fortune[el.dataset.k] = el.value; changed(); }

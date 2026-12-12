@@ -80,6 +80,8 @@ export function rollNight(kind){
 export function shareNight(){ const C = camp(); if (!C.lastNight) return; if (/^Omen/.test(C.lastNight)) sendWhisper(C.lastNight.replace(/^Omen:\s*/, '')); else showCard({ kind:'', title:'The valley', flair:C.lastNight.replace(/^\w+:\s*/, '') }); }
 export function setSessionGaze(n){ const s = sessionById(n); if (s) setDread(s.gaze); }
 export function markBeat(n, key, on){ const C = camp(); (C.done[n] ||= {})[key] = on; changed(); }
+// Arc II: which arms against the Undertow the party holds (Story tab)
+export function markArm(id, on){ const C = camp(); (C.arms ||= {})[id] = !!on; changed(); }
 
 /* ---------- a printable session guide ---------- */
 const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
