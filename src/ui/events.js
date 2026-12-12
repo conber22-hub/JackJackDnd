@@ -91,7 +91,7 @@ import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, 
 import { myHeroes, saveMyHero, deleteMyHero, myHero, applyCharacter, placeCharacter, removeCharacter, myProfile, saveProfile, playerKey, unlockCharacter, setCharacterOwner } from '../game/heroes.js';
 import { putModel, deleteModel } from '../render/models.js';
 import { buildSessionDelve, placeSessionEncounter, readAloud, tickClock, applyTicks, rollNight, shareNight, showFortune, setSessionGaze, markBeat, markArm, printSessions, sessionById, SESSIONS } from '../game/campaign.js';
-import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards, printImprov, printPrices, printLedger, printSlips, printDinner, printWanted, printCalendar, printCompany, printCounters } from '../game/standees.js';
+import { printStandees, printBattleMap, printTableTokens, printHeroSheets, printDmScreen, printCreatureCards, printSpellCards, printItemCards, printFaceCards, printValleyMap, printFortune, printPrimer, printTrackers, printRoadDeck, printTables, printTrapCards, printHandoutPack, printBondCards, printCribCards, printImprov, printPrices, printLedger, printSlips, printDinner, printWanted, printCalendar, printCompany, printCounters, printSafety } from '../game/standees.js';
 import { CAST } from '../data/campaign.js';
 import { faceRecipe } from '../engine/portrait.js';
 
@@ -342,6 +342,8 @@ document.addEventListener('click', e => {
     case 'printSheet': printHeroSheets(id); break;
     case 'printSpells': printSpellCards(id); break;
     case 'printPrimer': printPrimer(); break;
+    case 'printSafety': printSafety(); break;
+    case 'xcard': if (ui.role === 'player' && sendHost({ t:'xcard' }) !== false) toast('The DM has been told. Your name wasn\'t sent.'); break;
     case 'printTrackers': printTrackers(); break;
     case 'printRoadDeck': printRoadDeck(); break;
     case 'printTables': printTables(); break;

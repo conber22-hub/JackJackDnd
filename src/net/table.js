@@ -1,6 +1,7 @@
 /* MULTIPLAYER — peer-to-peer over PeerJS. The DM hosts; players join with a 4-letter code.
    Players only send requests (move, stairs, door, search, disarm, ping, end turn); the DM's app decides. */
 import { prepSVG } from '../engine/prep-art.js';
+import { xcardAllowed, xcardCard, XCARD_LOG } from '../engine/safety-tools.js';
 import { showWhisper as chorusSays, showRotStage } from '../ui/chorus.js';
 import { takeChorus } from '../game/rot.js';
 import { remoteBlow, remoteHeal } from '../ui/fightfx.js';
@@ -9,7 +10,7 @@ import { faceOf } from '../game/night.js';
 import { spellFx } from '../render/spellfx.js';
 import { CAPTION_EVENTS, feedCaption } from '../ui/captions.js';
 import { Peer } from 'peerjs';
-import { state, setState, ui, tokById } from '../engine/state.js';
+import { state, setState, ui, tokById, log } from '../engine/state.js';
 import { updateVision, seenNow } from '../engine/grid.js';
 import { redactForPlayers } from '../engine/redact.js';
 import { $, bus } from '../util/core.js';
@@ -335,6 +336,11 @@ function onHostMsg(c, m){
     receiveAct(ok, c.peer, seat.name, deny);
   }
   else if (m.t === 'search'){ if (me && canAct(me)) search(me); }
+  // 🤚 the X-card from a player's phone: the DM alone hears of it, never from whom (engine/safety-tools.js). Nothing to the TV.
+  else if (m.t === 'xcard'){
+    const now = Date.now(); if (!xcardAllowed(seat.xcardAt, now)) return; seat.xcardAt = now;
+    log(XCARD_LOG, true); showCard(xcardCard(), false);
+  }
   // a player taps one of the folk: the DM hears what they'd say, to send on (game/folk.js)
   else if (m.t === 'talk'){ const p = folkAt(m.L, m.id); if (p && me && me.floor === m.L && Math.max(Math.abs(me.x - p.x), Math.abs(me.y - p.y)) <= 6) talkTo(p, { by:me.name }); }
   else if (m.t === 'dropConc'){ if (me?.conc){ endConc(me, 'lets go'); changed(); } }

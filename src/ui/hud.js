@@ -27,6 +27,7 @@ import { PROPS } from '../data/props.js';
 import { fightCandidates } from '../engine/fight.js';
 import { renderAskBar } from '../game/asks.js';
 import { sfx } from '../audio/sound.js';
+import { xcardSVG } from '../engine/safety-tools.js';
 import { posterForNumber, placePoster } from '../engine/poster.js';
 import { placeById } from '../engine/overland.js';
 import { portraitSVG } from '../engine/portrait.js';
@@ -121,7 +122,8 @@ export function showCard(c, share = true){
 /* The picture over a card, drawn here from its few fields (each device paints it itself); the Chronicle uses it too. */
 export function cardPoster(c, w = 960){
   if (!c || typeof c !== 'object') return '';
-  return Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w, h:Math.round(w * 9 / 16) })
+  return c.xcard ? xcardSVG({ w })   // 🤚 the X-card: someone needs the moment skipped (engine/safety-tools.js)
+    : Number.isInteger(c.poster) ? posterForNumber(SESSIONS, c.poster, { w, h:Math.round(w * 9 / 16) })
     : c.place ? placePoster(placeById(String(c.place)), { w, h:Math.round(w * 9 / 16), mood:String(c.mood || '') })
     : c.creature && MONSTER_MOMENTS.includes(c.cm) ? creatureMomentSVG(c.creature, c.cm, { w })   // 👑 its great moment: legendary, resisting, its lair, bloodied, a special
     : c.creature ? creatureSVG(c.creature, { w })

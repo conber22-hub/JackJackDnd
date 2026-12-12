@@ -7,6 +7,7 @@ const esc = s => String(s ?? '').replace(/[<>&"]/g, c => ({ '<':'&lt;', '>':'&gt
 export const PRINT_SHELF = [
   { g:'Before Session 0', items:[
     { act:'printPrimer', label:'Player primer', about:'A trifold for each player: the castle on the cover, the Gaze, the Bloom and salt, staying alive, lines for their name', paper:'1 sheet each, both sides', home:'Maps tab' },
+    { act:'printSafety', label:'X-card, lines and veils', about:'Two X-cards to cut out for the middle of the table, and a sheet of the valley\'s hard subjects to mark fine, veil or line together', paper:'2 pages', home:'Maps tab' },
     { act:'printSheet', label:'Every hero sheet', about:'Each hero on one page: portrait, scores in shields, hit point boxes, slot and use bubbles, Session 0 answers', paper:'1 page a hero', home:'Tokens tab' },
     { act:'printBonds', label:'Bond cards', about:'Six questions for each player to answer by hand: the smell of home, who they owe, who they would go back for', paper:'4 to a page', home:'Story tab' },
     { act:'printValley', k:'players', label:'Players\' valley map', about:'Only where they have been, with a question mark down roads to places they have heard of', paper:'1 page', home:'Valley tab' },

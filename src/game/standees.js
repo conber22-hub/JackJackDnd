@@ -1,5 +1,6 @@
 // 🖨 For the real table. Paper minis: the heroes and everyone on this floor, printed as fold-over standees for the real table
 // (engine/standee-art.js draws them; this opens the print window). The DM's own Tokens tab button.
+import { SAFETY_CSS, safetyPage } from '../engine/safety-tools.js';
 import { state, ui, whimTable, shiftTable } from '../engine/state.js';
 import { toast } from '../ui/hud.js';
 import { standeePage, standeeList, STANDEE_CSS } from '../engine/standee-art.js';
@@ -159,6 +160,13 @@ export function printFortune(){
 export function printPrimer(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the primer.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>What the living know</title><style>${PRIMER_CSS}</style></head><body>${primerPage({ campaign:CAMPAIGN?.name })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The X-card to cut out and the lines and veils sheet (engine/safety-tools.js), for Session 0 and every night after.
+export function printSafety(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the X-card.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The X-card, lines and veils</title><style>${SAFETY_CSS}</style></head><body>${safetyPage({ campaign:CAMPAIGN?.name })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
 
