@@ -14,6 +14,7 @@ import { transport } from '../game/workshop.js';
 import { wagonOut, wagonHours, describeWagon, EVENT_KINDS } from '../game/wagons.js';
 import { mountAtlas } from '../render/atlas.js';
 import { gfx } from '../render/gfx.js';
+import { mapIcon } from '../engine/map-icons.js';   // ink drawings for the places, not emoji
 
 // The 3D view needs its models (loaded from beside the app): no button in the offline
 // file or on a device with models off — the SVG is the map there.
@@ -54,7 +55,7 @@ function mapSVG(V, sel, onRoute, player = false){
     const cls = [p.id === V.at ? 'here' : '', V.visited.includes(p.id) ? 'seen' : 'unseen', p.id === sel ? 'sel' : ''].join(' ');
     if (player && !V.visited.includes(p.id)) return `<g class="vplace unseen" transform="translate(${p.x} ${p.y})"><circle r="1.7" class="dot"/><text class="glyph" y=".7">?</text></g>`;
     return `<g class="vplace ${cls}" ${player ? '' : `data-act="valleySel" data-k="${p.id}"`} transform="translate(${p.x} ${p.y})"><title>${esc(p.name)}</title>
-      <circle r="2.6" class="halo"/><circle r="1.7" class="dot"/><text class="glyph" y=".7">${GLYPH[p.kind] || '•'}</text>
+      <circle r="2.6" class="halo"/><circle r="1.7" class="dot"/>${mapIcon(p.kind, { ink:'#f0e2c0' })}
       <text class="nm" ${p.lab === 'n' ? 'y="-3.1"' : p.lab === 'w' ? 'x="-2.6" y=".8" text-anchor="end"' : 'y="4.4"'}>${esc(p.name.replace(/^The /, ''))}</text></g>`;
   }).join('');
   // Castle Ravenloft: always on the map, for everyone, whether or not they have been near it. Its glow and the red line
