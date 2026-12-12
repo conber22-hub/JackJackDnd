@@ -16,7 +16,9 @@ import { valley } from './overworld.js';
 import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
 import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
-import { CAMPAIGN, CAST, FORTUNE } from '../data/campaign.js';
+import { CAMPAIGN, CAST, FORTUNE, CLOCKS } from '../data/campaign.js';
+import { DREAD } from '../data/dread.js';
+import { trackerPage, TRACKER_CSS } from '../engine/tracker-print.js';
 
 export function printStandees(){
   const list = standeeList(state?.tokens, ui.floor);
@@ -131,5 +133,12 @@ export function printFortune(){
 export function printPrimer(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the primer.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>What the living know</title><style>${PRIMER_CSS}</style></head><body>${primerPage({ campaign:CAMPAIGN?.name })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The Count's Gaze and the seven clocks on paper (engine/tracker-print.js), picked up where the screen has them.
+export function printTrackers(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the trackers.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Gaze and the clocks</title><style>${TRACKER_CSS}</style></head><body>${trackerPage({ gaze:state.dread, clocks:state.campaign?.clocks || {}, levels:DREAD, list:CLOCKS })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

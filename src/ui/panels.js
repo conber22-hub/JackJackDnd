@@ -578,6 +578,7 @@ function storyTab(){
     ${weatherDesk(C)}
     <h4>Clocks</h4>
     ${CLOCKS.map(c => `<div class="clkrow"><span class="grow" title="${esc(c.full)}">${esc(c.label)}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="-1">−</button><span class="clock-art" title="${C.clocks[c.id] || 0} of ${c.max}">${clockSVG(c, C.clocks[c.id] || 0, { size:34 })}</span><span class="clk-n">${C.clocks[c.id] || 0}/${c.max}</span><button class="btn small" data-act="clock" data-k="${c.id}" data-id="1">+</button></div>`).join('')}
+    <div class="row"><button class="btn small" data-act="printTrackers" title="The Count's Gaze as ten painted eyes to slide a coin along, and the seven clocks as pale dials to shade in pencil, on one page. What is ticked now comes out tinted">🖨 Gaze and clocks on paper</button></div>
     <div class="muted">Patience full: he arrives. Bloom fills a quarter: his Gaze +1. Riot full: the square burns. Salt runs out: the unburied dead rise Seeded.</div>
     ${armsDesk(C)}
     <h4>Roll the night</h4>
