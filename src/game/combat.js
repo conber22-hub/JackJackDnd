@@ -275,7 +275,7 @@ function dragBody(w, body){
   const at = nearestOpen(w.floor, w.x, w.y);   // (an open square, nobody on it)
   if (!at) return;
   body.x = at.x; body.y = at.y; syncTokens();
-  showCard({ kind:'seep', title:`${w.name} drags ${body.name} away`, flair:'Jaws closed on a collar, and the body slides over the stones after it.' });
+  showCard({ kind:'seep', creature:plateFor(BEST[w.bid], w), title:`${w.name} drags ${body.name} away`, flair:'Jaws closed on a collar, and the body slides over the stones after it.' });
   log(`${w.name} drags ${body.name} away.`); changed();
 }
 export function nextTurn(){
@@ -606,7 +606,7 @@ export function kill(t, type, by){
     if (fx === 'unfinished') continue;
     if (fx === 'divide'){
       const r = d(6);
-      if (r >= 5){ runFx(t, 'spawn:handswarm:2'); showCard({ kind:'', title:'Endless Division', flair:'The hands fall apart — and the earth answers. More claw up through the floor.', lines:[`d6 = <b>${r}</b>: two more Hand-Swarms.`] }); }
+      if (r >= 5){ runFx(t, 'spawn:handswarm:2'); showCard({ kind:'', creature:plateFor(BEST.handswarm), cm:'special', title:'Endless Division', flair:'The hands fall apart — and the earth answers. More claw up through the floor.', lines:[`d6 = <b>${r}</b>: two more Hand-Swarms.`] }); }
       else toast(`Endless Division d6 = ${r}: the hands stay down… for now.`);
       continue;
     }
@@ -741,7 +741,7 @@ export function runFx(src, fx, quiet){
     Object.assign(src, { bid:nb.id, name:src.name.startsWith(BEST[src.bid]?.name || '\u0000') ? nb.name + src.name.slice(BEST[src.bid].name.length) : nb.name, ac:nb.ac, maxHp:avgDice(nb.hp), speed:nb.speed, attacks:nb.attacks.map(a => ({ ...a })), size:nb.size || 1, init:nb.init, color:nb.color });
     src.hp = Math.max(1, Math.round(src.maxHp * ratio));
     burst(src.floor, src.x, src.y, '#9cc23c'); log(`It reshapes into ${nb.name}.`);
-    showCard({ kind:'seep', title:`${nb.name}`, flair:nb.look });
+    showCard({ kind:'seep', creature:plateFor(nb), title:`${nb.name}`, flair:nb.look });
     syncTokens();
   }
   else if (kind === 'note'){ /* rules text only — useSpecial shows the card */ }
@@ -779,7 +779,7 @@ export function castSpell(casterId, targetId, i, aim = null, { at = null } = {})
     const who = sp.multi ? [tg, ...state.tokens.filter(t => t.id !== tg.id && t.floor === tg.floor && !t.flags.gone && !(t.dead && t.kind === 'monster') && side(t) === side(c) && cheb(t.x, t.y, tg.x, tg.y) <= (sp.rad || 6))].slice(0, sp.multi) : [tg];
     const got = who.map(t => { const n = Math.max(0, rollDice(sp.d).total + (sp.healMod || 0)); heal(t, n); return [t, n]; });
     for (const [t] of got) seen({ at:t.id, k:'heal' });
-    showCard({ kind:'', title:`${c.name}: ${nm}`, sub:who.length > 1 ? `${who.length} healed` : `on ${tg.name}`, flair:'Warmth, and the wound closes a little.',
+    showCard({ kind:'', sigil, title:`${c.name}: ${nm}`, sub:who.length > 1 ? `${who.length} healed` : `on ${tg.name}`, flair:'Warmth, and the wound closes a little.',
       lines:[...(who.length > 1 ? got.map(([t, n]) => `${esc(t.name)} <b>+${n} HP</b>`) : []), ...paid], big:who.length > 1 ? '' : `+${got[0][1]} HP` });
     log(`${c.name} casts ${nm}: ${got.map(([t, n]) => `${t.name} +${n}`).join(', ')}.`); changed(); return true;
   }
@@ -949,7 +949,7 @@ export function shove(aId, tId, choice = 'push'){
   animate(a.id, 'attack', tg.id, {});
   setTimeout(() => { if (out === 'resisted') animate(tg.id, 'miss', a.id, { block:true }); else animate(tg.id, 'hit', a.id, { r:out === 'pushed' ? .35 : .2 }); syncTokens(); }, 330);
   const said = { pushed:`${tg.name} is pushed back.`, prone:`${tg.name} is knocked prone.`, resisted:`${tg.name} stands firm.`, stuck:`${tg.name} staggers, but there's nowhere to go.` }[out];
-  showCard({ kind:out === 'resisted' ? 'miss' : '', title:`${a.name} shoves ${tg.name}`, sub:choice === 'prone' ? 'Shove: prone' : 'Shove: push',
+  showCard({ kind:out === 'resisted' ? 'miss' : '', shove:{ o:out }, title:`${a.name} shoves ${tg.name}`, sub:choice === 'prone' ? 'Shove: prone' : 'Shove: push',
     lines:[`${esc(tg.name)}: ${ab.toUpperCase()} save ${saveTxt(S)} vs DC ${dc} — <b>${esc(said)}</b>`] });
   bus.emit('shove', { actor:a, target:tg, out, choice });
   log(`🤚 ${a.name} shoves ${tg.name}: ${said}`);
