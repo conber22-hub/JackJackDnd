@@ -63,6 +63,7 @@ import { talkSVG, TALK_WAYS } from '../engine/talk-art.js';
 import { whimSVG } from '../engine/whim-art.js';
 import { burstSVG } from '../engine/burst-art.js';
 import { shoveSVG, SHOVE_OUTS } from '../engine/shove-art.js';
+import { featCrestSVG } from '../engine/feat-crest.js';
 import { SESSIONS, CLOCKS } from '../data/campaign.js';
 
 export function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3800); while ($('#toasts').children.length > 5) $('#toasts').firstChild.remove(); }
@@ -144,7 +145,7 @@ export function cardPoster(c, w = 960){
 /* A small picture for a card kept in the Chronicle: its poster, or its face, or its sigil. */
 export function cardThumb(c, w = 360){
   if (!c || typeof c !== 'object') return '';
-  try { return cardPoster(c, w) || (c.face ? portraitSVG(String(c.face), { w:Math.round(w / 3) }) : '') || (c.folk ? folkFaceSVG(c.folk, { w:Math.round(w / 3) }) : '') || (c.nem ? courtPortraitSVG(c.nem, { w:Math.round(w / 3) }) : '') || (c.sigil ? sigilSVG(c.sigil, { w:Math.round(w / 3) }) : '') || (c.blow ? blowSVG(c.blow, { w:Math.round(w / 3) }) : '') || (c.check ? checkEmblemSVG(c.check.id, { w:Math.round(w / 3), ok:c.check.ok }) : ''); } catch { return ''; }
+  try { return cardPoster(c, w) || (c.face ? portraitSVG(String(c.face), { w:Math.round(w / 3) }) : '') || (c.folk ? folkFaceSVG(c.folk, { w:Math.round(w / 3) }) : '') || (c.nem ? courtPortraitSVG(c.nem, { w:Math.round(w / 3) }) : '') || (c.sigil ? sigilSVG(c.sigil, { w:Math.round(w / 3) }) : '') || (c.feat ? featCrestSVG(c.feat, { w:Math.round(w / 3) }) : '') || (c.blow ? blowSVG(c.blow, { w:Math.round(w / 3) }) : '') || (c.check ? checkEmblemSVG(c.check.id, { w:Math.round(w / 3), ok:c.check.ok }) : ''); } catch { return ''; }
 }
 function renderCard(c, share, calm){
   const layer = $('#cardLayer'), el = document.createElement('div');
@@ -155,7 +156,7 @@ function renderCard(c, share, calm){
   if (poster) el.classList.add('has-poster');
   const face = poster ? '' : c.face ? portraitSVG(String(c.face), { w:320 }) : c.folk ? folkFaceSVG(c.folk, { w:280 }) : c.nem ? courtPortraitSVG(c.nem, { w:280 }) : '';   // 🎭 a face of the campaign, painted here from its id
   if (face) el.classList.add('has-face');
-  const sigil = poster || face ? '' : c.sigil ? sigilSVG(c.sigil, { w:150 }) : c.blow ? blowSVG(c.blow, { w:150 }) : c.check ? checkEmblemSVG(c.check.id, { w:150, ok:c.check.ok }) : '';   // ✨ a spell's sigil, glowing in its colour; ⚔ or the blow, painted
+  const sigil = poster || face ? '' : c.sigil ? sigilSVG(c.sigil, { w:150 }) : c.feat ? featCrestSVG(c.feat, { w:150 }) : c.blow ? blowSVG(c.blow, { w:150 }) : c.check ? checkEmblemSVG(c.check.id, { w:150, ok:c.check.ok }) : '';   // ✨ a spell's sigil, glowing in its colour; ⚔ or the blow, painted
   if (sigil) el.classList.add('has-sigil');
   el.innerHTML = `${poster ? `<div class="poster">${poster}</div>` : ''}${face ? `<div class="face-portrait">${face}</div>` : ''}${sigil ? `<div class="sigil-art">${sigil}</div>` : ''}<div class="t">${esc(c.title)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ''}${c.flair ? `<div class="f">${esc(c.flair)}</div>` : ''}${(c.lines || []).map(l => `<div class="r">${l}</div>`).join('')}${c.big ? `<div class="big">${esc(c.big)}</div>` : ''}<div class="tap">tap to dismiss</div>`;
   const born = performance.now();

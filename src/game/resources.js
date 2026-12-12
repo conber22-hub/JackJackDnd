@@ -89,7 +89,7 @@ export function useFeature(t, id, target = t){
   else if (r.text) lines.push(esc(r.text));
   t.res[id] -= cost;
   bus.emit('feature', { t, id, n:r.n, target });   // (its name over them: ui/fightfx.js)
-  showCard({ kind:'', title:`${t.name}: ${r.n}`, sub:`${t.res[id]} of ${r.max} left`, lines });
+  showCard({ kind:'', feat:{ id, left:t.res[id], max:r.max }, title:`${t.name}: ${r.n}`, sub:`${t.res[id]} of ${r.max} left`, lines });   // 🛡 its crest, a bead for each use (engine/feat-crest.js)
   log(`${t.name} uses ${r.n}.`);
   changed(); return true;
 }
