@@ -14,6 +14,8 @@ export const PRINT_SHELF = [
   ] },
   { g:'Behind your screen', items:[
     { act:'printScreen', label:'DM\'s screen', about:'Conditions, the Gaze 1 to 10, DCs, cover and actions on your side; the castle on theirs', paper:'2 pages to glue and fold', home:'Maps tab' },
+    { act:'printLedger', label:'Night\'s ledger', about:'This session\'s page to fill in by hand as you play: who came, the Gaze, the clocks, faces met, places, loose threads', paper:'1 page a night', home:'Story tab' },
+    { act:'printLedger', k:'blank', label:'Blank ledger', about:'The same page with nothing written in, for any night', paper:'1 page a night', home:'Maps tab' },
     { act:'printTrackers', label:'Gaze and clocks', about:'Ten painted eyes to slide a coin along and seven dials to pencil in', paper:'1 page', home:'Story tab' },
     { act:'printTables', label:'Whim Die and Shift table', about:'Every row with its painting and what it does in plain words', paper:'2 pages', home:'Gaze tab' },
     { act:'printTraps', label:'Trap cards', about:'The tell and the trap sprung, the DCs and the words to read', paper:'2 pages', home:'Maps tab' },

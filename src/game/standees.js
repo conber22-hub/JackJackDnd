@@ -16,7 +16,7 @@ import { valley } from './overworld.js';
 import { playerFaceCard, dmFaceCard, faceCardsPage, FACECARD_CSS } from '../engine/face-cards.js';
 import { carriedMagic, relicCardHTML, itemCardsPage, ITEMCARD_CSS } from '../engine/item-cards.js';
 import { heroSpellCards, spellCardsPage, SPELLCARD_CSS } from '../engine/spell-cards.js';
-import { CAMPAIGN, CAST, FORTUNE, CLOCKS } from '../data/campaign.js';
+import { CAMPAIGN, CAST, FORTUNE, CLOCKS, SESSIONS, PLACES } from '../data/campaign.js';
 import { DREAD } from '../data/dread.js';
 import { trackerPage, TRACKER_CSS } from '../engine/tracker-print.js';
 import { roadDeckPage, ROAD_DECK_CSS } from '../engine/road-deck.js';
@@ -27,6 +27,7 @@ import { bondCardsPage, BONDCARD_CSS } from '../engine/bond-cards.js';
 import { cribCardsPage, CRIB_CSS } from '../engine/crib-cards.js';
 import { bondRows } from '../engine/bonds.js';
 import { priceBoardPage, PRICE_CSS } from '../engine/price-board.js';
+import { ledgerDoc, LEDGER_CSS } from '../engine/session-ledger.js';
 import { improvPages, npcTables, IMPROV_CSS } from '../engine/improv-print.js';
 import * as NPC_STARTER from '../data/npc-starter.js';
 import { TRAP_KINDS } from '../data/rooms.js';
@@ -215,5 +216,16 @@ export function printImprov(){
 export function printPrices(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the prices.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>What things cost in the valley</title><style>${PRICE_CSS}</style></head><body>${priceBoardPage({ gaze:state.dread || 1 })}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The night's ledger (engine/session-ledger.js): a page to fill in by hand while session n is played, with the heroes,
+// the Gaze and the clocks as they stand now. blank: the same page with nothing written in, for any night.
+export function printLedger(n = state.campaign?.session, blank = false){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the ledger.'); return; }
+  const session = blank ? null : SESSIONS.find(x => x.n === +n) || null;
+  const pcs = blank ? [] : (state.tokens || []).filter(t => t.kind === 'pc').map(t => t.name);
+  const filled = blank ? Object.fromEntries(CLOCKS.map(c => [c.id, 0])) : (state.campaign?.clocks || {});
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The night's ledger</title><style>${LEDGER_CSS}</style></head><body>${ledgerDoc({ session, heroes:pcs, gaze:blank ? 0 : state.dread || 1, clocks:CLOCKS, filled, cast:CAST, places:PLACES })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
