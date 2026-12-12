@@ -14,6 +14,8 @@ import { isTraveller } from '../engine/maps.js';
 import { buildFloor, buildAllFloors, ensureFloorViews } from '../render/floors.js';
 import { syncTokens } from '../render/minis.js';
 import { toast, showCard } from '../ui/hud.js';
+import { planBits } from '../engine/plan-art.js';
+import { THEMES } from '../data/themes.js';
 import { renderPanel } from '../ui/panels.js';
 import { changed, snapshot, dropSnapshot, loadState } from './session.js';
 import { goFloor, nearestOpen } from './actions.js';
@@ -302,7 +304,9 @@ export function importMap(text, mode = 'floor'){
     updateVision(); buildAllFloors(); syncTokens(); changed();
   }
   log(`Map imported (${parsed.floors.length} floor${parsed.floors.length === 1 ? '' : 's'}).`);
-  showCard({ kind:'', title:'Map imported', sub:`${parsed.floors.length} floor${parsed.floors.length === 1 ? '' : 's'}`, lines:warnings.length ? warnings.map(w => `• ${w}`) : ['Everything came across cleanly.'] }, false);
+  const f0 = state.floors[mode === 'floor' ? ui.floor : 0], th0 = THEMES[f0?.theme] || {}, xy = v => v && Number.isInteger(v.x) ? [v.x, v.y] : null;
+  const plan = f0?.grid && state.meta.size <= 96 ? { n:state.meta.size, b:planBits(f0.grid, state.meta.size), c:[th0.floor, th0.wall, th0.trim], u:xy(f0.up), d:xy(f0.down), name:f0.name || '' } : null;
+  showCard({ kind:'', ...(plan ? { plan } : {}), title:'Map imported', sub:`${parsed.floors.length} floor${parsed.floors.length === 1 ? '' : 's'}`, lines:warnings.length ? warnings.map(w => `• ${w}`) : ['Everything came across cleanly.'] }, false);
   return true;
 }
 export function randomSeed(){ return pick(['ash', 'bell', 'silver', 'hollow', 'font', 'wick', 'marrow', 'choir', 'tithe', 'vein', 'brine', 'spore']) + '-' + pick(['saint', 'hands', 'seep', 'tallow', 'nave', 'shaft', 'undertow', 'tide', 'husk']) + '-' + (100 + Math.floor(Math.random() * 900)); }

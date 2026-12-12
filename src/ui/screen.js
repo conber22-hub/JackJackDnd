@@ -144,7 +144,7 @@ export function screenMsg(m){
       show(`<div class="sc-frame">${narrFrameSVG({ gaze:state?.dread || 1, seed:String(m.text || '').length })}</div><div class="sc-narr">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}<p class="type">${esc(m.text || '').replace(/\n/g, '<br>')}</p></div>`);
       return true;
     case 'intro':
-      show(`<div class="sc-intro">${m.face ? `<div class="sc-face">${portraitSVG(String(m.face), { w:520 })}</div>` : m.nem ? `<div class="sc-face">${courtPortraitSVG(m.nem, { w:520 })}</div>` : m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
+      show(`<div class="sc-frame">${narrFrameSVG({ gaze:state?.dread || 1, seed:String(m.name || '').length + 3 })}</div><div class="sc-intro">${m.face ? `<div class="sc-face">${portraitSVG(String(m.face), { w:520 })}</div>` : m.nem ? `<div class="sc-face">${courtPortraitSVG(m.nem, { w:520 })}</div>` : m.img ? `<img src="${m.img}" alt="">` : ''}<div><h2>${esc(m.name || '')}</h2>${m.line ? `<p>${esc(m.line)}</p>` : ''}</div></div>`);
       return true;
     case 'creature':   // 👹 a horror revealed: its painted plate, drawn here from the few fields sent
       if (!m.cr){ over.classList.add('hidden'); return true; }
