@@ -3,7 +3,7 @@
 import { state, ui, makeMonster, log, tokenAt } from '../engine/state.js';
 import { randomRoomTile, freeTilesNear, reachSight, passMove } from '../engine/grid.js';
 import { BEST } from '../data/bestiary.js';
-import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT } from '../data/campaign.js';
+import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT, FORTUNE } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
 import { armsReport } from '../engine/arms.js';
 import { dinnerCourses } from '../engine/bonds.js';
@@ -79,6 +79,11 @@ export function rollNight(kind){
   const txt = pickNight(NIGHT, kind, C.clocks);   // omens and rumours grow with the Undertow and the Count's price
   if (kind === 'counsel') C.counsel = txt; else C.lastNight = `${kind[0].toUpperCase() + kind.slice(1)}: ${txt}`;
   changed(); renderPanel();
+}
+// 🃏 the fortune's spread on the TV and phones: the cards turned so far, pictures only (the DM reads them aloud)
+export function showFortune(){
+  const C = camp(), up = FORTUNE.filter(f => String(C.fortune?.[f.id] || '').trim()).map(f => f.id);
+  showCard({ kind:'', title:'The cards are read', sub:up.length ? `${up.length} of ${FORTUNE.length} turned` : 'Five cards, face down', fortune:up, cat:'world' });
 }
 export function shareNight(){ const C = camp(); if (!C.lastNight) return; if (/^Omen/.test(C.lastNight)) sendWhisper(C.lastNight.replace(/^Omen:\s*/, '')); else showCard({ kind:'', title:'The valley', flair:C.lastNight.replace(/^\w+:\s*/, '') }); }
 export function setSessionGaze(n){ const s = sessionById(n); if (s) setDread(s.gaze); }

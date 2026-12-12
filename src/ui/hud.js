@@ -34,6 +34,7 @@ import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
 import { relicCardSVG } from '../engine/relic-art.js';
 import { clockCardSVG } from '../engine/clock-art.js';
+import { fortuneSpreadSVG } from '../engine/fortune-art.js';
 import { gazeSVG, gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeal, condSeals } from '../engine/cond-seals.js';
 import { sigilSVG } from '../engine/spell-sigil.js';
@@ -93,6 +94,7 @@ function renderCard(c, share, calm){
     : c.find?.length ? findSVG(c.find, { w:960 })
     : Number.isInteger(c.gaze) ? gazeSVG(c.gaze, { w:960 })
     : c.relic ? relicCardSVG(String(c.relic), { w:960 })
+    : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w:960 })   // 🃏 the fortune's spread
     : c.clock && CLOCKS.find(k => k.id === c.clock) ? clockCardSVG(CLOCKS.find(k => k.id === c.clock), 99, { w:960 }) : '';   // ⏱ a clock of the campaign, full   // 🏺 one of Arc II's arms, won
   if (poster) el.classList.add('has-poster');
   const face = !poster && c.face ? portraitSVG(String(c.face), { w:320 }) : '';   // 🎭 a face of the campaign, painted here from its id

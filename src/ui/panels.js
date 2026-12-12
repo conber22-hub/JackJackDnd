@@ -50,6 +50,7 @@ import { sessionKey } from '../game/campaign.js';
 import { armsReport } from '../engine/arms.js';
 import { armsShelfSVG } from '../engine/relic-art.js';
 import { clockSVG } from '../engine/clock-art.js';
+import { fortuneSpreadSVG } from '../engine/fortune-art.js';
 import { sessionPoster } from '../engine/poster.js';
 import { handoutsFor, handoutSVG } from '../engine/handouts.js';
 import { BOND_FIELDS, bondRows, dinnerCourses } from '../engine/bonds.js';
@@ -576,7 +577,8 @@ function storyTab(){
     <div class="row">${['omen', 'road', 'dinner', 'rumor', 'stain'].map(k => `<button class="btn small" data-act="night" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     ${C.lastNight ? `<div class="look">${esc(C.lastNight)}</div><div class="row"><button class="btn small" data-act="shareNight">Show the table</button></div>` : ''}
     <h4>Counsel</h4><div class="look">${esc(C.counsel || 'Draw a card.')}</div><div class="row"><button class="btn small" data-act="night" data-k="counsel">Draw another</button></div>
-    <h4>The fortune</h4><div class="muted">Write down what the cards said, so it is never lost.</div>
+    <h4>The fortune</h4><div class="fortune-art">${fortuneSpreadSVG(FORTUNE.filter(f => (C.fortune[f.id] || '').trim()).map(f => f.id), { w:340 })}</div><div class="muted">Write down what the cards said, so it is never lost. A card turns face up once it has words.</div>
+    <div class="row"><button class="btn small" data-act="showFortune">Show the table the spread</button></div>
     ${FORTUNE.map(f => `<div class="row"><label style="width:120px">${esc(f.label)}</label><input class="txt" style="flex:1" value="${esc(C.fortune[f.id] || '')}" data-edit="fortune" data-k="${f.id}"></div>`).join('')}
     <h4>Places</h4><div class="placegrid">${PLACES.map(p => `<label>${esc(p.name)}<select class="txt" data-edit="place" data-k="${p.id}">${PLACE_STATES.map(st => opt(st, st, (C.places[p.id] || 'quiet') === st)).join('')}</select></label>`).join('')}</div>
     <h4>How the Bloom hunts</h4><div class="trait">${CAMPAIGN.seeded}</div><div class="trait">${CAMPAIGN.salt}</div>
