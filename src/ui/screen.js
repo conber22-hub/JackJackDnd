@@ -23,6 +23,7 @@ import { gazeBadgeSVG } from '../engine/gaze-eye.js';
 import { condSeals } from '../engine/cond-seals.js';
 import { skySVG } from '../engine/sky-art.js';
 import { narrFrameSVG } from '../engine/narr-art.js';
+import { planSVG } from '../engine/plan-art.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
 import { BEST } from '../data/bestiary.js';
@@ -155,6 +156,10 @@ export function screenMsg(m){
       if (!svg){ over.classList.add('hidden'); return true; }
       show(`<div class="sc-poster">${svg}</div>`);
       return true; }
+    case 'chart':   // 🗺 the party's map of a floor, as they drew it
+      if (!m.plan || typeof m.plan !== 'object'){ over.classList.add('hidden'); return true; }
+      show(`<div class="sc-chart">${planSVG(m.plan, { w:1600 })}</div>`);
+      return true;
     case 'joinCard':   // players sitting down: scan to join (or type the code)
       show(`<div class="sc-cover">${coverSVG({ w:1600, h:900 })}</div><div class="sc-join">${scannable(m.url) ? `<div class="qr">${qrSvg(m.url)}</div>` : ''}<div><h2>Join the table</h2><p>${scannable(m.url) ? 'Point your phone\'s camera here' : 'Open Dread Delve on your phone'}, choose <i>Accept the invitation</i>, and the code is</p><div class="code">${esc(m.code || '')}</div></div></div>`);
       return true;

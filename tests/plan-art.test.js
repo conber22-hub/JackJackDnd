@@ -69,3 +69,13 @@ test('a drawn chart leaves the edge onto unseen ground unwalled, and the sanitiz
   assert.equal(artFields({ plan:{ n, b:p.b, k:p.k } }).plan.k, p.k);
   assert.equal(artFields({ plan:{ n, b:p.b, k:'nope' } }).plan.k, undefined);
 });
+
+test('the DM can put the party\'s own map of a floor on the TV', () => {
+  const night = readFileSync('src/game/night.js', 'utf8'), sc = readFileSync('src/ui/screen.js', 'utf8');
+  assert.match(night, /export function showChart\(\)/);
+  assert.match(night, /drawnPlan\(f, state\.explored\[ui\.floor\]/);
+  assert.match(sc, /case 'chart':/);
+  assert.match(sc, /planSVG\(m\.plan, \{ w:1600 \}\)/);
+  assert.match(readFileSync('src/ui/panels.js', 'utf8'), /data-act="ntChart"/);
+  assert.match(readFileSync('src/ui/events.js', 'utf8'), /case 'ntChart': showChart\(\)/);
+});

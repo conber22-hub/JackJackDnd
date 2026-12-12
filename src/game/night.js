@@ -15,6 +15,8 @@ import { toast, showCard } from '../ui/hud.js';
 import { changed } from './session.js';
 import { toPlayers } from './outbox.js';
 import { HANDOUTS } from '../engine/handouts.js';
+import { drawnPlan } from '../engine/plan-art.js';
+import { THEMES } from '../data/themes.js';
 
 // What the screen is showing, so a screen that (re)connects shows the same.
 const N = { mode:'map', follow:true, timer:0, over:null };
@@ -37,6 +39,13 @@ export function narrate(title, text){ if (!String(text || '').trim()) { toast('N
 // 🎬 a session's painted title card, full screen on the TV (the screen draws it from the session number)
 export function showPoster(n){ over({ t:'poster', n }); }
 export function showPlace(id){ over({ t:'poster', place:String(id), mood:placeMood(placeById(String(id)), state.campaign) }); }   // 🏞 a place in the valley, painted, on the TV
+// 🗺 the party's own map of the floor the DM is looking at, inked on parchment, full screen on the TV (only what they saw)
+export function showChart(){
+  const f = state.floors[ui.floor], p = drawnPlan(f, state.explored[ui.floor], 8);
+  if (!p){ toast('They have hardly seen this floor yet: nothing to draw.'); return; }
+  const th = THEMES[f.theme] || {}, { cells, ...plan } = p;
+  over({ t:'chart', plan:{ ...plan, c:[th.floor, th.wall, th.trim] } });
+}
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
 export function showJoin(){ if (!net.code){ toast('Open the table first (Table tab).'); return; } over({ t:'joinCard', code:net.code, url:inviteLink() }); }
