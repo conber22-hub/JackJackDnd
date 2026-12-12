@@ -643,6 +643,7 @@ function bondsDesk(C, n){
     return `<div class="card"><div class="hd"><span class="nm">🍷 Under the silver covers</span></div>${courses.length
       ? courses.map(c => `<div class="trait"><b>${esc(c.name)}.</b> ${esc(c.home)}</div>`).join('')
       : '<div class="muted">No smells of home written down. Ask each player now, quietly, before the first cover comes up.</div>'}
+      <div class="row"><button class="btn small" data-act="ntDinner" title="The long table in the great hall on the TV: a silver cover at every hero's place, Ireena among them, the empty chair at the head. Every cover down">📺 Set the table</button>${pcs.filter(p => !(ui.dinnerLifted || []).includes(p)).map(p => `<button class="btn small" data-act="ntDinner" data-k="${esc(p)}" title="Lift ${esc(p)}'s cover on the TV: steam rises, and what was under it reads across the bottom">📺 Lift ${esc(p)}'s cover</button>`).join('')}</div>
       <div class="row"><button class="btn small" data-act="printDinner" title="Place cards to fold into tents for each hero, Ireena and the empty chair, and a silver cover for each hero's plate with their smell of home on the back">🖨 Place cards and covers</button></div></div>`;
   }
   if (n !== 0 && !wrote) return '';

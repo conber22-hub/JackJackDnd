@@ -32,6 +32,7 @@ import { breakSVG } from '../engine/break-art.js';
 import { nextTimeSVG } from '../engine/next-time.js';
 import { tonightSVG } from '../engine/tonight-art.js';
 import { crierTVSVG } from '../engine/crier-print.js';
+import { dinnerSVG } from '../engine/dinner-tv.js';
 import { valleyPosterSVG, roadSub } from '../engine/valley-print.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
@@ -189,6 +190,9 @@ export function screenMsg(m){
       show(`<div class="sc-chart">${tonightSVG(s, m, { w:1600 })}</div>`);
       return true;
     }
+    case 'dinner':   // 🍷 the Count's table, covers lifted one by one (game/night.js showDinner)
+      show(`<div class="sc-chart">${dinnerSVG(m, { w:1600 })}</div>`);
+      return true;
     case 'crier':   // 📰 "Extra!": this week's Crier spins in out of the dark (game/night.js showCrier)
       show(`<div class="sc-chart sc-crier">${crierTVSVG(m, m.place ? placeById(String(m.place)) : null, { w:1600 })}</div>`);
       return true;

@@ -8,6 +8,8 @@ import { nextTimeMessage } from '../engine/next-time.js';
 import { journeyRoute } from '../engine/valley-print.js';
 import { tonightMessage } from '../engine/tonight-art.js';
 import { crierMessage } from '../engine/crier-print.js';
+import { dinnerMessage } from '../engine/dinner-tv.js';
+import { dinnerCourses } from '../engine/bonds.js';
 import { crierInputs } from './standees.js';
 import { SESSIONS } from '../data/campaign.js';
 import { BEST } from '../data/bestiary.js';
@@ -95,6 +97,15 @@ export function showTonight(n){
 export function showCrier(){
   const i = crierInputs();
   over(crierMessage({ ...i, place:i.place?.id || '', town:i.place?.name || '', rumours:i.rumours.slice(0, 3) }));
+}
+// 🍷 the Count's table on the TV (session 11): every place laid, and the covers lifted one at a time (engine/dinner-tv.js).
+// name: the hero whose cover comes up now; none sets the table afresh, every cover down.
+export function showDinner(name = ''){
+  const heroes = state.tokens.filter(t => t.kind === 'pc').map(t => t.name);
+  if (!heroes.length){ toast('Put the heroes on the table first: each one gets a place.'); return; }
+  ui.dinnerLifted = name ? [...new Set([...(ui.dinnerLifted || []), name])] : [];
+  over(dinnerMessage({ heroes, courses:dinnerCourses(heroes, state.campaign?.bonds || {}), lifted:ui.dinnerLifted, reveal:name, gaze:state.dread || 1 }));
+  if (name) log(`🍷 ${name}'s cover is lifted.`, true);
 }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.
