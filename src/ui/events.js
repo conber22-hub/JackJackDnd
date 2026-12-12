@@ -85,7 +85,7 @@ import { setCardOnly, cardAct, cardStep } from './cards.js';
 import { askTable, answerAsk, revealAsk, cancelAsk, clearAsk, currentAsk } from '../game/asks.js';
 import { passNote, recapText, showPoster, showPlace, sendArtHandout, introduceFace, revealCreature } from '../game/night.js';
 import { saveLv } from '../game/my-safety.js';
-import { openScreenWindow, setMode as nightMode, setFollow, sendLook, narrate, clearScreen, showJoin, showChart, showMoon, showCompany, showSafety, toggleQr, partyRoom, introduce, reshowHandout, setTimer, showHandout } from '../game/night.js';
+import { openScreenWindow, setMode as nightMode, setFollow, sendLook, narrate, clearScreen, showJoin, showChart, showMoon, showCompany, showSafety, showBreak, toggleQr, partyRoom, introduce, reshowHandout, setTimer, showHandout } from '../game/night.js';
 import { valleyMapHTML } from './valley.js';
 import { makeCamp, setHour } from '../game/overworld.js';
 import { valley, travel, arrive, enterPlace, readEvent, springEvent, doneEvent, newRoadEvent, goToEvent } from '../game/overworld.js';
@@ -483,6 +483,7 @@ document.addEventListener('click', e => {
     case 'ntChart': showChart(); break;
     case 'ntMoon': showMoon(); break;
     case 'ntCompany': showCompany(); break;
+    case 'ntBreak': showBreak(+k || 10); break;
     case 'libKind': { const L = libraryState(), ks = new Set(L.mine?.kinds || []); ks.has(k) ? ks.delete(k) : ks.add(k); setLibraryKinds([...ks]).then(() => { offerLibrary(); renderPanel(); }); } break;
     case 'libRemove': if (confirm('Remove your books from this browser? (The file itself is untouched; you can import it again any time.)')) removeLibrary().then(() => { toast('Your books are no longer in this browser.'); renderPanel(); }); break;
     case 'libRead': { const x = ui.libHits?.[+k]; if (x) readCard(x); } break;

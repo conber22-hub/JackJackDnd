@@ -28,6 +28,7 @@ import { planSVG } from '../engine/plan-art.js';
 import { moonNightSVG } from '../engine/moon-night.js';
 import { companySVG } from '../engine/company-art.js';
 import { safetySVG } from '../engine/safety-tools.js';
+import { breakSVG } from '../engine/break-art.js';
 import { noteSVG } from '../engine/note-art.js';
 import { darkSVG } from '../engine/dark-art.js';
 import { BEST } from '../data/bestiary.js';
@@ -118,7 +119,10 @@ export function afterScreenState(){
 }
 
 // The turn timer: a ring that empties over a hero's turn (cosmetic: nobody is stopped when it runs out).
+const breakNow = () => { const b = S.brk; return breakSVG({ left:Math.max(0, (b.until - Date.now()) / 1000), secs:b.secs, gaze:b.gaze, at:new Date(b.until).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) }, { w:1600 }); };
 function tick(){
+  // ☕ the break's candle, drawn again every few seconds while it is on screen (and once more when it goes out)
+  if (S.brk){ const el = document.getElementById('scBreak'); if (!el) S.brk = null; else if (Date.now() - S.brk.drawn > 5000){ el.innerHTML = breakNow(); S.brk.drawn = Date.now(); if (Date.now() > S.brk.until + 6000) S.brk = null; } }
   const el = $('#scTimer'), cur = state?.combat.active && currentTurn();
   if (!S.timer || !cur || cur.kind === 'monster'){ el.classList.add('hidden'); return; }
   const left = Math.max(0, S.timer - (performance.now() - S.turnAt) / 1000);
@@ -161,6 +165,11 @@ export function screenMsg(m){
       if (!svg){ over.classList.add('hidden'); return true; }
       show(`<div class="sc-poster">${svg}</div>`);
       return true; }
+    case 'break': {   // ☕ a short rest: the candle burns down as the minutes go; counted from this screen's own clock (game/night.js showBreak)
+      S.brk = { until:Date.now() + (+m.secs || 600) * 1000, secs:+m.secs || 600, gaze:+m.gaze || 1, drawn:0 };
+      show(`<div class="sc-chart" id="scBreak">${breakNow()}</div>`); S.brk.drawn = Date.now();
+      return true;
+    }
     case 'safety':   // 🤚 the table's lines struck through and veils behind a drape (game/night.js showSafety)
       show(`<div class="sc-chart">${safetySVG(m, { w:1600 })}</div>`);
       return true;
