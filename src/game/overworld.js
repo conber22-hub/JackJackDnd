@@ -25,6 +25,7 @@ import { goFloor } from './actions.js';
 import { changed } from './session.js';
 import { longRest } from './resources.js';
 import { applyWeather } from './weather.js';
+import { pickNight } from '../engine/night-pool.js';
 
 export function valley(){
   const C = state.campaign;
@@ -104,7 +105,7 @@ export const clockText = () => { const V = valley(); return `Day ${V.day} · ${t
 export function makeCamp(L = ui.floor){
   // the night itself (game/rest.js): a camp, with the party taking turns on watch; a wagon's bunks make it the road
   const night = sleep(wagonOut()?.bunks ? 'road' : 'camp', sleepers().map(t => t.id), { quiet:true });
-  const omen = pick(NIGHT.omen);
+  const omen = pickNight(NIGHT, 'omen', state.campaign?.clocks);   // the Undertow's omens join as its clock fills
   showCard({ kind:'', title:'The night on the road', sub:clockText(), flair:omen, lines:[...night.card, 'If the Gaze is 3 or more, something comes to the fire (added to this stretch).', ...wagonNight()] }, false);
   log(`🧭 They make camp. ${clockText()}.`);
   if (state.dread >= 3) newRoadEvent(L);

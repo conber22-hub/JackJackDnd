@@ -165,6 +165,27 @@ export const NIGHT = {
     'A cyst-stone, cooled. As a lantern it sheds dim green light 10 ft and keeps Mist Things 15 ft away. Bloom creatures can see it through walls.',
     'A place card from dinner with a player\'s name already written. Tear it: one free success on a social roll in the castle. He writes another.',
   ],
+  // Arc II: lines that join the pool as the Undertow wakes (engine/night-pool.js)
+  later:{
+    omen:[
+      { clock:'undertow', at:1, text:'Every bucket drawn tonight comes up a little warmer than the night.' },
+      { clock:'undertow', at:2, text:'A fisher\'s boat drifts in to the Vallaki shore with the nets out and nobody in it. The nets are full of keys.' },
+      { clock:'undertow', at:3, text:'Rain falls upward for a moment over Lake Zarovich, and the whole town sees it.' },
+      { clock:'undertow', at:4, text:'Puddles in the square hold the wrong sky: stars at noon, and one of them is moving.' },
+      { clock:'undertow', at:5, text:'In every house that keeps a basin, the water has turned to face the lake.' },
+      { clock:'undertow', at:6, text:'Someone hears their own name sung up out of a well in a voice they buried.' },
+      { clock:'price', at:2, text:'A place is laid at a Vallaki table for a guest no one invited. The card on the plate has one of their names on it.' },
+    ],
+    rumor:[
+      { clock:'undertow', at:1, text:'The fishermen of the lake say the catch has started swimming toward the boats.' },
+      { clock:'undertow', at:2, text:'The well in the Vallaki square sang last night. The priest says it was the wind. There was no wind.' },
+      { clock:'undertow', at:3, text:'A drowned man walked home to Vallaki and sat down to supper. His family let him. They are not talking.' },
+      { clock:'undertow', at:4, text:'The rivers are all running to the lake now. The miller\'s wheel turns backward.' },
+      { clock:'undertow', at:6, text:'There is a hole in the middle of the lake that does not fill. People row out to look at it, and some of them stay.' },
+      { clock:'price', at:1, text:'The Count has been asking the burgomaster which names in town would be missed.' },
+      { clock:'price', at:3, text:'A black carriage waits outside one particular house every night now. It has not taken anyone. Yet.' },
+    ],
+  },
   counsel:[
     'Invite them to dinner before you invite them to die. Hunger is a better leash than fangs.',
     'The Bloom is a guest who did not ask. Treat it as an insult to the house, not as a partner.',

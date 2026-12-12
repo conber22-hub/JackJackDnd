@@ -1046,3 +1046,25 @@ The end of Arc II. The party goes down through the hole in the lake to the knot 
 10. If they ask the dead for help, the dead will help. The invoice arrives at dawn.
 11. Serve the wine first. People tell the truth while they are still flattered.
 12. A scarecrow that points is a map. Follow the finger once. Never twice.
+
+## Omen, later
+*Join the table once the clock reaches the number.*
+
+- **The Undertow wakes 1+.** Every bucket drawn tonight comes up a little warmer than the night.
+- **The Undertow wakes 2+.** A fisher's boat drifts in to the Vallaki shore with the nets out and nobody in it. The nets are full of keys.
+- **The Undertow wakes 3+.** Rain falls upward for a moment over Lake Zarovich, and the whole town sees it.
+- **The Undertow wakes 4+.** Puddles in the square hold the wrong sky: stars at noon, and one of them is moving.
+- **The Undertow wakes 5+.** In every house that keeps a basin, the water has turned to face the lake.
+- **The Undertow wakes 6+.** Someone hears their own name sung up out of a well in a voice they buried.
+- **The Count's price 2+.** A place is laid at a Vallaki table for a guest no one invited. The card on the plate has one of their names on it.
+
+## Rumor, later
+*Join the table once the clock reaches the number.*
+
+- **The Undertow wakes 1+.** The fishermen of the lake say the catch has started swimming toward the boats.
+- **The Undertow wakes 2+.** The well in the Vallaki square sang last night. The priest says it was the wind. There was no wind.
+- **The Undertow wakes 3+.** A drowned man walked home to Vallaki and sat down to supper. His family let him. They are not talking.
+- **The Undertow wakes 4+.** The rivers are all running to the lake now. The miller's wheel turns backward.
+- **The Undertow wakes 6+.** There is a hole in the middle of the lake that does not fill. People row out to look at it, and some of them stay.
+- **The Count's price 1+.** The Count has been asking the burgomaster which names in town would be missed.
+- **The Count's price 3+.** A black carriage waits outside one particular house every night now. It has not taken anyone. Yet.

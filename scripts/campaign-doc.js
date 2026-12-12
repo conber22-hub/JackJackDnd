@@ -31,6 +31,8 @@ for (const s of SESSIONS){
     `**End on.** ${s.ending}`, '', `**Level.** ${s.levelUp}`, '');
 }
 out.push('## Faces', ...CAST.map(c => `- **${c.name}** — ${c.look} *Want:* ${c.want} *Fear:* ${c.fear} *Lever:* ${c.lever} (${c.die})`), '');
-for (const [k, list] of Object.entries(NIGHT)) out.push(`## ${k[0].toUpperCase() + k.slice(1)}`, ...list.map((x, i) => `${i + 1}. ${x}`), '');
+for (const [k, list] of Object.entries(NIGHT)) if (Array.isArray(list)) out.push(`## ${k[0].toUpperCase() + k.slice(1)}`, ...list.map((x, i) => `${i + 1}. ${x}`), '');
+const CLOCK_LABEL = id => CLOCKS.find(c => c.id === id)?.label || id;
+for (const [k, list] of Object.entries(NIGHT.later || {})) out.push(`## ${k[0].toUpperCase() + k.slice(1)}, later`, '*Join the table once the clock reaches the number.*', '', ...list.map(l => `- **${CLOCK_LABEL(l.clock)} ${l.at}+.** ${l.text}`), '');
 writeFileSync('docs/curse-of-strahd-flood-edition.md', out.join('\n'));
 console.log('docs/curse-of-strahd-flood-edition.md written');

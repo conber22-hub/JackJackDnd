@@ -7,6 +7,7 @@ import { CAMPAIGN, SESSIONS, CLOCKS, NIGHT } from '../data/campaign.js';
 import { TEMPLATES } from '../data/themes.js';
 import { armsReport } from '../engine/arms.js';
 import { dinnerCourses } from '../engine/bonds.js';
+import { pickNight } from '../engine/night-pool.js';
 import { rollDice, pick, clamp } from '../util/core.js';
 import { syncTokens } from '../render/minis.js';
 import { showCard, toast, sendWhisper } from '../ui/hud.js';
@@ -74,8 +75,8 @@ export function applyTicks(n){
   toast('Suggested clock ticks applied.');
 }
 export function rollNight(kind){
-  const C = camp(), list = kind === 'counsel' ? NIGHT.counsel : NIGHT[kind]; if (!list) return;
-  const txt = pick(list);
+  const C = camp(); if (!NIGHT[kind]) return;
+  const txt = pickNight(NIGHT, kind, C.clocks);   // omens and rumours grow with the Undertow and the Count's price
   if (kind === 'counsel') C.counsel = txt; else C.lastNight = `${kind[0].toUpperCase() + kind.slice(1)}: ${txt}`;
   changed(); renderPanel();
 }
