@@ -49,3 +49,13 @@ test('inkLead swaps only an emoji that opens a button, heading or summary', asyn
   const panels = fs.readFileSync(new URL('../src/ui/panels.js', import.meta.url), 'utf8');
   assert.match(panels, /body\.innerHTML = inkLead\(/);
 });
+
+test('the selected card, the turn buttons, the fight setup, the read and slot boxes and the Wanderer\'s screen are inked too', () => {
+  const hud = fs.readFileSync(new URL('../src/ui/hud.js', import.meta.url), 'utf8');
+  for (const [fn, box] of [['renderInit', '#initBtns'], ['renderSel', '#selCard'], ['renderFightSetup', '#fightBox'], ['readCard', '#pickBox'], ['pickSlot', '#pickBox']])
+    assert.match(hud, new RegExp(`export function ${fn}\\([^)]*\\)\\{ const r = ${fn}Raw\\([^)]*\\); inkEl\\(\\$\\('${box}'\\)\\); return r; \\}`), fn);
+  const sel = hud.slice(hud.indexOf('function renderSelRaw'));
+  assert.ok(sel.indexOf('inkEl(el)') < sel.indexOf("querySelectorAll('.rot-badge')"), 'inked before the rot badges are drawn');
+  const wander = fs.readFileSync(new URL('../src/ui/wander.js', import.meta.url), 'utf8');
+  assert.match(wander, /el\.innerHTML = inkLead\(html\) \|\| html/);
+});

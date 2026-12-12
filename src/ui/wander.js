@@ -75,6 +75,7 @@ import { camTurn, camView, camCrane, camYaw, camFrame, miniFocus, lookThrough, c
 import { tune, coachTick, coachLearn, coachDone, coachHide } from './hhlife.js';
 import { openPocketSheet, pocketPress, pocketOpen, closePocketSheet } from './pocketsheet.js';
 import { toast } from './hud.js';
+import { inkLead } from '../engine/ui-icons.js';
 
 const $ = s => document.querySelector(s);
 const menu = { open:false, page:'main', i:0 }, talkSel = { i:0 };
@@ -116,7 +117,7 @@ const K = k => { const n = (hhOn() ? HH_K : PAD_K)[k]; return n ? `<b>${n}</b>` 
 const keepInView = id => { const o = document.querySelector(`#${id} .wd-opt.on`); if (o && o.dataset.seen !== '1'){ document.querySelectorAll(`#${id} .wd-opt[data-seen]`).forEach(n => delete n.dataset.seen); o.dataset.seen = '1'; o.scrollIntoView({ block:'nearest' }); } };
 const bar = (hp, max, key, t = null) => hpBar(hp, max, key, undefined, t);   // (💔 a blow's part drains away: ui/hpbar.js)
 let last = {};
-const put = (id, html) => { if (last[id] === html) return; last[id] = html; const el = document.getElementById(id); if (el) el.innerHTML = html; };
+const put = (id, html) => { if (last[id] === html) return; last[id] = html; const el = document.getElementById(id); if (el) el.innerHTML = inkLead(html) || html; };   // (leading emoji inked)
 const show = (id, on) => document.getElementById(id)?.classList.toggle('hidden', !on);
 export function renderHud(){
   ensureHud();

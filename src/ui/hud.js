@@ -39,7 +39,9 @@ import { questScrollSVG } from '../engine/quest-art.js';
 import { estateSceneSVG } from '../engine/estate-art.js';
 import { refugeSVG } from '../engine/refuge-art.js';
 import { signpostSVG } from '../engine/signpost-art.js';
-import { iconSVG } from '../engine/ui-icons.js';
+import { iconSVG, inkLead } from '../engine/ui-icons.js';
+// the leading emoji on a box's buttons and headings, inked (only touches it when something changes)
+export function inkEl(el){ if (!el) return; const h = el.innerHTML, n = inkLead(h); if (n && n !== h) el.innerHTML = n; }
 import { horrorSVG, HORROR_ART_IDS } from '../engine/horror-art.js';
 import { trailSiteSVG, TRAIL_SITE_ART } from '../engine/trail-site-art.js';
 import { roadEventSVG, ROAD_EVENT_ART } from '../engine/road-event-art.js';
@@ -244,7 +246,8 @@ export const condChips = (t, removable) => (t.exhaustion ? `<span class="chip on
 
 // Can the party see any square of this creature's space?
 const seesAny = t => { const W = state.floors[t.floor].W, s = t.size || 1; for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) if (seenNow[t.floor]?.has((t.y + dy) * W + t.x + dx)) return true; return false; };
-export function renderInit(){
+export function renderInit(){ const r = renderInitRaw(); inkEl($('#initBtns')); return r; }
+function renderInitRaw(){
   if (!state) return;
   const bar = $('#initBar'), c = state.combat, pv = viewAsPlayer();
   bar.classList.toggle('hidden', !c.active && ui.role === 'player'); bar.classList.toggle('idle', !c.active);   // idle: on a phone, just the Start button
@@ -272,7 +275,8 @@ export function renderInit(){
     : (cur && cur.id === ui.myToken ? `<button class="btn primary" data-act="endMyTurn">End my turn</button>` : '');
 }
 
-export function renderSel(){
+export function renderSel(){ const r = renderSelRaw(); inkEl($('#selCard')); return r; }
+function renderSelRaw(){
   const el = $('#selCard');
   if (!state){ el.classList.remove('show'); return; }
   if (ui.selDoor) return renderDoorCard(el);
@@ -342,6 +346,7 @@ export function renderSel(){
     ${t.conds?.length || t.conc ? `<div>${t.conc ? `<span class="chip on" style="border-color:#8a7ad8" ${dm || mine ? 'data-act="dropConc" title="Concentrating — tap to end it"' : 'title="Concentrating"'}>🌀 ${esc(t.conc.shown || t.conc.n)}${dm || mine ? ' ✕' : ''}</span> ` : ''}${condChips(t, dm)}</div>` : ''}
     ${showStats ? resChips(t, dm) : ''}
     <div class="acts">${acts}</div>`;
+  inkEl(el);   // (before the rot badges are drawn into it, so they're never redrawn)
   for (const b of el.querySelectorAll('.rot-badge')) rotBadge(b, tokById(b.dataset.rot)?.seepMarks || 0);   // ☣ (Dot's ui/chorus.js)
   el.classList.add('show');
 }
@@ -421,7 +426,8 @@ export function openFightSetup(){
   ui.fight = { L, ids:new Set(cands.filter(c => c.in).map(c => c.t.id)), group:ui.fight?.group ?? true, surprise:'none' };
   renderFightSetup(); $('#fightModal').classList.remove('hidden');
 }
-export function renderFightSetup(){
+export function renderFightSetup(){ const r = renderFightSetupRaw(); inkEl($('#fightBox')); return r; }
+function renderFightSetupRaw(){
   const F = ui.fight; if (!F || !state) return;
   const f = state.floors[F.L], cands = fightCandidates(state.tokens, F.L, f.W, seenNow[F.L]);
   const real = !!state.campaign?.realDice;
@@ -441,7 +447,8 @@ export function renderFightSetup(){
 /* Which slot to cast with, when there's a choice (higher slots: more dice — engine/spellcast.js). Straight on with
    the only option; otherwise a row of levels. cb(level or null for the lowest). */
 // Read something from the DM's books (or any rules text): the whole of it, in the pick dialog.
-export function readCard(x){
+export function readCard(x){ const r = readCardRaw(x); inkEl($('#pickBox')); return r; }
+function readCardRaw(x){
   const paras = String(x.text || '').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
   const art = x.item ? findSVG([itemFind(x.item)], { w:520 }) : x.spell ? `<div class="sigil-head">${sigilSVG(x.spell, { w:150 })}</div>` : '';   // 💎 a magic item, painted on the table, glowing its rarity
   $('#pickBox').innerHTML = `${art ? `<div class="read-art">${art}</div>` : ''}<h3>${esc(x.n)}</h3><div class="muted">${esc([x.kind, x.sub].filter(Boolean).join(' · '))}</div><div class="readtext">${paras || '<p class="muted">No text came with it.</p>'}</div>
@@ -450,7 +457,8 @@ export function readCard(x){
   $('#pickBox').onclick = e => { const b = e.target.closest('[data-read]'); if (b){ $('#pickModal').classList.add('hidden'); $('#pickBox').onclick = null;
     if (b.dataset.read === 'show') showCard({ kind:'', title:`💎 ${x.n}`, sub:String(x.item.rarity || '').replace(/\s*\(.*$/, ''), find:[itemFind(x.item)] }); } };
 }
-export function pickSlot(t, lvl, name, cb){
+export function pickSlot(t, lvl, name, cb){ const r = pickSlotRaw(t, lvl, name, cb); inkEl($('#pickBox')); return r; }
+function pickSlotRaw(t, lvl, name, cb){
   const levels = lvl && t.sustain !== name ? slotLevels(t, lvl) : [];   // a sustained spell used again costs no slot
   if (levels.length <= 1){ cb(null); return; }
   $('#pickBox').innerHTML = `<h3>✨ ${esc(name)}</h3><div class="muted">Cast it with which slot? Higher slots make many spells stronger.</div>
