@@ -18,6 +18,8 @@ import { HANDOUTS } from '../engine/handouts.js';
 import { drawnPlan } from '../engine/plan-art.js';
 import { THEMES } from '../data/themes.js';
 import { moonNightMessage } from '../engine/moon-night.js';
+import { companyMessage } from '../engine/company-art.js';
+import { heroLook } from '../engine/look.js';
 import { weatherFor } from '../engine/weather.js';
 
 // What the screen is showing, so a screen that (re)connects shows the same.
@@ -54,6 +56,12 @@ export function showMoon(){
   const V = state.campaign?.valley; if (!V?.day){ toast('The valley\'s clock has not started yet: no moon to show.'); return; }
   const g = Math.max(1, Math.min(10, Math.round(state.dread || 1)));
   over(moonNightMessage({ day:V.day, gaze:g, kindFor:d => weatherFor(d, { seed:String(V.seed || 'barovia'), gaze:g, hour:12 }).kind }));
+}
+// 👥 the company, full screen on the TV (engine/company-art.js): each hero's face in a gilt frame on the castle's wall
+export function showCompany(){
+  const m = companyMessage(state.tokens, { day:state.campaign?.valley?.day, gaze:state.dread || 1, lookOf:t => t.look || heroLook(state.characters?.[t.charId] || t) });
+  if (!m.heroes.length){ toast('No heroes on the map yet: the frames would hang empty.'); return; }
+  over(m);
 }
 export function clearScreen(){ over({ t:'narrate', off:true }); }
 // The join card: the table's code and the invite as a QR, big on the TV, for players to scan as they sit down.

@@ -499,6 +499,7 @@ function nightTab(){
     <div class="row"><button class="btn small" data-act="ntRecap" title="The story so far, from the log: put it in the read-aloud box above to trim, then show it">📜 Fill the read-aloud with the story so far</button></div>`;
   h += `<h4>🗺 Their map so far</h4><div class="row"><button class="btn small" data-act="ntChart" title="Only what the party has seen of this floor, inked on parchment">🗺 Show their map of this floor</button></div>
     <div class="muted">The chart they would have kept by candle: the ground they saw, the stairs they found, the rest left blank.</div>
+    <h4>👥 The company</h4><div class="row"><button class="btn small" data-act="ntCompany" title="Every hero's face in a gilt frame on a dark castle wall, their names and callings on brass plates, candles between: for the start or the end of a night">👥 Show the company</button></div>
     <h4>🌙 Tonight's moon</h4><div class="row"><button class="btn small" data-act="ntMoon" title="Tonight's moon large over the pines, its name and the night, and this moon's nights along the bottom with the skies they had">🌙 Show tonight's moon</button></div>`;
   h += `<h4>🖼 Handouts</h4><div class="row"><label class="btn small">⬆ Show a picture<input type="file" accept="image/*" data-edit="ntHandout" hidden></label></div>
     ${(ui.handouts || []).map((x, i) => `<div class="row"><span style="flex:1">${esc(x.title)}</span><button class="btn small" data-act="ntHand" data-k="${i}">Show again</button></div>`).join('')}
