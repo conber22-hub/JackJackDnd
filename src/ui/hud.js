@@ -37,6 +37,7 @@ import { seepSVG, SEEP_KINDS } from '../engine/seep-art.js';
 import { puzzleArtSVG } from '../engine/puzzle-art.js';
 import { questScrollSVG } from '../engine/quest-art.js';
 import { journeySVG, JOURNEY_KINDS } from '../engine/journey-art.js';
+import { objectActSVG, OBJECT_ACTS } from '../engine/object-art.js';
 import { checkEmblemSVG } from '../engine/check-emblem.js';
 import { creatureSVG } from '../engine/creature-art.js';
 import { findSVG, itemFind } from '../engine/find-art.js';
@@ -112,6 +113,7 @@ export function cardPoster(c, w = 960){
     : c.puzzle && typeof c.puzzle === 'object' && c.puzzle.kind ? puzzleArtSVG(c.puzzle, { w, tap:false })   // 🧩 a puzzle, as it stood when it gave
     : c.quest && typeof c.quest === 'object' && typeof c.quest.id === 'string' ? questScrollSVG(c.quest, { w })   // 📜 a quest's scroll: its picture, its steps, its seal
     : c.seep && SEEP_KINDS.includes(c.seep.k) ? seepSVG(c.seep.k, { w, seed:c.seep.s >>> 0 })   // 🌿 the Seep shows itself: seeded, twitching, rising, bursting, taking the body
+    : c.obj && OBJECT_ACTS.includes(c.obj.a) ? objectActSVG({ a:c.obj.a, m:String(c.obj.m || 'wood'), ok:c.obj.ok !== false, hit:!!c.obj.h, seed:7 }, { w })   // ✋ hands on things: a lid, a lock, a shove, a smash
     : JOURNEY_KINDS.includes(c.journey) ? journeySVG(c.journey, { w, seed:c.seed >>> 0 })   // 🌫 the Wanderer's road: waking, falling, winning, a level
     : NIGHT_KINDS.includes(c.night) ? nightSVG(c.night, { w, seed:c.seed >>> 0 })   // 🌙 the valley by night
     : Array.isArray(c.fortune) ? fortuneSpreadSVG(c.fortune.filter(x => typeof x === 'string'), { w })   // 🃏 the fortune's spread
