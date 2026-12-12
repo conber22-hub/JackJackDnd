@@ -1,5 +1,6 @@
-/* HANDOUTS DRAWN IN CODE — Arc II's props for the table, each an SVG string built here (no files, no DOM): the
-   Count's invitation, the Berez hag's map of the drains, the last hunter's notes on the Seep, the oath of
+/* HANDOUTS DRAWN IN CODE — props for the table, each an SVG string built here (no files, no DOM). Arc I: the black
+   calling card, Aldo's ledger, the cult's letter and map of the font beneath, the Vistani token, the Iron Coffin's
+   crew list, the hags' ledger, the coffin maker's ledger. Arc II: the Count's invitation, the Berez hag's map of the drains, the last hunter's notes on the Seep, the oath of
    Argynvostholt and the green heart's pressed leaf. Old paper, ink that wanders a little, wax and burns.
    The DM sends one from the Story tab; the TV and the players' phones show it as a picture. Our own words. */
 import { rng } from './poster.js';
@@ -123,7 +124,112 @@ function leaf(){
     + lines(['Pressed on Yester Hill, from the green heart.', 'It is still warm in the morning.'], { x:500, y:912, size:30, anchor:'middle', font:HAND, fill:'#2a3a1a' }), 'A leaf from the green heart of Yester Hill');
 }
 
+/* ---------- Arc I: sessions 0 to 10 ---------- */
+
+// The black calling card from the carriage: no name, a bat pressed into it, a silver edge.
+function callingCard(){
+  const W = 1200, H = 800, id = 'hcal';
+  const defs = `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1a20"/><stop offset=".5" stop-color="#0c0b0e"/><stop offset="1" stop-color="#18161c"/></linearGradient>
+    <linearGradient id="${id}sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e8f0"/><stop offset=".5" stop-color="#7a7a88"/><stop offset="1" stop-color="#d0d0dc"/></linearGradient>
+    <filter id="${id}em"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="b"/><feOffset in="b" dx="-3" dy="-3" result="hi"/><feOffset in="b" dx="3" dy="3" result="lo"/>
+      <feFlood flood-color="#fff" flood-opacity=".4"/><feComposite in2="hi" operator="in" result="H"/><feFlood flood-color="#000" flood-opacity=".9"/><feComposite in2="lo" operator="in" result="L"/>
+      <feMerge><feMergeNode in="L"/><feMergeNode in="H"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="${id}s"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity=".8"/></filter>
+    <radialGradient id="${id}t" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#3a2a1a"/><stop offset="1" stop-color="#120c08"/></radialGradient>`;
+  const bat = `M600 310 C560 280 500 270 430 300 C470 310 480 330 470 352 C500 340 520 350 530 372 C550 356 575 360 588 380 L600 400 L612 380 C625 360 650 356 670 372 C680 350 700 340 730 352 C720 330 730 310 770 300 C700 270 640 280 600 310 Z M588 310 L582 286 L594 300 Z M612 310 L618 286 L606 300 Z`;
+  return svg(W, H, defs, `<rect width="${W}" height="${H}" fill="url(#${id}t)"/>
+    <g transform="rotate(-4 600 400)" filter="url(#${id}s)"><rect x="210" y="170" width="780" height="460" rx="10" fill="url(#${id}sv)"/><rect x="216" y="176" width="768" height="448" rx="8" fill="url(#${id}g)"/></g>
+    <g transform="rotate(-4 600 400)"><path d="${bat}" fill="#1e1c24" filter="url(#${id}em)"/>
+      <path d="M380 470 L820 470" stroke="#2a2830" stroke-width="2" filter="url(#${id}em)"/>
+      ${lines(['expected'], { x:600, y:540, size:40, anchor:'middle', italic:true, fill:'#2a2830' })}</g>`, 'A black calling card embossed with a bat');
+}
+
+// A ledger page: a title, ruled columns, entries in a hand that changes on the last line or two.
+function ledgerPage({ id, seed, title, sub, rows, tail = [], stain = false, crossed = [] }){
+  const W = 1100, H = 1400, P = paper(id, W, H, { tint:'#e8dcbc', seed }), r = rng(seed), ink = '#2a1a0c';
+  const LH = 62, top = 270;
+  const ruled = Array.from({ length:17 }, (_, i) => `<line x1="90" y1="${top + i * LH}" x2="1010" y2="${top + i * LH}" stroke="#6a7a90" stroke-opacity=".3"/>`).join('')
+    + `<line x1="230" y1="220" x2="230" y2="1300" stroke="#9a2a2a" stroke-opacity=".45" stroke-width="2"/><line x1="860" y1="220" x2="860" y2="1300" stroke="#9a2a2a" stroke-opacity=".45" stroke-width="2"/>`;
+  const body = rows.map(([a, b, c], i) => { const y = top + (i + 1) * LH - 14, tilt = (r() - .5) * 1.4;
+    return `<g transform="rotate(${f(tilt)} 550 ${y})">${lines([a], { x:105, y, size:34, font:HAND, fill:ink })}${lines([b], { x:245, y, size:34, font:HAND, fill:ink })}${lines([c], { x:1000, y, size:32, font:HAND, fill:ink, anchor:'end' })}</g>`
+      + (crossed.includes(i) ? `<path d="M100 ${y - 10} L1000 ${y - 14}" stroke="${ink}" stroke-width="2.6"/>` : ''); }).join('');
+  const after = tail.map((t, k) => lines([t], { x:245, y:top + (rows.length + 1 + k) * LH + 20, size:38, font:HAND, fill:'#6a0e10' })).join('');
+  const ring = stain ? `<circle cx="760" cy="1080" r="90" fill="none" stroke="#6a3a1a" stroke-opacity=".3" stroke-width="10"/><circle cx="770" cy="1084" r="80" fill="#6a3a1a" fill-opacity=".06"/>` : '';
+  return svg(W, H, P.defs, P.sheet + ruled + ring
+    + lines([title], { x:105, y:150, size:56, weight:700, fill:ink }) + (sub ? lines([sub], { x:105, y:200, size:30, italic:true, fill:ink }) : '')
+    + body + after, title);
+}
+const aldoLedger = () => ledgerPage({ id:'hald', seed:61, title:'A. Brask, carrier', sub:'Accounts for the hill road, this winter', stain:true, rows:[
+  ['3rd', 'Flour, four sacks, mill', '12 s'], ['5th', 'Lamp oil, the chandler', '3 s'], ['9th', 'Salt, two sacks, the Lantern', 'paid'],
+  ['9th', 'Horse shod, near fore', '1 s'], ['11th', 'A passenger, no luggage', 'gold'], ['11th', 'Asked the way to the Lantern', ''],
+  ['11th', 'Fog on the low road. Went round.', ''] ], tail:['The fog went round with us.'] });
+const hagsLedger = () => ledgerPage({ id:'hhag', seed:71, title:'Owed, and owing', sub:'(a list kept in a baker\'s hand, sweet with icing)', rows:[
+  ['Mon.', 'Cooper\'s wife: a dozen, sleep', '1 child'], ['Mon.', 'The tanner: six, forgetting', '1 tooth'], ['Wed.', 'The widow: three, his face', 'paid'],
+  ['Thu.', 'Lamplighter: one, no dreams', 'a year'], ['Fri.', 'Captain\'s boy: a box, courage', 'his name'], ['Fri.', 'Someone at the church: a tray', 'promised'],
+  ['Sat.', 'The burgomaster\'s cook', 'gladly'] ], crossed:[2], tail:['Bake more. The town is hungry.'] });
+const coffinLedger = () => ledgerPage({ id:'hcof', seed:81, title:'Coffins, made and sold', sub:'The workshop by the square', rows:[
+  ['4 ft.', 'Pine, the miller\'s girl', '8 s'], ['6 ft.', 'Oak and brass, alderman', '2 g'], ['6 ft.', 'Pine, no lid wanted', '5 s'],
+  ['—', 'A sack kept in the loft', ''], ['—', 'Sack back to the church?', 'no'], ['—', 'One bone, to a fine coat', '40 g'] ], tail:['He wanted no coffin. Only a finger.'] });
+const crewList = () => ledgerPage({ id:'hcrw', seed:91, title:'Crew of the Iron Coffin', sub:'Mustered at the yard, the last time they were all alive', crossed:[0, 2, 3, 5], rows:[
+  ['1', 'Captain Osk, master', 'lost'], ['2', 'Merrit, mate, engines', 'here'], ['3', 'Two Hands Abeyo, guns', 'lost'], ['4', 'Little Sef, rigger', 'lost'],
+  ['5', 'The quiet passenger', '?'], ['6', 'Dorne, cook', 'lost'], ['7', 'Vey, navigator', 'missing'] ], tail:['Count again. Seven, then nine.'] });
+
+// The cult's letter, half burned: it names the font beneath.
+function cultLetter(){
+  const W = 1000, H = 1300, id = 'hcul', P = paper(id, W, H, { tint:'#e8dbbf', edge:'#2a1206', burn:true, seed:101 }), ink = '#2a160c';
+  return svg(W, H, P.defs, P.sheet
+    + lines(['Brother,'], { x:130, y:210, size:44, font:HAND, fill:ink })
+    + lines(['The font beneath is filling faster than we', 'were promised. It rises in the night and the', 'cellar steps are wet to the fourth stair.', '', 'Tell the others the water must not be', 'blessed. Not salted. Not spoken over.', 'It listens, and it is not yet strong', 'enough to be listened to.', '', 'When it is, we will be first to be heard.', 'Come to the house below at the dark of', 'the moon. Bring the ones who cough.'], { x:130, y:300, size:36, font:HAND, fill:ink, lh:1.55 })
+    + lines(['Your servant in the deep water'], { x:360, y:1110, size:34, font:HAND, fill:ink })
+    + `<path d="M420 1150 q60 -30 130 0 t130 0" stroke="${ink}" stroke-width="2.4" fill="none"/>`
+    + `<circle cx="210" cy="1100" r="46" fill="none" stroke="#2a4a52" stroke-width="5"/><path d="M180 1100 q15 -18 30 0 t30 0" stroke="#2a4a52" stroke-width="5" fill="none"/>`, 'A cult letter naming the font beneath');
+}
+
+// A sketch of what lies under the town: cellars, a tunnel, a cistern, the church marked.
+function fontMap(){
+  const W = 1400, H = 1000, id = 'hfnt', P = paper(id, W, H, { tint:'#dccaa2', edge:'#3a2a10', seed:111 }), r = rng(111), ink = '#3a2614', red = '#7a1010';
+  const ground = `<path d="${inkLine(r, [[100, 300], [400, 292], [700, 304], [1000, 296], [1300, 300]], 8)}" stroke="${ink}" stroke-width="3" fill="none"/>`
+    + Array.from({ length:40 }, (_, i) => `<path d="M${100 + i * 30} 300 l-14 16" stroke="${ink}" stroke-width="1.4" opacity=".6"/>`).join('');
+  const house = (x, w) => `<path d="M${x} 300 V230 L${x + w / 2} 180 L${x + w} 230 V300" stroke="${ink}" stroke-width="2.4" fill="none"/>`;
+  const church = `<path d="M980 300 V200 L1050 150 L1120 200 V300 M1050 150 V90 M1030 110 H1070" stroke="${red}" stroke-width="3.4" fill="none"/>`;
+  const tunnel = `<path d="${inkLine(r, [[240, 300], [250, 420], [420, 520], [640, 560], [860, 600], [1050, 560], [1050, 300]], 30)}" stroke="${ink}" stroke-width="22" stroke-opacity=".25" fill="none"/>
+    <path d="${inkLine(r, [[240, 300], [250, 420], [420, 520], [640, 560], [860, 600], [1050, 560], [1050, 300]], 30)}" stroke="${ink}" stroke-width="2.2" fill="none" stroke-dasharray="10 6"/>`;
+  const font = `<ellipse cx="700" cy="760" rx="160" ry="70" fill="#2c4a52" fill-opacity=".35" stroke="${ink}" stroke-width="2.6"/>
+    <path d="M640 560 Q660 650 700 690" stroke="${ink}" stroke-width="2.2" fill="none" stroke-dasharray="6 6"/>` + [0, 1, 2].map(i => `<ellipse cx="700" cy="760" rx="${40 + i * 36}" ry="${16 + i * 15}" fill="none" stroke="${red}" stroke-width="2" stroke-dasharray="${6 + i * 4} 6"/>`).join('');
+  return svg(W, H, P.defs, P.sheet + ground + house(180, 120) + house(360, 100) + house(560, 140) + house(760, 110) + church + tunnel + font
+    + lines(['THE FONT BENEATH'], { x:700, y:110, size:46, anchor:'middle', weight:700, fill:ink })
+    + lines(['the house below'], { x:150, y:390, size:30, font:HAND, fill:ink })
+    + lines(['it fills from here', 'and from under the church'], { x:880, y:780, size:30, font:HAND, fill:red })
+    + lines(['VALLAKI?'], { x:1140, y:180, size:32, font:HAND, fill:red })
+    + `<path d="M1040 300 L1040 560" stroke="${red}" stroke-width="3" stroke-dasharray="4 8"/>`, 'A map of the font beneath, the church marked');
+}
+
+// A Vistani token on a scrap of velvet: a coin with an eye, threaded on a red cord.
+function vistaniToken(){
+  const W = 1000, H = 1000, id = 'hvis', r = rng(121);
+  const defs = `<radialGradient id="${id}v" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#5a1a3a"/><stop offset="1" stop-color="#1a0610"/></radialGradient>
+    <radialGradient id="${id}c" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".55" stop-color="#c8962e"/><stop offset="1" stop-color="#6a4410"/></radialGradient>
+    <filter id="${id}n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0"/></filter>
+    <filter id="${id}s"><feDropShadow dx="6" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".7"/></filter>`;
+  const cord = `<path d="M180 120 C300 300 360 280 500 330 C640 280 700 300 820 120" stroke="#9a1a1a" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M180 120 C300 300 360 280 500 330 C640 280 700 300 820 120" stroke="#e04a3a" stroke-width="3" fill="none" stroke-dasharray="8 12" opacity=".6"/>`;
+  const rays = Array.from({ length:24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return `<path d="M${f(500 + Math.cos(a) * 150)} ${f(560 + Math.sin(a) * 150)} L${f(500 + Math.cos(a) * 178)} ${f(560 + Math.sin(a) * 178)}" stroke="#6a4410" stroke-width="5"/>`; }).join('');
+  const eye = `<path d="M400 560 Q500 470 600 560 Q500 650 400 560 Z" fill="#f4e4b0" stroke="#4a2a08" stroke-width="6"/><circle cx="500" cy="560" r="38" fill="#2a6a7a" stroke="#4a2a08" stroke-width="5"/><circle cx="500" cy="560" r="16" fill="#0a0a0a"/><circle cx="488" cy="548" r="7" fill="#fff"/>`;
+  return svg(W, H, defs, `<rect width="${W}" height="${H}" fill="url(#${id}v)"/><rect width="${W}" height="${H}" filter="url(#${id}n)"/>${cord}
+    <g filter="url(#${id}s)"><circle cx="500" cy="560" r="200" fill="url(#${id}c)" stroke="#4a2a08" stroke-width="6"/></g>
+    <circle cx="500" cy="372" r="22" fill="none" stroke="#c8962e" stroke-width="9"/>
+    <circle cx="500" cy="560" r="182" fill="none" stroke="#6a4410" stroke-width="3"/>${rays}${eye}
+    ${lines(['safe at any fire of ours'], { x:500, y:930, size:40, anchor:'middle', font:HAND, fill:'#f0d8b0' })}`, 'A Vistani token: safe passage at any of their camps');
+}
+
 export const HANDOUTS = [
+  { id:'callingcard', session:0, title:'A black calling card', note:'Found in Aldo\'s carriage, unsigned.', draw:callingCard },
+  { id:'aldo', session:0, title:'Aldo Brask\'s ledger', note:'The carrier\'s accounts, the last lines about his passenger.', draw:aldoLedger },
+  { id:'cultletter', session:1, title:'A letter to a brother', note:'One of the cult\'s letters from the Narrow House, half burned.', draw:cultLetter },
+  { id:'fontmap', session:2, title:'The font beneath', note:'The cult\'s map, with a church marked that is not this village\'s.', draw:fontMap },
+  { id:'token', session:4, title:'A Vistani token', note:'Given at Tser Pool: safe passage at their camps.', draw:vistaniToken },
+  { id:'crew', session:5, title:'Crew of the Iron Coffin', note:'The crew list, found in the wreck.', draw:crewList },
+  { id:'hags', session:6, title:'Owed, and owing', note:'The hags\' ledger from Old Bonegrinder: who in Vallaki bought what.', draw:hagsLedger },
+  { id:'coffins', session:8, title:'Coffins, made and sold', note:'The coffin maker\'s ledger, and the bone he sold.', draw:coffinLedger },
   { id:'invitation', session:11, title:'To the Guest Beneath', note:'The Count\'s invitation, at the end of dinner.', draw:invitation },
   { id:'drains', session:14, title:'The drains of the valley', note:'The hag of Berez\'s map, if they pay her price.', draw:drainsMap },
   { id:'anatomy', session:15, title:'On the Seep, from the inside', note:'The last hunter\'s notes, finished or half done.', draw:anatomy },

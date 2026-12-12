@@ -21,3 +21,10 @@ test('every handout is a well-formed picture for a real session', () => {
   assert.deepEqual(handoutsFor(11).map(h => h.id), ['invitation']);
   assert.equal(handoutSVG('nope'), '');
 });
+
+test('Arc I has its props too, and two handouts on one page never share an id', () => {
+  assert.deepEqual(handoutsFor(0).map(h => h.id), ['callingcard', 'aldo']);
+  for (const n of [1, 2, 4, 5, 6, 8]) assert.ok(handoutsFor(n).length, `session ${n} has a handout`);
+  const ids = HANDOUTS.map(h => handoutSVG(h.id).match(/ id="([a-z]+?)[a-z]?"/)[1].slice(0, 4));
+  assert.equal(new Set(ids).size, ids.length);
+});
