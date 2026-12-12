@@ -310,7 +310,7 @@ function gazeTab(){
     <div class="row grasp"><button class="btn small" data-act="whimStep" data-k="-1">−</button>
       ${WHIM_STEPS.map(n => `<span class="die ${state.grasp.die === n ? 'on' : ''}">d${n}</span>`).join('')}
       <button class="btn small" data-act="whimStep" data-k="1">+</button></div>
-    <div class="row"><button class="btn primary" data-act="whimRoll">Roll the Whim Die</button><button class="btn small ${state.grasp.auto ? 'on' : ''}" data-act="whimAuto">${state.grasp.auto ? 'Auto: each round' : 'Auto: off'}</button></div>
+    <div class="row"><button class="btn primary" data-act="whimRoll">Roll the Whim Die</button><button class="btn small ${state.grasp.auto ? 'on' : ''}" data-act="whimAuto">${state.grasp.auto ? 'Auto: each round' : 'Auto: off'}</button><button class="btn small" data-act="printTables" title="The Whim Die and the d100 Shift table as they stand in this game, a page each with their paintings and what each row does in plain words, to roll with real dice">🖨 Tables on paper</button></div>
     ${state.grasp.last ? `<div class="muted">Last: d${state.grasp.last.die} = <b>${state.grasp.last.r}</b> — ${esc(state.grasp.last.name)}</div>` : ''}
     <div class="muted">How he toys with them. Grows when one of his creatures falls (once a round) and when you press + (they refused a gift, insulted him, were brave where he could see). Shrinks when they bow, accept his hospitality or rest somewhere holy. Roll it when the night is too quiet.</div>
     ${courtPanel()}

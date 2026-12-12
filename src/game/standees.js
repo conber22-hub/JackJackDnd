@@ -1,6 +1,6 @@
 // 🖨 For the real table. Paper minis: the heroes and everyone on this floor, printed as fold-over standees for the real table
 // (engine/standee-art.js draws them; this opens the print window). The DM's own Tokens tab button.
-import { state, ui } from '../engine/state.js';
+import { state, ui, whimTable, shiftTable } from '../engine/state.js';
 import { toast } from '../ui/hud.js';
 import { standeePage, standeeList, STANDEE_CSS } from '../engine/standee-art.js';
 import { battleMapPage, BATTLEMAP_CSS } from '../engine/battlemap-print.js';
@@ -20,6 +20,8 @@ import { CAMPAIGN, CAST, FORTUNE, CLOCKS } from '../data/campaign.js';
 import { DREAD } from '../data/dread.js';
 import { trackerPage, TRACKER_CSS } from '../engine/tracker-print.js';
 import { roadDeckPage, ROAD_DECK_CSS } from '../engine/road-deck.js';
+import { tablesPrintPage, TABLES_PRINT_CSS } from '../engine/tables-print.js';
+import { THEMES } from '../data/themes.js';
 import { ROAD_EVENTS } from '../data/barovia-map.js';
 
 export function printStandees(){
@@ -149,5 +151,13 @@ export function printTrackers(){
 export function printRoadDeck(){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the road deck.'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The road deck</title><style>${ROAD_DECK_CSS}</style></head><body>${roadDeckPage(ROAD_EVENTS, BEST)}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The Whim Die and the Shift table as this game has them (engine/tables-print.js), a page each, with their paintings.
+export function printTables(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the tables.'); return; }
+  const th = THEMES[state.floors?.[ui.floor]?.theme] || {}, names = Object.fromEntries(Object.entries(BEST).map(([k, b]) => [k, b?.name || k]));
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Whim Die and the Shift table</title><style>${TABLES_PRINT_CSS}</style></head><body>${tablesPrintPage({ whim:whimTable().rows, shift:shiftTable().rows, die:state.grasp?.die || 4, colours:[th.floor, th.wall, th.trim, th.mist], names })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }
