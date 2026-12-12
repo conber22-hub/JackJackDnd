@@ -585,7 +585,7 @@ function storyTab(){
     <div class="muted">Patience full: he arrives. Bloom fills a quarter: his Gaze +1. Riot full: the square burns. Salt runs out: the unburied dead rise Seeded.</div>
     ${armsDesk(C)}
     <h4>Roll the night</h4>
-    <div class="row">${['omen', 'road', 'dinner', 'rumor', 'stain'].map(k => `<button class="btn small" data-act="night" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="row">${['omen', 'road', 'dinner', 'rumor', 'stain'].map(k => `<button class="btn small" data-act="night" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}<button class="btn small" data-act="printSlips" title="Every rumour and omen the story has reached so far, each on a slip with its night painting, to cut apart and hand across the table">🖨 Whispers and omens</button></div>
     ${C.lastNight ? `${nightKindOf(C.lastNight) ? `<div class="fortune-art">${nightSVG(nightKindOf(C.lastNight), { w:340, seed:hashText(C.lastNight) })}</div>` : ''}<div class="look">${esc(C.lastNight)}</div><div class="row"><button class="btn small" data-act="shareNight">Show the table</button></div>` : ''}
     <h4>Counsel</h4><div class="look">${esc(C.counsel || 'Draw a card.')}</div><div class="row"><button class="btn small" data-act="night" data-k="counsel">Draw another</button></div>
     <h4>The fortune</h4><div class="fortune-art">${fortuneSpreadSVG(FORTUNE.filter(f => (C.fortune[f.id] || '').trim()).map(f => f.id), { w:340 })}</div><div class="muted">Write down what the cards said, so it is never lost. A card turns face up once it has words.</div>

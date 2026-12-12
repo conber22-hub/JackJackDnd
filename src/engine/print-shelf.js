@@ -33,6 +33,7 @@ export const PRINT_SHELF = [
     { act:'printFortune', label:'The fortune', about:'Five fold-over cards and slips with what each one said', paper:'2 pages', home:'Night tab' },
   ] },
   { g:'In the players\' hands', items:[
+    { act:'printSlips', label:'Whispers and omens', about:'Every rumour and omen the story has reached, on slips with a night painting, to hand over one at a time', paper:'2 or 3 pages', home:'Story tab' },
     { act:'printPrices', label:'What things cost', about:'The smith, the peddler and the priest, their goods painted and priced at the Gaze as it stands', paper:'1 page', home:'Valley tab' },
     { act:'printCrib', label:'Crib cards', about:'A turn in a fight and the rules they meet on the front, every condition with its seal on the back', paper:'1 sheet, both sides, for four', home:'Tokens tab' },
     { act:'printSpells', label:'Spell cards', about:'Every spell a hero has, with their save DC and attack', paper:'4 to a page', home:'Tokens tab' },
