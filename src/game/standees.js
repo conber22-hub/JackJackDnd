@@ -30,6 +30,11 @@ import { priceBoardPage, PRICE_CSS } from '../engine/price-board.js';
 import { ledgerDoc, LEDGER_CSS } from '../engine/session-ledger.js';
 import { slipsPage, slipLines, SLIP_CSS } from '../engine/whisper-slips.js';
 import { dinnerPages, DINNER_CSS } from '../engine/dinner-print.js';
+import { wantedPages, WANTED_CSS } from '../engine/wanted-posters.js';
+import { bountyNotices } from '../engine/town-bounties.js';
+import { TOWN_LAWS } from '../data/town-bounties.js';
+import { heroCameoSVG } from '../engine/hero-portrait.js';
+import { heroLook } from '../engine/look.js';
 import { dinnerCourses } from '../engine/bonds.js';
 import { improvPages, npcTables, IMPROV_CSS } from '../engine/improv-print.js';
 import * as NPC_STARTER from '../data/npc-starter.js';
@@ -247,5 +252,21 @@ export function printDinner(){
   const pcs = (state.tokens || []).filter(t => t.kind === 'pc').map(t => t.name);
   const body = dinnerPages({ heroes:pcs, courses:dinnerCourses(pcs, state.campaign?.bonds || {}) });
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>The Count's table</title><style>${DINNER_CSS}</style></head><body>${body}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// Wanted posters (engine/wanted-posters.js) from the town's public notices (the ledger's Town bounties): one town, or
+// every town with anyone posted. A notice that names a hero carries that hero's painted face.
+export function printWanted(town = ''){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the posters.'); return; }
+  const L = state.campaign?.townBounties || { cases:[] };
+  const pcs = (state.tokens || []).filter(t => t.kind === 'pc');
+  const likenessFor = name => {
+    const t = pcs.find(p => p.name && String(name).toLowerCase().includes(p.name.toLowerCase()));
+    return t ? heroCameoSVG(t.look || heroLook(state.characters?.[t.charId] || t), { name:t.name, id:t.id }, { w:384, plate:false }).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') : '';
+  };
+  const towns = town && TOWN_LAWS[town] ? [town] : Object.keys(TOWN_LAWS).filter(k => bountyNotices(L, k).length);
+  const body = towns.length ? towns.map(k => wantedPages(bountyNotices(L, k), { town:k, likenessFor })).join('') : wantedPages([], { town:town || 'vallaki' });
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Wanted</title><style>${WANTED_CSS}</style></head><body>${body}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

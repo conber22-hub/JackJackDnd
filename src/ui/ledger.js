@@ -110,7 +110,7 @@ function bountyTab(){
         ${c.reportedBy ? `${c.publicName ? '' : `<input class="txt" id="lgPost-${esc(c.id)}" value="${esc(t.name)}, a stranger" style="width:150px" title="How the notice describes them"><button class="btn small" data-lgx="post" data-id="${esc(c.id)}">Post a notice</button>`}<button class="btn small" data-lgx="settle" data-id="${esc(c.id)}" data-k="paid">Pay ${c.fine} gp</button><button class="btn small" data-lgx="settle" data-id="${esc(c.id)}" data-k="pardoned">Pardon</button>` : ''}</div>`).join('')}</div>`;
   }
   const notices = bountyNotices(L, town);
-  if (notices.length) h += `<div class="row"><button class="btn small" data-lgx="wanted">📜 The wanted board, on the screen</button></div>`;
+  if (notices.length) h += `<div class="row"><button class="btn small" data-lgx="wanted">📜 The wanted board, on the screen</button><button class="btn small" data-act="printWanted" data-k="${esc(town)}" title="A wanted poster for each name on this town's notices, one to a page on stained paper: the hero's painted face when the notice names them, a hooded figure when nobody got a good look">🖨 Wanted posters</button></div>`;
   return h;
 }
 
