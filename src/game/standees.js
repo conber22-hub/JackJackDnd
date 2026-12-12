@@ -6,6 +6,8 @@ import { standeePage, standeeList, STANDEE_CSS } from '../engine/standee-art.js'
 import { battleMapPage, BATTLEMAP_CSS } from '../engine/battlemap-print.js';
 import { tableTokensPage, TOKENS_CSS } from '../engine/table-tokens.js';
 import { heroSheetsPage, SHEET_CSS } from '../engine/sheet-print.js';
+import { dmScreenPage, SCREEN_CSS } from '../engine/dm-screen-print.js';
+import { CAMPAIGN } from '../data/campaign.js';
 
 export function printStandees(){
   const list = standeeList(state?.tokens, ui.floor);
@@ -43,5 +45,12 @@ export function printHeroSheets(id){
   const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the sheets.'); return; }
   const title = list.length === 1 ? String(list[0].name || 'Hero').replace(/[<>&"]/g, '') : 'Hero sheets';
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${SHEET_CSS}</style></head><body>${heroSheetsPage(list)}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 500);
+}
+
+// The DM's screen to print and fold (engine/dm-screen-print.js): two landscape pages, the DM's side and the players'.
+export function printDmScreen(){
+  const w = window.open('', '_blank'); if (!w){ toast('Allow pop-ups to print the screen.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>DM's screen</title><style>${SCREEN_CSS}</style></head><body>${dmScreenPage({ title:CAMPAIGN?.name })}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 500);
 }

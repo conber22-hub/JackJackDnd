@@ -224,7 +224,7 @@ function dungeonTab(){
     ${horrorCard()}
     ${refugeCard()}
     <h4>🖨 Print it for the table</h4>
-    <div class="row"><button class="btn small" data-act="printMap" data-k="all" title="This whole floor, one inch to a square over Letter pages, with a sheet showing how they fit together (no secret doors or traps)">🖨 Battle map</button><button class="btn small" data-act="printMap" data-k="seen" title="Only the ground the party has seen on this floor">🖨 What they've seen</button></div>
+    <div class="row"><button class="btn small" data-act="printMap" data-k="all" title="This whole floor, one inch to a square over Letter pages, with a sheet showing how they fit together (no secret doors or traps)">🖨 Battle map</button><button class="btn small" data-act="printMap" data-k="seen" title="Only the ground the party has seen on this floor">🖨 What they've seen</button><button class="btn small" data-act="printScreen" title="A DM's screen: conditions, Strahd's Gaze 1 to 10, DCs, cover and actions on your side; the castle and the Count's eye on theirs. Two landscape pages to glue back to back and fold in three">🖨 DM's screen</button></div>
     <h4>Rooms (${f.rooms.length})</h4>
     <div class="row"><button class="btn small" data-act="furnishFloor" title="Furniture for every room that has none, by its type and this floor's look">🪑 Furnish empty rooms</button><button class="btn small" data-act="describeFloor" title="A read-aloud line for every room that has none">📜 Describe rooms</button></div>`;
   for (const r of f.rooms) h += `<div class="card ${ui.selRoom === r.id ? 'sel' : ''}"><div class="hd"><span class="dot" style="color:${ROOM_TYPES[r.type]?.color};background:${ROOM_TYPES[r.type]?.color}"></span>
