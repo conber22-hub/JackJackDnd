@@ -113,7 +113,7 @@ function walls(set, r){
   return s;
 }
 
-export function estateSceneSVG({ kind = 'camp', built = [], building = [], crew = 0, wagons = 0, raid = false, seed = 1 } = {}, { w = 640 } = {}){
+export function estateSceneSVG({ kind = 'camp', built = [], building = [], crew = 0, wagons = 0, raid = false, after = '', seed = 1 } = {}, { w = 640 } = {}){
   const r = rng(seed), id = `es${(seed >>> 0).toString(36)}`;
   const set = new Set(built), up = new Set(building.filter(b => !set.has(b)));
   const H = Math.round(w * 300 / 640);
@@ -170,8 +170,19 @@ export function estateSceneSVG({ kind = 'camp', built = [], building = [], crew 
   // the Count's raid: torches coming out of the trees
   if (raid) s += Array.from({ length:9 }, (_, i) => { const x = i < 5 ? 14 + i * 26 : 640 - (i - 4) * 26, y = 204 + r() * 14; return `<circle cx="${f(x)}" cy="${f(y)}" r="16" fill="#ff5a20" opacity=".16"/><path d="M${f(x)} ${f(y + 18)} V${f(y)}" stroke="#2a1a0e" stroke-width="2"/><path d="M${f(x - 3)} ${f(y)} Q${f(x)} ${f(y - 12)} ${f(x + 3)} ${f(y)} Z" fill="#ff8a30"/>`; }).join('')
     + `<rect width="640" height="300" fill="#6a0a0a" opacity=".12"/>`;
+  // after the raid. Held: a banner raised over the place, and the torches small and far, going back into the trees.
+  // Fell: smoke over the roofs, embers in the air, a red glow along the ground, a torch left burning in the yard.
+  if (after === 'held') s += `<path d="M410 236 V140" stroke="#3a2a1a" stroke-width="4"/><path d="M412 142 Q440 136 462 146 Q440 154 412 160 Z" fill="#c8a040" stroke="#2a1a0a" stroke-width="2"/><circle cx="432" cy="150" r="5" fill="#fff4c8"/>`
+    + Array.from({ length:5 }, (_, i) => { const x = i < 3 ? 40 + i * 30 : 640 - (i - 2) * 34, y = 178 + r() * 8; return `<circle cx="${f(x)}" cy="${f(y)}" r="6" fill="#ff5a20" opacity=".25"/><circle cx="${f(x)}" cy="${f(y)}" r="2" fill="#ffb040"/>`; }).join('')
+    + `<text x="620" y="30" text-anchor="end" font-family="Georgia,serif" font-size="15" font-style="italic" fill="#e8d090">They held it</text>`;
+  if (after === 'fell') s += `<rect y="180" width="640" height="120" fill="#ff3a10" opacity=".1"/>`
+    + [150, 300, 460].map((x, i) => `<path d="M${x} 196 C${x - 30} 150 ${x + 30} 120 ${x - 10} 70 C${x - 40} 40 ${x + 20} 20 ${x} 0 L${x + 60} 0 C${x + 70} 30 ${x + 20} 60 ${x + 50} 100 C${x + 70} 140 ${x + 30} 170 ${x + 40} 196 Z" fill="#5a5054" opacity="${f(.55 - i * .08)}"/><path d="M${x + 4} 200 Q${x + 14} 170 ${x + 22} 186 Q${x + 30} 160 ${x + 38} 200 Z" fill="#ff6a1a" opacity=".85"/><path d="M${x + 12} 200 Q${x + 20} 182 ${x + 30} 200 Z" fill="#ffc050"/>`).join('')
+    + Array.from({ length:24 }, () => `<circle cx="${f(60 + r() * 520)}" cy="${f(40 + r() * 170)}" r="${f(.8 + r() * 1.4)}" fill="#ffa040" opacity="${f(.4 + r() * .5)}"/>`).join('')
+    + `<path d="M250 272 L262 244" stroke="#2a1a0a" stroke-width="4"/><path d="M262 244 Q256 230 264 222 Q272 232 266 244 Z" fill="#ff7a20"/>`
+    + `<text x="620" y="30" text-anchor="end" font-family="Georgia,serif" font-size="15" font-style="italic" fill="#e88a6a">The raiders had their way</text>`;
   return s + `<rect width="640" height="300" fill="none" stroke="#000" stroke-width="10" opacity=".35"/></svg>`;
 }
+export const ESTATE_AFTER = ['', 'held', 'fell'];
 
 /* From the summary ui/estate.js sends: the scene's own small fields. */
 export function estatePicOf(e){
